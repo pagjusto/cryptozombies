@@ -231,7 +231,7 @@ export default function MarketplaceModal({
                               ? 'text-rose-400'
                               : ageDays >= 70
                               ? 'text-orange-400'
-                              : ageDays >= 50
+                              : ageDays >= 60
                               ? 'text-amber-300'
                               : 'text-emerald-400';
                           return (
@@ -329,7 +329,7 @@ export default function MarketplaceModal({
                         const durability = miner.durability !== undefined ? Math.round(miner.durability) : 100;
                         const isBroken = durability <= 0;
                         const ageDays = getMinerActiveDays(miner);
-                        const ageReductionPct = ageDays >= 80 ? 50 : ageDays >= 70 ? 30 : ageDays >= 50 ? 15 : 0;
+                        const ageReductionPct = ageDays >= 80 ? 50 : ageDays >= 70 ? 30 : ageDays >= 60 ? 15 : 0;
                         const hourlyCoins = miner.coinsPerHour || ((miner.power || 2) * 0.05 * (miner.speed || 1.2));
                         const effectiveRatePerMinute = isBroken ? 0 : (hourlyCoins / 60) * (1 - ageReductionPct / 100);
                         const maxHealth = Number(miner.maxHealth) > 0 ? Number(miner.maxHealth) : 100;

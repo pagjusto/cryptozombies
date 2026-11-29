@@ -34,11 +34,14 @@ export const getEvolutionRecipe = (rarity = 'common', currentStars = 0) => {
   };
 };
 
-// Heróis começam com idade base de 25 e levam 80 dias reais para chegar aos 80
-// Fórmula: Idade = BASE_AGE + dias_reais * (MAX_AGE - BASE_AGE) / REAL_DAYS_TO_MAX
+// Heróis começam com idade base de 18 anos e atingem 60 anos aos 90 dias reais.
+// Fórmula: Taxa = (60 - 18) / 90 = 42 / 90 ≈ 0.4667 anos por dia real.
+// Idade 60 (1ª redução -15%): aos 90 dias reais
+// Idade 70 (2ª redução -30%): aos ~111 dias reais
+// Idade 80 (3ª redução -50% e elegível para evolução): aos ~133 dias reais
 const BASE_AGE = 18;
 const MAX_AGE = 80;
-const REAL_DAYS_TO_MAX = 80;
+const YEARS_PER_REAL_DAY = (60 - 18) / 90; // 42 / 90 anos por dia
 
 export const getMinerActiveDays = (miner) => {
   if (!miner) return BASE_AGE;
@@ -50,7 +53,7 @@ export const getMinerActiveDays = (miner) => {
     : (typeof miner.createdAt === 'number' && Number.isFinite(miner.createdAt) ? miner.createdAt : null);
   if (startTs !== null) {
     const realDays = Math.max(0, (Date.now() - startTs) / 86400000);
-    const displayAge = BASE_AGE + realDays * (MAX_AGE - BASE_AGE) / REAL_DAYS_TO_MAX;
+    const displayAge = BASE_AGE + realDays * YEARS_PER_REAL_DAY;
     return Math.min(MAX_AGE, Math.floor(displayAge));
   }
   return BASE_AGE;
@@ -134,10 +137,10 @@ export default function HeroEvolutionModal({
             </div>
             <div>
               <h2 className="font-arcade text-sm sm:text-base text-white">
-                EVOLUÇÃO DE HERÓIS (80 DIAS)
+                EVOLUÇÃO DE HERÓIS (80 ANOS)
               </h2>
               <p className="text-[11px] text-slate-400">
-                Selecione um herói (Raro a Super Lendário) com {EVOLUTION_REQUIRED_DAYS} dias ativos e os baús/poções necessários.
+                Selecione um herói (Raro a Super Lendário) com {EVOLUTION_REQUIRED_DAYS} anos de idade e os baús/poções necessários.
               </p>
             </div>
           </div>
@@ -170,7 +173,7 @@ export default function HeroEvolutionModal({
             <div className="flex items-center justify-between">
               <h3 className="font-arcade text-xs text-purple-300 uppercase flex items-center gap-2">
                 <Clock size={14} />
-                <span>1. Selecionar Herói ({EVOLUTION_REQUIRED_DAYS} dias)</span>
+                <span>1. Selecionar Herói ({EVOLUTION_REQUIRED_DAYS} anos)</span>
               </h3>
               <span className="text-[11px] font-mono text-slate-400">
                 Elegíveis: <b className="text-emerald-400">{eligibleCount}</b> / {enrichedMiners.length}
@@ -250,7 +253,7 @@ export default function HeroEvolutionModal({
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-800 border border-slate-700 text-[10px] font-mono text-slate-400">
-                            <Lock size={10} /> Idade: {miner.activeDays} (-{daysRemaining}d)
+                            <Lock size={10} /> Idade: {miner.activeDays} (Faltam {daysRemaining})
                           </span>
                         )}
                       </div>
@@ -327,11 +330,11 @@ export default function HeroEvolutionModal({
               <div className="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 text-[11px] text-slate-300 flex flex-wrap items-center justify-between gap-2">
                 <span>
                   Bônus da evolução: <b className="text-purple-300">+{recipe.powerBonusPct}% Poder/Produção</b> e{' '}
-                  <b className="text-emerald-300">Ciclo de 80 dias renovado (Idade: 0)</b>.
+                  <b className="text-emerald-300">Ciclo renovado (Idade: 18)</b>.
                 </span>
                 {!selectedHero && (
                   <span className="text-amber-300 flex items-center gap-1">
-                    <AlertTriangle size={12} /> Selecione um herói com 80 dias acima
+                    <AlertTriangle size={12} /> Selecione um herói com 80 anos acima
                   </span>
                 )}
               </div>

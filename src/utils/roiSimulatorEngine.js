@@ -154,18 +154,45 @@ export function calculateRoiScenario({
   const monthlyUsd = effectiveCoinsPerMonth * rate;
 
   // 6. Métricas Financeiras Oficiais da Especificação
-  // ROI diário = (Produção diária em valor monetário / Investimento total) × 100
+  // ROI diário = (Produção diária inicial / Investimento total) × 100
   const roiDailyPct = totalInvestment > 0 ? (dailyUsd / totalInvestment) * 100 : 0;
 
-  // Payback = Investimento total / Retorno líquido diário em valor monetário
-  const paybackDays = dailyUsd > 0 ? totalInvestment / dailyUsd : 999;
+  // Curva de Envelhecimento Real:
+  // Base: 18 anos. Aos 90 dias reais chega a 60 anos (1ª redução: -15%).
+  // Aos 70 anos (~111 dias): -30%. Aos 80 anos (~133 dias): -50% (evolução).
+  const calcAgingAdjustedReturn = (days) => {
+    let acc = 0;
+    for (let d = 1; d <= days; d++) {
+      const age = Math.min(80, Math.floor(18 + d * (42 / 90)));
+      const red = age >= 80 ? 0.50 : age >= 70 ? 0.30 : age >= 60 ? 0.15 : 0;
+      acc += dailyUsd * (1 - red);
+    }
+    return acc;
+  };
 
-  // Retornos Acumulados Projetados
-  const projectedReturn15d = dailyUsd * 15;
-  const projectedReturn30d = dailyUsd * 30;
-  const projectedReturn60d = dailyUsd * 60;
-  const projectedReturn90d = dailyUsd * 90;
-  const projectedReturn180d = dailyUsd * 180;
+  // Payback Real considerando o desgaste progressivo por idade
+  let accumulated = 0;
+  let paybackDays = 999;
+  if (totalInvestment <= 0) {
+    paybackDays = 0;
+  } else if (dailyUsd > 0) {
+    for (let d = 1; d <= 3650; d++) {
+      const age = Math.min(80, Math.floor(18 + d * (42 / 90)));
+      const red = age >= 80 ? 0.50 : age >= 70 ? 0.30 : age >= 60 ? 0.15 : 0;
+      accumulated += dailyUsd * (1 - red);
+      if (accumulated >= totalInvestment) {
+        paybackDays = d;
+        break;
+      }
+    }
+  }
+
+  // Retornos Acumulados Projetados com Envelhecimento Real
+  const projectedReturn15d = calcAgingAdjustedReturn(15);
+  const projectedReturn30d = calcAgingAdjustedReturn(30);
+  const projectedReturn60d = calcAgingAdjustedReturn(60);
+  const projectedReturn90d = calcAgingAdjustedReturn(90);
+  const projectedReturn180d = calcAgingAdjustedReturn(180);
 
   return {
     scenario,
