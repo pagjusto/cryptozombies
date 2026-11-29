@@ -1980,16 +1980,6 @@ export default function App() {
             </button>
           )}
 
-          {/* Taxa de Mineração Atual da Equipe */}
-          <div 
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-950/80 border border-amber-500/30 text-[11px] font-mono shrink-0 cursor-help"
-            title={`Taxa atual de mineração: ${currentMncPerMinute.toFixed(4)} Coins/min (${currentMncPerHour.toFixed(2)} Coins/h) • ${activeWorkingMiners.length} herói(s) minerando`}
-          >
-            <Pickaxe size={12} className="text-amber-400" />
-            <span className="text-amber-300 font-bold">{currentMncPerMinute.toFixed(3)} Coins/min</span>
-            <span className="text-[9px] text-slate-400 hidden xl:inline">({activeWorkingMiners.length} ativos)</span>
-          </div>
-
           {/* Som */}
           <button
             onClick={toggleSound}
@@ -2077,6 +2067,16 @@ export default function App() {
                     💀 Boss: <b className="text-amber-300">ATIVO</b>
                   </span>
                 )}
+              </div>
+
+              {/* TAXA DE MINERAÇÃO ATUAL NO CANTO INFERIOR DIREITO DO MAPA */}
+              <div 
+                className="absolute bottom-3 right-3 z-30 flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-950/85 backdrop-blur-md border border-amber-500/30 text-[11px] font-mono shadow-2xl select-none cursor-help"
+                title={`Taxa atual de mineração: ${currentMncPerMinute.toFixed(4)} Coins/min (${currentMncPerHour.toFixed(2)} Coins/h) • ${activeWorkingMiners.length} herói(s) minerando`}
+              >
+                <Pickaxe size={12} className="text-amber-400" />
+                <span className="text-amber-300 font-bold">{currentMncPerMinute.toFixed(3)} Coins/min</span>
+                <span className="text-[10px] text-slate-400">({activeWorkingMiners.length} ativos)</span>
               </div>
 
               <GameBoard
