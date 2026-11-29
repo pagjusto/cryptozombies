@@ -178,7 +178,7 @@ export default function MarketplaceModal({
                               backgroundColor: `${m.color}15`
                             }}
                           >
-                            {m.badge || 'MINERADOR'}
+                            {m.badge || 'HERÓI'}
                           </span>
                           <span className="text-[10px] text-slate-500 font-tech">
                             Vendedor: <b className="text-slate-300">{listing.seller}</b>
@@ -313,12 +313,12 @@ export default function MarketplaceModal({
               <div className="bg-slate-950/80 p-4 rounded-3xl border border-slate-800 flex flex-col justify-between">
                 <div>
                   <h4 className="font-tech font-bold text-xs text-amber-300 uppercase tracking-wider mb-2">
-                    1. Escolha o Minerador que deseja colocar à venda:
+                    1. Escolha o Herói que deseja colocar à venda:
                   </h4>
 
                   {myMiners.length === 0 ? (
                     <p className="text-xs text-slate-500 font-tech py-6 text-center">
-                      Você não possui mineradores disponíveis para anunciar.
+                      Você não possui heróis disponíveis para anunciar.
                     </p>
                   ) : (
                     <div className="space-y-2 max-h-60 overflow-y-auto no-scrollbar pr-1">
@@ -443,7 +443,7 @@ export default function MarketplaceModal({
                     </div>
                   ) : (
                     <div className="py-12 text-center text-slate-500 text-xs font-tech">
-                      Selecione um minerador na lista ao lado para configurar o preço de venda.
+                      Selecione um herói na lista ao lado para configurar o preço de venda.
                     </div>
                   )}
                 </div>
