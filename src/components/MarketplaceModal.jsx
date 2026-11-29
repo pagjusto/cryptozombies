@@ -4,6 +4,7 @@ import confetti from 'canvas-confetti';
 import { MARKETPLACE_FEE_PCT } from '../data/marketplaceData';
 import { sfx } from '../utils/sfx';
 import { getMinerActiveDays } from './HeroEvolutionModal';
+import { HERO_ROSTER, getRarityConfig } from '../data/heroRoster';
 
 export default function MarketplaceModal({ 
   isOpen, 
@@ -193,19 +194,17 @@ export default function MarketplaceModal({
                               backgroundColor: `${m.color}20`
                             }}
                           >
-                            <img 
-                              src={m.image || `/miners/${m.classId}.png`} 
-                              alt={m.name} 
-                              className="w-full h-full object-cover"
-                              onError={(e) => {
-                                if (e.target.src.endsWith('.png')) {
-                                  e.target.src = `/miners/${m.classId}.jpg`;
-                                } else {
-                                  e.target.style.display = 'none';
-                                }
-                              }}
-                            />
-                            <span className="absolute -z-0">{m.avatar}</span>
+                            {(() => {
+                              const rosterHero = HERO_ROSTER.find(h => h.id === m.heroId) || HERO_ROSTER[0];
+                              const heroImg = `/assets/heroes/${rosterHero.id}.png`;
+                              return (
+                                <img
+                                  src={heroImg}
+                                  alt={m.name}
+                                  className="w-full h-full object-contain p-0.5"
+                                />
+                              );
+                            })()}
                           </div>
                           <div>
                             <div className="flex items-center gap-1.5">
@@ -323,8 +322,10 @@ export default function MarketplaceModal({
                     </p>
                   ) : (
                     <div className="space-y-2 max-h-60 overflow-y-auto no-scrollbar pr-1">
-                      {myMiners.map(miner => {
+                      {myMiners.map((miner, idx) => {
                         const isSelected = selectedMinerToSell?.id === miner.id;
+                        const rosterHero = HERO_ROSTER.find(h => h.id === miner.heroId) || HERO_ROSTER[idx % HERO_ROSTER.length];
+                        const rarity = getRarityConfig(miner.rarity || rosterHero.rarity);
                         return (
                           <div 
                             key={miner.id}
@@ -336,7 +337,14 @@ export default function MarketplaceModal({
                             }`}
                           >
                             <div className="flex items-center gap-2.5">
-                              <span className="text-2xl">{miner.avatar}</span>
+                              <img
+                                src={`/assets/heroes/${rosterHero.id}.png`}
+                                alt={miner.name || rosterHero.name}
+                                className="w-10 h-10 rounded-xl bg-slate-900 border-2 object-contain p-0.5 shrink-0"
+                                style={{
+                                  borderColor: rarity.hasBorderColor === false ? '#334155' : rarity.color
+                                }}
+                              />
                               <div className="text-left">
                                 <span className="font-tech font-bold text-xs text-white flex items-center gap-1">
                                   <span>{miner.name}</span>

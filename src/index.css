@@ -100,3 +100,37 @@ canvas.pixelated {
     drop-shadow(0 -0.6px 0 rgba(255, 255, 255, 0.88))
     drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.35));
 }
+
+/* Barras de rolagem globais estilizadas (verde escuro arredondado em todo o jogo) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(22, 101, 52, 0.85) rgba(4, 21, 13, 0.75);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(4, 21, 13, 0.8);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(22, 101, 52, 0.9), rgba(20, 83, 45, 0.95));
+  border-radius: 9999px;
+  border: 2px solid rgba(4, 21, 13, 0.8);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, rgba(34, 197, 94, 0.85), rgba(21, 128, 61, 0.95));
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
