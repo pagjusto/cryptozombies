@@ -34,21 +34,26 @@ export const getEvolutionRecipe = (rarity = 'common', currentStars = 0) => {
   };
 };
 
+// Heróis começam com idade base de 25 e levam 80 dias reais para chegar aos 80
+// Fórmula: Idade = BASE_AGE + dias_reais * (MAX_AGE - BASE_AGE) / REAL_DAYS_TO_MAX
+const BASE_AGE = 18;
+const MAX_AGE = 80;
+const REAL_DAYS_TO_MAX = 80;
+
 export const getMinerActiveDays = (miner) => {
-  if (!miner) return 0;
-  if (typeof miner.activeDays === 'number' && Number.isFinite(miner.activeDays)) {
-    return Math.max(0, Math.floor(miner.activeDays));
-  }
-  // A idade só começa a contar a partir da 1ª alocação em combate (firstCombatAt).
-  // Heróis do baú (firstCombatAt === null) ficam sem contar idade até entrarem em combate pela 1ª vez.
-  if (miner.firstCombatAt === null) return 0;
+  if (!miner) return BASE_AGE;
+  // Heróis em reserva (nunca entraram em combate) mostram a idade base
+  if (miner.firstCombatAt === null || miner.firstCombatAt === undefined) return BASE_AGE;
+  // Determina o timestamp de início do combate
   const startTs = (typeof miner.firstCombatAt === 'number' && Number.isFinite(miner.firstCombatAt))
     ? miner.firstCombatAt
     : (typeof miner.createdAt === 'number' && Number.isFinite(miner.createdAt) ? miner.createdAt : null);
   if (startTs !== null) {
-    return Math.max(0, Math.floor((Date.now() - startTs) / 86400000));
+    const realDays = Math.max(0, (Date.now() - startTs) / 86400000);
+    const displayAge = BASE_AGE + realDays * (MAX_AGE - BASE_AGE) / REAL_DAYS_TO_MAX;
+    return Math.min(MAX_AGE, Math.floor(displayAge));
   }
-  return 0;
+  return BASE_AGE;
 };
 
 export default function HeroEvolutionModal({

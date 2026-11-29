@@ -883,8 +883,7 @@ export default function App() {
           ...m,
           stars: recipe.nextStars || currentStars + 1,
           power: parseFloat((basePower * bonusFactor).toFixed(2)),
-          activeDays: 0,
-          createdAt: Date.now(),
+          firstCombatAt: Date.now(), // reinicia ciclo de idade a partir de 25 (base)
           energy: m.maxEnergy || 100,
           weaponDurability: 100,
         };
