@@ -761,6 +761,7 @@ export default function GameBoard({
   onDropGear,
   onOpenArmorerHire,
   onOpenHouseModal,
+  onSelectHero,
   isIrisActive = true,
   isArmorerActive = false,
   statsResetTrigger = 0,
@@ -879,6 +880,7 @@ export default function GameBoard({
     onMinersChange,
     onOpenArmorerHire,
     onOpenHouseModal,
+    onSelectHero,
     onSelectCollisionTool,
     onSelectBrushSize,
     onToggleCollisionGrid,
@@ -2814,8 +2816,11 @@ export default function GameBoard({
         if (canvasRef.current) canvasRef.current.style.cursor = 'pointer';
         return;
       }
-      if (canvasRef.current && canvasRef.current.style.cursor !== 'default') {
-        canvasRef.current.style.cursor = 'default';
+
+      // Feedback do cursor sobre heróis no mapa ou nos leitos
+      const isOverHero = findHeroAtCanvasCoords(coords) !== null;
+      if (canvasRef.current) {
+        canvasRef.current.style.cursor = isOverHero ? 'pointer' : 'default';
       }
     };
 
@@ -2843,6 +2848,49 @@ export default function GameBoard({
     };
   }, []);
 
+  const findHeroAtCanvasCoords = (coords) => {
+    const state = gameStateRef.current;
+    if (!state?.miners?.length) return null;
+
+    let closest = null;
+    let minDist = Infinity;
+
+    // 1. Heróis ativos no mapa de combate
+    for (const m of state.miners) {
+      if (m.status === 'house' || m.status === 'waiting_house' || m.status === 'reserve' || m.status === 'sleep') continue;
+      const rx = m.visualX !== undefined ? m.visualX : m.x;
+      const ry = m.visualY !== undefined ? m.visualY : m.y;
+      const mx = rx * CITY_TILE_SIZE + CITY_TILE_SIZE / 2;
+      const my = ry * CITY_TILE_SIZE + CITY_TILE_SIZE / 2;
+      const d = Math.hypot(coords.x - mx, coords.y - my);
+      if (d < 34 && d < minDist) {
+        minDist = d;
+        closest = m;
+      }
+    }
+    if (closest) return closest;
+
+    // 2. Heróis em recuperação nos leitos da enfermaria
+    const curLvl = state.shelterLevel || 1;
+    const beds = BASE_HOSPITAL_BEDS_TIERS[curLvl] || BASE_HOSPITAL_BEDS_TIERS[1];
+    const recovering = state.miners.filter(m => m.status === 'house');
+    const bedScaleX = (CITY_GRID_COLS * CITY_TILE_SIZE) / 1140;
+    const bedScaleY = (CITY_GRID_ROWS * CITY_TILE_SIZE) / 836;
+    for (let i = 0; i < beds.length; i++) {
+      const patient = recovering[i];
+      if (!patient) continue;
+      const bx = Math.round(beds[i].x * bedScaleX);
+      const by = Math.round(beds[i].y * bedScaleY);
+      const d = Math.hypot(coords.x - bx, coords.y - by);
+      if (d < 32 && d < minDist) {
+        minDist = d;
+        closest = patient;
+      }
+    }
+
+    return closest;
+  };
+
   const handleCanvasClick = (e) => {
     if (!canvasRef.current) return;
     if (editorPropsRef.current.isCollisionEditorOpen) return;
@@ -2864,6 +2912,12 @@ export default function GameBoard({
     if (distIris < 38) {
       callbacksRef.current.onOpenHouseModal?.();
       return;
+    }
+
+    // 3. Clique em um herói no mapa ou nos leitos -> destaca na Equipe de Sobreviventes
+    const clickedHero = findHeroAtCanvasCoords(coords);
+    if (clickedHero) {
+      callbacksRef.current.onSelectHero?.(clickedHero.id);
     }
   };
 

@@ -489,6 +489,7 @@ export default function App() {
   const [isStatisticsOpen, setIsStatisticsOpen] = useState(false);
   const [isTeamDrawerOpen, setIsTeamDrawerOpen] = useState(false);
   const [isNavPinned, setIsNavPinned] = useState(true);
+  const [selectedHeroSelection, setSelectedHeroSelection] = useState(null);
   const [isNavHovered, setIsNavHovered] = useState(false);
   const showNavbar = isNavPinned || isNavHovered;
 
@@ -2112,6 +2113,10 @@ export default function App() {
                 isArmorerActive={isArmorerActive}
                 onOpenArmorerHire={() => setIsArmorerHireOpen(true)}
                 onOpenHouseModal={() => setIsHouseOpen(true)}
+                onSelectHero={(heroId) => {
+                  setSelectedHeroSelection({ id: heroId, ts: Date.now() });
+                  if (isFullPageMap) setIsFullPageMap(false);
+                }}
                 gameSpeed={gameSpeed}
                 isCollisionEditorOpen={isCollisionEditorOpen}
                 collisionEditorTool={collisionEditorTool}
@@ -2167,6 +2172,7 @@ export default function App() {
               onOpenArmorerHire={() => setIsArmorerHireOpen(true)}
               onOpenHouseModal={() => setIsHouseOpen(true)}
               onOpenEvolutionModal={() => setIsEvolutionModalOpen(true)}
+              highlightedHero={selectedHeroSelection}
             />
           </aside>
         )}
@@ -2504,6 +2510,10 @@ export default function App() {
                 armorerContract={armorerContract}
                 onOpenArmorerHire={() => setIsArmorerHireOpen(true)}
                 onOpenHouseModal={() => setIsHouseOpen(true)}
+                onSelectHero={(heroId) => {
+                  setSelectedHeroSelection({ id: heroId, ts: Date.now() });
+                  if (isFullPageMap) setIsFullPageMap(false);
+                }}
                 onOpenEvolutionModal={() => setIsEvolutionModalOpen(true)}
               />
             </div>

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { 
   Flame, 
   HeartPulse, 
@@ -28,8 +28,24 @@ export default function HeroList({
   armorerContract = null,
   onOpenArmorerHire,
   onOpenHouseModal,
-  onOpenEvolutionModal
+  onOpenEvolutionModal,
+  highlightedHero = null
 }) {
+  const cardRefs = useRef({});
+  const [activeHighlightId, setActiveHighlightId] = useState(null);
+
+  useEffect(() => {
+    if (!highlightedHero?.id) return;
+    setActiveHighlightId(highlightedHero.id);
+    const el = cardRefs.current[highlightedHero.id];
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    const timer = setTimeout(() => {
+      setActiveHighlightId((cur) => (cur === highlightedHero.id ? null : cur));
+    }, 3500);
+    return () => clearTimeout(timer);
+  }, [highlightedHero]);
   const workingCount = miners.filter(m => m.status === 'work').length;
   const injuredCount = miners.filter(m => m.status === 'injured' || m.injuredAwaitingRescue).length;
   const houseCount = miners.filter(m => m.status === 'house').length;
@@ -238,13 +254,21 @@ export default function HeroList({
           const ratePerMinute = hourlyCoins / 60;
           const effectiveRatePerMinute = isBroken ? 0 : ratePerMinute * (1 - ageReductionPct / 100);
 
+          const isHighlighted = miner.id === activeHighlightId;
+
           return (
             <div 
               key={miner.id}
-              className={`bg-slate-950/90 border rounded-2xl p-2.5 sm:p-3 transition hover:border-slate-700 shadow-sm flex flex-col gap-2.5 w-full ${
-                isBroken 
-                  ? 'border-rose-500/70 ring-1 ring-rose-500/40 bg-rose-950/10' 
-                  : 'border-slate-800'
+              ref={(el) => {
+                if (el) cardRefs.current[miner.id] = el;
+                else delete cardRefs.current[miner.id];
+              }}
+              className={`bg-slate-950/90 border rounded-2xl p-2.5 sm:p-3 transition-all duration-300 hover:border-slate-700 shadow-sm flex flex-col gap-2.5 w-full ${
+                isHighlighted
+                  ? 'border-amber-400 ring-2 ring-amber-400/80 bg-amber-500/10 shadow-[0_0_24px_rgba(251,191,36,0.35)]'
+                  : isBroken 
+                    ? 'border-rose-500/70 ring-1 ring-rose-500/40 bg-rose-950/10' 
+                    : 'border-slate-800'
               }`}
             >
               {/* LINHA 1: IDENTIDADE DO COMBATENTE + AÇÕES E STATUS */}
