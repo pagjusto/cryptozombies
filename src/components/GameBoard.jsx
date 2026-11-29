@@ -273,10 +273,11 @@ function drawBaseInfirmaryAndPatients(ctx, state, now) {
     const breath = Math.sin((now || 0) * 0.0035 + bedIdx) * 0.8;
 
     // Renderiza o PRÓPRIO herói (spritesheet/modelo oficial do catálogo) deitado no leito
+    // Deslocamento -11 no eixo Y local coloca a cabeça sobre o travesseiro da cama
     drawMinerCharacter(
       ctx,
       0,
-      breath,
+      -11 + breath,
       { ...patient, status: 'house', isMining: false },
       null,
       now,
@@ -290,8 +291,8 @@ function drawBaseInfirmaryAndPatients(ctx, state, now) {
     // Partículas de sono "zZ" subindo da cabeça
     const zCycle = ((now || 0) * 0.025 + bedIdx * 25) % 45;
     const zAlpha = Math.max(0, 1 - zCycle / 45);
-    const headCanvasX = bx - Math.cos(bed.angle) * 14;
-    const headCanvasY = by - Math.sin(bed.angle) * 14 - zCycle * 0.45;
+    const headCanvasX = bx - Math.cos(bed.angle) * 22;
+    const headCanvasY = by - Math.sin(bed.angle) * 22 - zCycle * 0.45;
 
     ctx.save();
     ctx.font = 'bold 9px monospace';
@@ -305,7 +306,7 @@ function drawBaseInfirmaryAndPatients(ctx, state, now) {
     const barW = 42;
     const barH = 5;
     const barX = bx - barW / 2;
-    const barY = by - 28;
+    const barY = by - 34;
 
     // Fundo da barra
     ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
