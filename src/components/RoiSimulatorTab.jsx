@@ -115,19 +115,6 @@ export default function RoiSimulatorTab({ lang = 'pt' }) {
         return idx % 2 === 0 ? 'hunter' : 'scarlet';
       });
       setSelectedHeroIds(next);
-    } else if (mode === 'medium') {
-      const next = Array.from({ length: heroCount }, (_, idx) => {
-        if (heroCount >= 15 && idx === 0) return 'nox';
-        if (heroCount >= 10 && idx === 1) return 'verdant';
-        if (heroCount >= 5 && idx === 0) return 'polar';
-        if (heroCount >= 10 && idx === 2) return 'sombra';
-        return idx % 2 === 0 ? 'hunter' : 'scarlet';
-      });
-      setSelectedHeroIds(next);
-      setDailyMiningHours(12);
-      setSelectedBaseId('reinforced'); // simula transição Basic → Reforçada (~dia 59)
-      setIncludeIris(true);
-      setIncludeArmorer(false);
     } else if (mode === 'all_rare') {
       setSelectedHeroIds(
         Array.from({ length: heroCount }, (_, i) => (i % 2 === 0 ? 'polar' : 'sombra'))
@@ -420,13 +407,6 @@ export default function RoiSimulatorTab({ lang = 'pt' }) {
                 className="px-2.5 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-300 cursor-pointer"
               >
                 Todos Comuns
-              </button>
-              <button
-                type="button"
-                onClick={() => applyPreset('medium')}
-                className="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/50 text-amber-300 font-bold cursor-pointer"
-              >
-                Cenário Médio (12h)
               </button>
               <button
                 type="button"
