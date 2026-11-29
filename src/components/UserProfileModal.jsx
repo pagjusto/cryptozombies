@@ -276,9 +276,6 @@ export default function UserProfileModal({
                 <h2 className="font-arcade text-base text-amber-400">
                   {playerName}
                 </h2>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                  {rank.badge}
-                </span>
               </div>
               <p className="text-xs text-slate-400 flex items-center gap-1.5">
                 <span>{rank.title}</span>
