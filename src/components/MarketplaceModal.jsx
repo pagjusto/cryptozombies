@@ -408,9 +408,9 @@ export default function MarketplaceModal({
                             step="0.5"
                             value={sellPriceInput}
                             onChange={e => setSellPriceInput(e.target.value)}
-                            className="w-full bg-slate-900 border-2 border-slate-700 focus:border-amber-400 rounded-2xl py-2.5 px-4 font-arcade text-base text-amber-300 outline-none"
+                            className="w-full bg-slate-900 border-2 border-slate-700 focus:border-amber-400 rounded-2xl py-2.5 pl-4 pr-16 font-arcade text-base text-amber-300 outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                           />
-                          <span className="absolute right-4 top-3 text-xs font-tech font-bold text-slate-400">
+                          <span className="absolute right-4 top-3 text-xs font-tech font-bold text-slate-400 pointer-events-none">
                             Coins
                           </span>
                         </div>
@@ -420,24 +420,24 @@ export default function MarketplaceModal({
                       <div className="bg-slate-900/90 p-3.5 rounded-2xl border border-slate-800 space-y-2 text-xs font-tech">
                         <div className="flex justify-between text-slate-400">
                           <span>Preço Bruto de Venda:</span>
-                          <span className="font-mono text-white font-bold">{parsedPrice.toFixed(3)} Coins</span>
+                          <span className="font-mono text-white font-bold">{parsedPrice.toFixed(2)} Coins</span>
                         </div>
                         <div className="flex justify-between text-rose-400 border-b border-slate-800 pb-1.5">
                           <span>Taxa da Plataforma ({MARKETPLACE_FEE_PCT}%):</span>
-                          <span className="font-mono font-bold">-{feeAmount.toFixed(3)} Coins</span>
+                          <span className="font-mono font-bold">-{feeAmount.toFixed(2)} Coins</span>
                         </div>
                         <div className="flex justify-between text-emerald-400 text-sm font-bold pt-0.5">
                           <span>Você Recebe Líquido:</span>
                           <span className="font-mono font-arcade text-base text-emerald-300">
-                            +{sellerNetAmount.toFixed(3)} Coins
+                            +{sellerNetAmount.toFixed(2)} Coins
                           </span>
                         </div>
                       </div>
 
                       <div className="text-[10px] text-slate-400 font-tech space-y-0.5">
                         <span className="block text-slate-500">Regra Oficial do Marketplace:</span>
-                        <span className="block text-emerald-300">• 95% do valor creditado ao vendedor (+{sellerNetAmount.toFixed(3)} Coins)</span>
-                        <span className="block text-amber-300">• 5% de comissão retida pelo jogo (-{feeAmount.toFixed(3)} Coins)</span>
+                        <span className="block text-emerald-300">• 95% do valor creditado ao vendedor (+{sellerNetAmount.toFixed(2)} Coins)</span>
+                        <span className="block text-amber-300">• 5% de comissão retida pelo jogo (-{feeAmount.toFixed(2)} Coins)</span>
                         <span className="block text-slate-400">• Sem taxas adicionais ou escondidas</span>
                       </div>
                     </div>
