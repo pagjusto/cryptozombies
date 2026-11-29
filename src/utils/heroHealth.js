@@ -48,13 +48,17 @@ export function applyOfflineHeroRecovery(
   const healRatePerSec = (142.5 / 3600) * ((Number(recoverySpeedPct) || 100) / 100);
   if (healRatePerSec <= 0) return miners;
 
-  const list = miners.map((m) => ({ ...m }));
+  const list = miners.map((m) => ({
+    ...m,
+    _offlineReturnStatus: m.status === 'work' ? 'work' : 'reserve'
+  }));
   let remaining = Math.min(elapsed, 7 * 24 * 3600);
   let changed = false;
 
   // Limite de iterações de segurança (máximo = total de heróis + folga)
   for (let iter = 0; iter < list.length + 10 && remaining > 0.01; iter++) {
     // 1. Preenche leitos livres com quem aguarda na fila (ordem FIFO)
+    //    e depois com heróis em 'work' ou 'reserve' com vida < 100% (descansando offline)
     let inHouse = list.filter((m) => m.status === 'house').length;
     if (inHouse < houseSlots) {
       const waiting = list
@@ -65,6 +69,32 @@ export function applyOfflineHeroRecovery(
         nextHero.status = 'house';
         nextHero.injuryQueueSequence = null;
         nextHero.injuredAwaitingRescue = false;
+        inHouse++;
+        changed = true;
+      }
+    }
+
+    if (inHouse < houseSlots) {
+      const resting = list
+        .filter((m) => {
+          if (m.status !== 'work' && m.status !== 'reserve') return false;
+          const maxHp = Number(m.maxHealth) > 0 ? Number(m.maxHealth) : getHeroBaseHP(m.rarity);
+          const curHp = typeof m.currentHealth === 'number' && Number.isFinite(m.currentHealth)
+            ? m.currentHealth
+            : maxHp;
+          return curHp < maxHp - 0.001;
+        })
+        .sort((a, b) => {
+          const maxA = Number(a.maxHealth) > 0 ? Number(a.maxHealth) : getHeroBaseHP(a.rarity);
+          const maxB = Number(b.maxHealth) > 0 ? Number(b.maxHealth) : getHeroBaseHP(b.rarity);
+          const pctA = (Number(a.currentHealth) || 0) / maxA;
+          const pctB = (Number(b.currentHealth) || 0) / maxB;
+          return pctA - pctB;
+        });
+      for (const nextHero of resting) {
+        if (inHouse >= houseSlots) break;
+        nextHero._wasRestingOffline = true;
+        nextHero.status = 'house';
         inHouse++;
         changed = true;
       }
@@ -105,13 +135,19 @@ export function applyOfflineHeroRecovery(
 
       if (nextHp >= maxHp - 0.001) {
         m.currentHealth = maxHp;
-        m.status = 'reserve';
+        m.status = m._offlineReturnStatus || 'reserve';
         m.injuredAwaitingRescue = false;
+        m._wasRestingOffline = false;
       }
     }
 
     remaining -= step;
   }
 
-  return changed ? list : miners;
+  return changed
+    ? list.map(({ _offlineReturnStatus, _wasRestingOffline, ...m }) => ({
+        ...m,
+        status: _wasRestingOffline ? (_offlineReturnStatus || m.status) : m.status
+      }))
+    : miners;
 }

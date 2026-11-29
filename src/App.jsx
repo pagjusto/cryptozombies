@@ -158,6 +158,9 @@ export default function App() {
     return getPlayerMap(pId);
   });
 
+  // Captura o timestamp anterior antes que o inicializador de `miners` o sobrescreva com Date.now()
+  const initialRecoveryTsRef = useRef(Number(localStorage.getItem('crypto_miners_last_recovery_ts') || 0));
+
   const [miners, setMiners] = useState(() => {
     const saved = localStorage.getItem('crypto_miners_team');
     if (saved) {
@@ -1082,8 +1085,6 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem('crypto_miners_bcoin', bcoin.toString());
   }, [bcoin]);
-
-  const initialRecoveryTsRef = useRef(Number(localStorage.getItem('crypto_miners_last_recovery_ts') || 0));
 
   useEffect(() => {
     localStorage.setItem('crypto_miners_team', JSON.stringify(miners));
