@@ -939,7 +939,7 @@ export default function UserProfileModal({
                   <div className="p-4 rounded-2xl bg-slate-950/90 border border-slate-800 space-y-3">
                     <div className="flex items-center justify-between text-xs">
                       <label className="font-bold text-slate-300">Quanto deseja sacar (Coins)?</label>
-                      <span className="text-[11px] text-amber-300 font-mono font-bold">Mínimo: US$ 50 ({minWithdrawMnc.toLocaleString()} Coins)</span>
+                      <span className="text-[11px] text-amber-300 font-mono font-bold">Mínimo: US$ {minWithdrawUsd} ({minWithdrawMnc.toLocaleString()} Coins)</span>
                     </div>
 
                     <div className="relative">
@@ -1018,7 +1018,7 @@ export default function UserProfileModal({
                     </button>
                   ) : !isMinMet ? (
                     <div className="p-3 rounded-2xl bg-slate-950 border border-slate-800 text-center text-xs text-slate-400">
-                      ⚠️ O valor mínimo para realizar o saque é de <b>US$ 50 ({minWithdrawMnc.toLocaleString()} Coins)</b>.
+                      ⚠️ O valor mínimo para realizar o saque é de <b>US$ {minWithdrawUsd} ({minWithdrawMnc.toLocaleString()} Coins)</b>.
                     </div>
                   ) : !hasEnoughBalance ? (
                     <div className="p-3 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-center text-xs text-rose-400">
