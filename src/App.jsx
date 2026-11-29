@@ -1864,27 +1864,48 @@ export default function App() {
         }`}
       >
         
-        {/* Saldo In-Game Coins (Clique abre Perfil, Carteira & Saques) */}
-        <button 
-          onClick={() => handleOpenUserProfile('profile')}
-          title={`Saldo: ${bcoin.toFixed(2)} Coins ≈ US$ ${(bcoin * currentMinerRate).toFixed(2)} • Clique para abrir Perfil, Carteira e Saques (Claim)`}
-          className="flex items-center gap-1.5 bg-slate-950 px-2.5 py-1 rounded-xl border border-amber-500/40 hover:border-amber-400 transition shadow-inner cursor-pointer group active:scale-95 shrink-0"
-        >
-          <div className="w-5 h-5 rounded-full bg-amber-500/20 border border-amber-400 flex items-center justify-center text-amber-300 font-bold font-arcade text-[10px] group-hover:scale-105 transition">
-            🪙
-          </div>
-          <div className="flex flex-col leading-none text-left">
-            <span className="text-[9px] uppercase text-slate-400 font-bold flex items-center gap-1">
-              <span>Coins</span>
-              <span className="text-[8.5px] text-emerald-400 font-mono">
-                ({currentMinerRate === 0.01 ? '0,01' : `$${currentMinerRate}`})
+        {/* Marca Oficial + Saldo In-Game Coins */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="w-9 h-9 flex items-center justify-center shrink-0">
+              <img
+                src="/assets/cryptozombies_logo.png"
+                alt="CryptoZombies"
+                className="w-full h-full object-contain drop-shadow"
+              />
+            </div>
+            <div className="leading-tight hidden sm:block">
+              <span className="font-arcade text-xs text-amber-400 tracking-wider block whitespace-nowrap">
+                CRYPTOZOMBIES
               </span>
-            </span>
-            <span className="font-arcade text-xs text-amber-300 font-bold tracking-wider">
-              {bcoin.toFixed(2)}
-            </span>
+              <span className="hidden 2xl:block text-[8.5px] uppercase tracking-widest text-slate-400 whitespace-nowrap">
+                SOBREVIVÊNCIA &amp; COLETA DE RECURSOS
+              </span>
+            </div>
           </div>
-        </button>
+
+          {/* Saldo In-Game Coins (Clique abre Perfil, Carteira & Saques) */}
+          <button 
+            onClick={() => handleOpenUserProfile('profile')}
+            title={`Saldo: ${bcoin.toFixed(2)} Coins ≈ US$ ${(bcoin * currentMinerRate).toFixed(2)} • Clique para abrir Perfil, Carteira e Saques (Claim)`}
+            className="flex items-center gap-1.5 bg-slate-950 px-2.5 py-1 rounded-xl border border-amber-500/40 hover:border-amber-400 transition shadow-inner cursor-pointer group active:scale-95 shrink-0"
+          >
+            <div className="w-5 h-5 rounded-full bg-amber-500/20 border border-amber-400 flex items-center justify-center text-amber-300 font-bold font-arcade text-[10px] group-hover:scale-105 transition">
+              🪙
+            </div>
+            <div className="flex flex-col leading-none text-left">
+              <span className="text-[9px] uppercase text-slate-400 font-bold flex items-center gap-1">
+                <span>Coins</span>
+                <span className="text-[8.5px] text-emerald-400 font-mono">
+                  ({currentMinerRate === 0.01 ? '0,01' : `$${currentMinerRate}`})
+                </span>
+              </span>
+              <span className="font-arcade text-xs text-amber-300 font-bold tracking-wider">
+                {bcoin.toFixed(2)}
+              </span>
+            </div>
+          </button>
+        </div>
 
         {/* Ações da Expedição */}
         <div className="flex items-center gap-1.5 shrink-0">
