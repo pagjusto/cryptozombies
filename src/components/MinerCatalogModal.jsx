@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { X, Flame, Zap, Sparkles, Shield, ChevronRight, Crosshair, Target } from 'lucide-react';
 import { MINER_ROSTER } from '../data/minersCatalog';
-import { WEAPON_CATALOG, getWeaponById, HERO_ROSTER } from '../data/heroRoster';
+import { WEAPON_CATALOG, getWeaponById, HERO_ROSTER, getWeaponThumbTransform } from '../data/heroRoster';
 
 export default function MinerCatalogModal({ isOpen, onClose, onOpenMintModal }) {
   const [activeTab, setActiveTab] = useState('heroes'); // 'heroes' | 'weapons'
@@ -125,7 +125,7 @@ export default function MinerCatalogModal({ isOpen, onClose, onOpenMintModal }) 
                             backgroundRepeat: 'no-repeat',
                             backgroundSize: '572px 25px',
                             backgroundPosition: `-${(heroWeapon?.sourceIndex ?? 0) * 44}px center`,
-                            transform: 'scaleX(-1) scale(1.4)',
+                            transform: getWeaponThumbTransform(heroWeapon, 1.4),
                             imageRendering: 'pixelated',
                             filter: 'drop-shadow(0 0 1px rgba(255, 255, 255, 0.7))'
                           }} 
@@ -235,7 +235,7 @@ export default function MinerCatalogModal({ isOpen, onClose, onOpenMintModal }) 
                             backgroundRepeat: 'no-repeat',
                             backgroundSize: '572px 25px',
                             backgroundPosition: `-${(equippedWeapon.sourceIndex ?? 0) * 44}px center`,
-                            transform: 'scaleX(-1) scale(1.65)',
+                            transform: getWeaponThumbTransform(equippedWeapon, 1.65),
                             imageRendering: 'pixelated',
                             filter: 'drop-shadow(0 0 1px rgba(255, 255, 255, 0.7))'
                           }} 
@@ -363,7 +363,7 @@ export default function MinerCatalogModal({ isOpen, onClose, onOpenMintModal }) 
                             backgroundRepeat: 'no-repeat',
                             backgroundSize: '572px 25px',
                             backgroundPosition: `-${(w.sourceIndex ?? 0) * 44}px center`,
-                            transform: 'scaleX(-1) scale(1.45)',
+                            transform: getWeaponThumbTransform(w, 1.45),
                             imageRendering: 'pixelated',
                             filter: 'drop-shadow(0 0 1px rgba(255, 255, 255, 0.7))'
                           }} 
@@ -417,7 +417,7 @@ export default function MinerCatalogModal({ isOpen, onClose, onOpenMintModal }) 
                       backgroundRepeat: 'no-repeat',
                       backgroundSize: '1144px 50px',
                       backgroundPosition: `-${(selectedWeapon.sourceIndex ?? 0) * 88}px center`,
-                      transform: 'scaleX(-1) scale(1.35)',
+                      transform: getWeaponThumbTransform(selectedWeapon, 1.35),
                       imageRendering: 'pixelated',
                       filter: 'drop-shadow(0 0 12px rgba(255, 255, 255, 0.45))'
                     }} 

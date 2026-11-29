@@ -467,3 +467,17 @@ export function getHeroById(heroId) {
 export function getWeaponById(weaponId) {
   return WEAPON_CATALOG.find(weapon => weapon.id === weaponId) || null;
 }
+
+const LEFT_FACING_WEAPON_INDICES = new Set([0, 1, 3, 4, 8, 9, 10]);
+const OVERSIZED_WEAPON_INDICES = new Set([11, 12]);
+
+/**
+ * Retorna o transform CSS para normalizar direção (apontando para a direita)
+ * e proporção visual das miniaturas de armas em /assets/weapon-roster.png.
+ */
+export function getWeaponThumbTransform(weapon, baseScale = 1.68) {
+  const idx = weapon?.sourceIndex ?? 0;
+  const flip = LEFT_FACING_WEAPON_INDICES.has(idx) ? 'scaleX(-1) ' : '';
+  const factor = OVERSIZED_WEAPON_INDICES.has(idx) ? 0.62 : 1.0;
+  return `${flip}scale(${(baseScale * factor).toFixed(2)})`;
+}

@@ -25,7 +25,7 @@ import {
   Share2,
   X
 } from 'lucide-react';
-import { HERO_ROSTER, RARITY_CONFIG, getRarityConfig, getWeaponById } from '../data/heroRoster';
+import { HERO_ROSTER, RARITY_CONFIG, getRarityConfig, getWeaponById, getWeaponThumbTransform } from '../data/heroRoster';
 import { DEFAULT_CRYPTO_ZOMBIES_CONFIG } from '../data/cryptoZombiesConfig';
 import { getHeroBaseHP } from '../utils/heroHealth';
 import { ENEMIES } from '../data/enemiesCatalog';
@@ -709,9 +709,7 @@ export default function LandingPage({
                         backgroundRepeat: 'no-repeat',
                         backgroundSize: '572px 25px',
                         backgroundPosition: `-${(heroWeapon?.sourceIndex ?? 0) * 44}px center`,
-                        transform: [0, 1, 3, 4, 8, 9, 10].includes(heroWeapon?.sourceIndex ?? 0)
-                          ? 'scaleX(-1) scale(1.15)'
-                          : 'scale(1.15)',
+                        transform: getWeaponThumbTransform(heroWeapon, 1.15),
                         imageRendering: 'pixelated',
                         filter: 'drop-shadow(0 0 1px rgba(255, 255, 255, 0.65))'
                       }}

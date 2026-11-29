@@ -36,7 +36,7 @@ import { ENTRY_PACKAGES, calculateWithdrawalTax } from './data/investmentData';
 import { INITIAL_MARKET_LISTINGS, MARKETPLACE_FEE_PCT, FEE_SPLIT } from './data/marketplaceData';
 import { MINERS_ROSTER } from './data/minersCatalog';
 import { generateMineMap } from './utils/mapGenerator';
-import { isCityBuilding, isBaseCompound, getSafeHeroSpawn } from './utils/cityMapGeometry';
+import { isCityBuilding, isBaseCompound, getSafeHeroSpawn, getEffectiveHeroSpawnPoints } from './utils/cityMapGeometry';
 import { getPlayerMap, generatePlayerMap, DEFAULT_PLAYER_ID, removeBossFromPlayerMap, spawnBossInPlayerMap } from './utils/individualMapEngine';
 import { evaluateBossSchedule, recordBossDefeatInSchedule, forceBossInvasionNow } from './utils/bossScheduleManager';
 import { sfx } from './utils/sfx';
@@ -1663,6 +1663,29 @@ export default function App() {
     }));
   };
 
+  const handleRelocateMiner = (minerId) => {
+    const spawns = getEffectiveHeroSpawnPoints();
+    if (!spawns.length) return;
+    setMiners(prev => prev.map(m => {
+      if (m.id !== minerId) return m;
+      const mx = m.visualX ?? m.x ?? 0;
+      const my = m.visualY ?? m.y ?? 0;
+      const candidates = spawns.filter(pt => Math.hypot(pt.x - mx, pt.y - my) >= 2);
+      const pool = candidates.length > 0 ? candidates : spawns;
+      const nextPt = pool[Math.floor(Math.random() * pool.length)];
+      return {
+        ...m,
+        x: nextPt.x,
+        y: nextPt.y,
+        visualX: nextPt.x,
+        visualY: nextPt.y,
+        targetBlock: null,
+        lockedEnemyId: null,
+        relocatedAt: Date.now()
+      };
+    }));
+  };
+
   const handleToggleStatus = (minerId) => {
     setMiners(prev => prev.map(m => {
       if (m.id !== minerId) return m;
@@ -2193,6 +2216,7 @@ export default function App() {
               onOpenArmorerHire={() => setIsArmorerHireOpen(true)}
               onOpenHouseModal={() => setIsHouseOpen(true)}
               onOpenEvolutionModal={() => setIsEvolutionModalOpen(true)}
+              onRelocateMiner={handleRelocateMiner}
               highlightedHero={selectedHeroSelection}
             />
           </aside>

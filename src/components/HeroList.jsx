@@ -9,10 +9,11 @@ import {
   Lock, 
   Shield,
   Clock,
-  Pickaxe
+  Pickaxe,
+  MapPin
 } from 'lucide-react';
 import { MINER_CLASSES } from '../data/minersData';
-import { HERO_ROSTER, getWeaponById, getRarityConfig } from '../data/heroRoster';
+import { HERO_ROSTER, getWeaponById, getRarityConfig, getWeaponThumbTransform } from '../data/heroRoster';
 import { getMinerActiveDays } from './HeroEvolutionModal';
 
 export default function HeroList({ 
@@ -29,6 +30,7 @@ export default function HeroList({
   onOpenArmorerHire,
   onOpenHouseModal,
   onOpenEvolutionModal,
+  onRelocateMiner,
   highlightedHero = null
 }) {
   const cardRefs = useRef({});
@@ -307,7 +309,7 @@ export default function HeroList({
                         backgroundRepeat: 'no-repeat',
                         backgroundSize: '572px 25px',
                         backgroundPosition: `-${(rosterWeapon?.sourceIndex || 0) * 44}px center`,
-                        transform: 'scaleX(-1) scale(1.68)',
+                        transform: getWeaponThumbTransform(rosterWeapon, 1.68),
                         imageRendering: 'pixelated',
                         filter: 'drop-shadow(0 0 1px rgba(255, 255, 255, 0.7))'
                       }} 
@@ -403,29 +405,42 @@ export default function HeroList({
                     )}
                   </div>
 
-                  {/* Botão de Ação */}
-                  <button
-                    onClick={() => onToggleStatus(miner.id)}
-                    disabled={miner.status === 'house' || miner.status === 'waiting_house' || miner.status === 'injured' || miner.injuredAwaitingRescue}
-                    className={`px-3 py-1 rounded-xl text-[10px] font-tech font-bold flex items-center justify-center gap-1 transition cursor-pointer active:scale-95 shadow-sm shrink-0 whitespace-nowrap ${
-                      isWorking
-                        ? 'bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white border border-slate-700'
-                        : (miner.status === 'house'
-                            ? 'bg-blue-600 text-white'
-                            : (miner.status === 'waiting_house'
-                                ? 'bg-amber-600 text-white'
-                                : 'bg-emerald-500 text-slate-950 hover:bg-emerald-400'))
-                    }`}
-                  >
-                    {isWorking ? <Pause size={10} /> : <Play size={10} className="fill-current" />}
-                    <span>
-                      {isWorking 
-                        ? 'PAUSAR' 
-                        : (miner.status === 'house' 
-                            ? 'TRATANDO' 
-                            : (miner.status === 'waiting_house' ? 'AGUARDANDO' : 'ATIVAR'))}
-                    </span>
-                  </button>
+                  {/* Botões de Ação */}
+                  <div className="flex items-center gap-1.5">
+                    {onRelocateMiner && miner.status !== 'house' && miner.status !== 'waiting_house' && miner.status !== 'injured' && !miner.injuredAwaitingRescue && (
+                      <button
+                        onClick={() => onRelocateMiner(miner.id)}
+                        title="Mover herói para outro ponto de respawn no mapa"
+                        className="px-2 py-1 rounded-xl text-[10px] font-tech font-bold flex items-center justify-center gap-1 transition cursor-pointer active:scale-95 shadow-sm shrink-0 whitespace-nowrap bg-sky-500/15 text-sky-300 hover:bg-sky-500/25 border border-sky-500/40"
+                      >
+                        <MapPin size={10} />
+                        <span>REALOCAR</span>
+                      </button>
+                    )}
+
+                    <button
+                      onClick={() => onToggleStatus(miner.id)}
+                      disabled={miner.status === 'house' || miner.status === 'waiting_house' || miner.status === 'injured' || miner.injuredAwaitingRescue}
+                      className={`px-3 py-1 rounded-xl text-[10px] font-tech font-bold flex items-center justify-center gap-1 transition cursor-pointer active:scale-95 shadow-sm shrink-0 whitespace-nowrap ${
+                        isWorking
+                          ? 'bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white border border-slate-700'
+                          : (miner.status === 'house'
+                              ? 'bg-blue-600 text-white'
+                              : (miner.status === 'waiting_house'
+                                  ? 'bg-amber-600 text-white'
+                                  : 'bg-emerald-500 text-slate-950 hover:bg-emerald-400'))
+                      }`}
+                    >
+                      {isWorking ? <Pause size={10} /> : <Play size={10} className="fill-current" />}
+                      <span>
+                        {isWorking 
+                          ? 'PAUSAR' 
+                          : (miner.status === 'house' 
+                              ? 'TRATANDO' 
+                              : (miner.status === 'waiting_house' ? 'AGUARDANDO' : 'ATIVAR'))}
+                      </span>
+                    </button>
+                  </div>
                 </div>
               </div>
 

@@ -1011,8 +1011,9 @@ export default function GameBoard({
     const isInitialSpawnPass = !initialHeroSpawnDoneRef.current;
     gameStateRef.current.miners = miners.map((m, idx) => {
       const existing = current.find(em => em.id === m.id);
-      let initX = existing ? existing.x : m.x;
-      let initY = existing ? existing.y : m.y;
+      const isRelocated = Boolean(m.relocatedAt && (!existing || existing.relocatedAt !== m.relocatedAt));
+      let initX = (!isRelocated && existing) ? existing.x : m.x;
+      let initY = (!isRelocated && existing) ? existing.y : m.y;
 
       // Se a posição for inválida ou cair dentro de edifícios/muros da cidade, realoca para rua/grama aberta
       const insideBuilding = isCityBuilding(Math.round(initX), Math.round(initY));
@@ -1024,7 +1025,7 @@ export default function GameBoard({
         initY = safePt.y;
       }
 
-      if (existing) {
+      if (existing && !isRelocated) {
         return { 
           ...m, 
           x: initX, 
@@ -1037,6 +1038,16 @@ export default function GameBoard({
           swingTimer: existing.swingTimer,
           targetDir: existing.targetDir || 1
         };
+      }
+      if (isRelocated) {
+        gameStateRef.current.floatTexts.push({
+          text: '📍 REALOCADO',
+          x: initX * CITY_TILE_SIZE + CITY_TILE_SIZE / 2,
+          y: initY * CITY_TILE_SIZE - 8,
+          color: '#38bdf8',
+          life: 1.4,
+          maxLife: 1.4
+        });
       }
       return { 
         ...m, 
