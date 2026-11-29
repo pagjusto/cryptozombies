@@ -1,8 +1,8 @@
 // CRYPTOZOMBIES — CONFIGURAÇÃO OFICIAL DE ECONOMIA, BAÚS, CASAS E ATRIBUTOS
 // Permite edição administrativa e sincronização em tempo real entre o jogo real e o Simulador de ROI.
 
-const CONFIG_STORAGE_KEY = 'crypto_zombies_admin_config_v1';
-const LEGACY_CONFIG_STORAGE_KEY = 'cripto_myners_admin_config_v1';
+const CONFIG_STORAGE_KEY = 'crypto_zombies_admin_config_v3';
+const LEGACY_CONFIG_STORAGE_KEY = 'crypto_zombies_admin_config_v1';
 
 export const DEFAULT_CRYPTO_ZOMBIES_CONFIG = {
   // Cotação da Coins (Coins) em USDT: 1 Coins = US$ 0,01 oficial
@@ -212,8 +212,8 @@ export const DEFAULT_CRYPTO_ZOMBIES_CONFIG = {
       color: '#94a3b8',
       basePowerMin: 1.5,
       basePowerMax: 3.0,
-      coinsPerHourMin: 2.33,
-      coinsPerHourMax: 2.88, // média 2.60 Coins/h (nova base 1.86x)
+      coinsPerHourMin: 1.79,
+      coinsPerHourMax: 2.21, // média 2.00 Coins/h (calibrado para payback ~90 dias)
       maxEnergy: 100, // Regra Oficial: 100
       energyDrainPerHour: 12, // Regra Oficial: 12/h (0.2/min)
       energyDrainPerMinute: 0.20,
@@ -226,8 +226,8 @@ export const DEFAULT_CRYPTO_ZOMBIES_CONFIG = {
       color: '#38bdf8',
       basePowerMin: 3.5,
       basePowerMax: 6.5,
-      coinsPerHourMin: 4.19,
-      coinsPerHourMax: 5.12, // média 4.65 Coins/h (nova base 1.86x)
+      coinsPerHourMin: 3.22,
+      coinsPerHourMax: 3.93, // média 3.57 Coins/h
       maxEnergy: 120, // Regra Oficial: 120
       energyDrainPerHour: 12, // Regra Oficial: 12/h (0.2/min)
       energyDrainPerMinute: 0.20,
@@ -240,8 +240,8 @@ export const DEFAULT_CRYPTO_ZOMBIES_CONFIG = {
       color: '#38bdf8',
       basePowerMin: 5.5,
       basePowerMax: 9.5,
-      coinsPerHourMin: 5.39,
-      coinsPerHourMax: 6.32, // média 5.86 Coins/h (nova base 1.86x)
+      coinsPerHourMin: 4.14,
+      coinsPerHourMax: 4.85, // média 4.50 Coins/h
       maxEnergy: 130,
       energyDrainPerHour: 12,
       energyDrainPerMinute: 0.20,
@@ -254,8 +254,8 @@ export const DEFAULT_CRYPTO_ZOMBIES_CONFIG = {
       color: '#a855f7',
       basePowerMin: 7.0,
       basePowerMax: 13.0,
-      coinsPerHourMin: 6.51,
-      coinsPerHourMax: 7.63, // média 7.07 Coins/h (nova base 1.86x)
+      coinsPerHourMin: 5.00,
+      coinsPerHourMax: 5.86, // média 5.43 Coins/h
       maxEnergy: 140, // Regra Oficial: 140
       energyDrainPerHour: 12, // Regra Oficial: 12/h (0.2/min)
       energyDrainPerMinute: 0.20,
@@ -268,8 +268,8 @@ export const DEFAULT_CRYPTO_ZOMBIES_CONFIG = {
       color: '#f59e0b',
       basePowerMin: 14.0,
       basePowerMax: 24.0,
-      coinsPerHourMin: 11.16,
-      coinsPerHourMax: 12.72, // média 11.94 Coins/h (nova base 1.86x)
+      coinsPerHourMin: 8.57,
+      coinsPerHourMax: 9.77, // média 9.17 Coins/h
       maxEnergy: 160, // Regra Oficial: 160
       energyDrainPerHour: 12, // Regra Oficial: 12/h (0.2/min)
       energyDrainPerMinute: 0.20,
@@ -282,8 +282,8 @@ export const DEFAULT_CRYPTO_ZOMBIES_CONFIG = {
       color: '#ef4444',
       basePowerMin: 22.0,
       basePowerMax: 32.0,
-      coinsPerHourMin: 14.51,
-      coinsPerHourMax: 17.11, // média 15.81 Coins/h (nova base 1.86x)
+      coinsPerHourMin: 11.14,
+      coinsPerHourMax: 13.14, // média 12.14 Coins/h
       maxEnergy: 180,
       energyDrainPerHour: 12,
       energyDrainPerMinute: 0.20,
@@ -456,9 +456,15 @@ export function sanitizeMinerCoinsPerHour(miner) {
   const config = getCryptoZombiesConfig();
   const rawRarity = (miner.rarity || 'common').toLowerCase().replace(/[\s-]/g, '_');
   const attr = config.rarityAttributes[rawRarity] || config.rarityAttributes.common;
-  const minExpected = attr.coinsPerHourMin || 2.33;
+  const minExpected = attr.coinsPerHourMin || 1.79;
+  const maxExpected = attr.coinsPerHourMax || 2.21;
 
-  if (typeof miner.coinsPerHour !== 'number' || !Number.isFinite(miner.coinsPerHour) || miner.coinsPerHour < minExpected * 0.95) {
+  if (
+    typeof miner.coinsPerHour !== 'number' || 
+    !Number.isFinite(miner.coinsPerHour) || 
+    miner.coinsPerHour < minExpected * 0.95 ||
+    miner.coinsPerHour > maxExpected * 1.05
+  ) {
     const validRate = getHeroBaseCoinsPerHour(rawRarity, miner.power);
     return { ...miner, coinsPerHour: validRate };
   }

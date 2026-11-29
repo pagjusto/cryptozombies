@@ -45,7 +45,7 @@ const OFFICIAL_RARITY_RATES = [
     name: 'Comum',
     hp: getHeroBaseHP('common'),
     power: '1.5 – 3.0',
-    coinsPerHour: '2.33 – 2.88',
+    coinsPerHour: '1.79 – 2.21',
     weaponCycle: '~4h',
     recovery: '6h40 / 5h20 / 4h26'
   },
@@ -54,7 +54,7 @@ const OFFICIAL_RARITY_RATES = [
     name: 'Raro',
     hp: getHeroBaseHP('rare'),
     power: '3.5 – 6.5',
-    coinsPerHour: '4.19 – 5.12',
+    coinsPerHour: '3.22 – 3.93',
     weaponCycle: '~6h',
     recovery: '8h / 6h24 / 5h20'
   },
@@ -63,7 +63,7 @@ const OFFICIAL_RARITY_RATES = [
     name: 'Super Raro',
     hp: getHeroBaseHP('super_rare'),
     power: '5.5 – 9.5',
-    coinsPerHour: '5.39 – 6.32',
+    coinsPerHour: '4.14 – 4.85',
     weaponCycle: '~8h',
     recovery: '9h20 / 7h28 / 6h13'
   },
@@ -72,7 +72,7 @@ const OFFICIAL_RARITY_RATES = [
     name: 'Épico',
     hp: getHeroBaseHP('epic'),
     power: '7.0 – 13.0',
-    coinsPerHour: '6.51 – 7.63',
+    coinsPerHour: '5.00 – 5.86',
     weaponCycle: '~10h',
     recovery: '10h40 / 8h32 / 7h06'
   },
@@ -81,7 +81,7 @@ const OFFICIAL_RARITY_RATES = [
     name: 'Lendário',
     hp: getHeroBaseHP('legendary'),
     power: '14.0 – 24.0',
-    coinsPerHour: '11.16 – 12.72',
+    coinsPerHour: '8.57 – 9.77',
     weaponCycle: '~12h',
     recovery: '12h / 9h36 / 8h'
   },
@@ -90,7 +90,7 @@ const OFFICIAL_RARITY_RATES = [
     name: 'Super Lendário',
     hp: getHeroBaseHP('super_legend'),
     power: '22.0 – 32.0',
-    coinsPerHour: '14.51 – 17.11',
+    coinsPerHour: '11.14 – 13.14',
     weaponCycle: '~12h',
     recovery: '13h20 / 10h40 / 8h53'
   }

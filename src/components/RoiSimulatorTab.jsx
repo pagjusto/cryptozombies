@@ -26,12 +26,12 @@ import { getHeroBaseHP } from '../utils/heroHealth';
 const MINING_PRODUCTION_MULTIPLIER = 1.0;
 
 const RARITY_AVG_COINS_HOUR = {
-  common: 2.60,
-  rare: 4.65,
-  super_rare: 5.86,
-  epic: 7.07,
-  legendary: 11.94,
-  super_legend: 15.81
+  common: 2.00,
+  rare: 3.57,
+  super_rare: 4.50,
+  epic: 5.43,
+  legendary: 9.17,
+  super_legend: 12.14
 };
 
 const RARITY_ORDER = {
