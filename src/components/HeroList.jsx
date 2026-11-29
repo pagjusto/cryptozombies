@@ -121,12 +121,12 @@ export default function HeroList({
         <button
           type="button"
           disabled
-          title="Relíquias & Itens (Em Breve)"
+          title="Equipamentos (Em Breve)"
           className="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-slate-900/60 border border-slate-800 text-slate-500 font-tech text-[11px] font-bold shadow-sm cursor-not-allowed opacity-60 select-none"
         >
           <Lock size={12} className="text-amber-500/60 shrink-0" />
-          <img src="/assets/icons/tactical_helmet.png" alt="Relíquias" className="w-5 h-5 object-contain shrink-0 icon-white-border" />
-          <span className="truncate">RELÍQUIAS (Em Breve)</span>
+          <img src="/assets/icons/tactical_helmet.png" alt="Equipamentos" className="w-5 h-5 object-contain shrink-0" />
+          <span className="truncate">EQUIPAMENTOS (Em Breve)</span>
         </button>
 
         <button
