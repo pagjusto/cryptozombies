@@ -241,11 +241,11 @@ export default function HeroEvolutionModal({
                           </span>
                         ) : miner.isEligible ? (
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-[10px] font-bold text-emerald-300">
-                            <CheckCircle2 size={10} /> {miner.activeDays}d (Pronto)
+                            <CheckCircle2 size={10} /> Idade: {miner.activeDays} (Pronto)
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-800 border border-slate-700 text-[10px] font-mono text-slate-400">
-                            <Lock size={10} /> {miner.activeDays}/80d (-{daysRemaining}d)
+                            <Lock size={10} /> Idade: {miner.activeDays} (-{daysRemaining}d)
                           </span>
                         )}
                       </div>
@@ -322,7 +322,7 @@ export default function HeroEvolutionModal({
               <div className="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 text-[11px] text-slate-300 flex flex-wrap items-center justify-between gap-2">
                 <span>
                   Bônus da evolução: <b className="text-purple-300">+{recipe.powerBonusPct}% Poder/Produção</b> e{' '}
-                  <b className="text-emerald-300">Ciclo de 80 dias renovado (0/80d)</b>.
+                  <b className="text-emerald-300">Ciclo de 80 dias renovado (Idade: 0)</b>.
                 </span>
                 {!selectedHero && (
                   <span className="text-amber-300 flex items-center gap-1">

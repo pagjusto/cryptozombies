@@ -491,7 +491,7 @@ export default function HeroList({
                       title={`Idade do herói: ${ageDays}/80 dias • Redução por idade: -${ageReductionPct}% na produção de Coins`}
                     >
                       <Clock size={10} />
-                      <span>{ageDays}/80d</span>
+                      <span>Idade: {ageDays}</span>
                       <span className="opacity-90">({ageReductionPct > 0 ? `-${ageReductionPct}%` : '0%'})</span>
                     </span>
                   </div>

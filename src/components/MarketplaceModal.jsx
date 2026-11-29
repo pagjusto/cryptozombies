@@ -250,7 +250,7 @@ export default function MarketplaceModal({
                               </div>
                               <div>
                                 <span className="text-[10px] text-slate-400 block">IDADE</span>
-                                <span className={`font-arcade font-bold ${ageColor}`}>{ageDays}/80d</span>
+                                <span className={`font-arcade font-bold ${ageColor}`}>Idade: {ageDays}</span>
                               </div>
                             </div>
                           );
@@ -368,7 +368,7 @@ export default function MarketplaceModal({
                                   <span>|</span>
                                   <span className="text-sky-300">❤️ {maxHealth} ({healthPct}%)</span>
                                   <span>|</span>
-                                  <span>⏳ {ageDays}/80d</span>
+                                  <span>⏳ Idade: {ageDays}</span>
                                 </span>
                               </div>
                             </div>
