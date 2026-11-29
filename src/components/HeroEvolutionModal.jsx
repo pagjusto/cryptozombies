@@ -8,7 +8,7 @@ import {
   Star,
   Lock,
 } from 'lucide-react';
-import { getRarityConfig } from '../data/heroRoster';
+import { HERO_ROSTER, getRarityConfig } from '../data/heroRoster';
 
 const EVOLUTION_REQUIRED_DAYS = 80;
 
@@ -172,8 +172,10 @@ export default function HeroEvolutionModal({
               </div>
             ) : (
               <div className="grid sm:grid-cols-2 gap-2.5 max-h-60 overflow-y-auto pr-1">
-                {enrichedMiners.map((miner) => {
+                {enrichedMiners.map((miner, idx) => {
                   const rarity = getRarityConfig(miner.rarity);
+                  const rosterHero = HERO_ROSTER.find(h => h.id === miner.heroId) || HERO_ROSTER[idx % HERO_ROSTER.length];
+                  const heroImgSrc = `/assets/heroes/${rosterHero.id}.png`;
                   const isSelected = selectedHero?.id === miner.id;
                   const daysRemaining = Math.max(0, EVOLUTION_REQUIRED_DAYS - miner.activeDays);
 
@@ -196,9 +198,12 @@ export default function HeroEvolutionModal({
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <img
-                          src={miner.image}
-                          alt={miner.name}
-                          className="w-10 h-10 rounded-xl bg-slate-900 border border-slate-700 object-contain p-1 shrink-0"
+                          src={heroImgSrc}
+                          alt={miner.name || rosterHero.name}
+                          className="w-10 h-10 rounded-xl bg-slate-900 border object-contain p-0.5 shrink-0"
+                          style={{
+                            borderColor: rarity.hasBorderColor === false ? '#334155' : rarity.color
+                          }}
                         />
                         <div className="min-w-0">
                           <div className="text-xs font-bold text-white truncate flex items-center gap-1.5">
