@@ -1511,7 +1511,11 @@ export default function LandingPage({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-4">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
             <div className="flex items-center gap-2">
-              <Skull size={16} className="text-amber-400" />
+              <img
+                src="/assets/cryptozombies_logo.png"
+                alt="CryptoZombies"
+                className="w-7 h-7 object-contain drop-shadow"
+              />
               <span className="font-arcade text-slate-300">CRYPTOZOMBIES</span>
               <span>• {t.footer.portal}</span>
             </div>

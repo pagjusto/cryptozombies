@@ -126,7 +126,7 @@ export const SITE_TRANSLATIONS = {
       accumulated: 'Projeção Acumulada',
     },
     footer: {
-      portal: 'Portal Oficial',
+      portal: 'Site Oficial',
       enterLink: 'Entrar / Criar Conta →',
       playLink: 'Acessar Jogo →',
     },
@@ -258,7 +258,7 @@ export const SITE_TRANSLATIONS = {
       accumulated: 'Accumulated Projection',
     },
     footer: {
-      portal: 'Official Portal',
+      portal: 'Official Site',
       enterLink: 'Sign In / Sign Up →',
       playLink: 'Enter Game →',
     },
