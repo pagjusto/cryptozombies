@@ -2529,7 +2529,7 @@ export default function GameBoard({
       drawBaseInfirmaryAndPatients(ctx, state, now);
 
       state.miners.forEach((miner, minerIndex) => {
-        if (miner.status === 'house' || miner.status === 'waiting_house' || miner.status === 'reserve' || miner.status === 'sleep') return;
+        if (miner.status === 'house' || miner.status === 'reserve' || miner.status === 'sleep') return;
         const classInfo = MINER_CLASSES[miner.classId] || MINER_CLASSES.miner;
         const rx = miner.visualX !== undefined ? miner.visualX : miner.x;
         const ry = miner.visualY !== undefined ? miner.visualY : miner.y;
@@ -2868,7 +2868,7 @@ export default function GameBoard({
 
     // 1. Heróis ativos no mapa de combate
     for (const m of state.miners) {
-      if (m.status === 'house' || m.status === 'waiting_house' || m.status === 'reserve' || m.status === 'sleep') continue;
+      if (m.status === 'house' || m.status === 'reserve' || m.status === 'sleep') continue;
       const rx = m.visualX !== undefined ? m.visualX : m.x;
       const ry = m.visualY !== undefined ? m.visualY : m.y;
       const mx = rx * CITY_TILE_SIZE + CITY_TILE_SIZE / 2;

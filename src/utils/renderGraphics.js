@@ -670,7 +670,7 @@ export function drawVectorCartoonRock(ctx, x, y, size, oreType, mine, hpRatio, n
 export function drawMinerCharacter(ctx, mx, my, miner, classInfo, now, swingProgress = 0, targetDir = 1, minerIndex = 0) {
   ctx.save();
 
-  const isDownedOnGround = miner.status === 'injured' || Boolean(miner.injuredAwaitingRescue);
+  const isDownedOnGround = miner.status === 'injured' || miner.status === 'waiting_house' || Boolean(miner.injuredAwaitingRescue);
   const isWorking = miner.status === 'work' && !isDownedOnGround;
   const isMining = miner.isMining && !isDownedOnGround;
   const bounceY = 0;
