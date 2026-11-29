@@ -39,8 +39,14 @@ export const getMinerActiveDays = (miner) => {
   if (typeof miner.activeDays === 'number' && Number.isFinite(miner.activeDays)) {
     return Math.max(0, Math.floor(miner.activeDays));
   }
-  if (typeof miner.createdAt === 'number' && Number.isFinite(miner.createdAt)) {
-    return Math.max(0, Math.floor((Date.now() - miner.createdAt) / 86400000));
+  // A idade só começa a contar a partir da 1ª alocação em combate (firstCombatAt).
+  // Heróis do baú (firstCombatAt === null) ficam sem contar idade até entrarem em combate pela 1ª vez.
+  if (miner.firstCombatAt === null) return 0;
+  const startTs = (typeof miner.firstCombatAt === 'number' && Number.isFinite(miner.firstCombatAt))
+    ? miner.firstCombatAt
+    : (typeof miner.createdAt === 'number' && Number.isFinite(miner.createdAt) ? miner.createdAt : null);
+  if (startTs !== null) {
+    return Math.max(0, Math.floor((Date.now() - startTs) / 86400000));
   }
   return 0;
 };

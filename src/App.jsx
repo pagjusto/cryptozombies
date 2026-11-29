@@ -1563,9 +1563,14 @@ export default function App() {
       });
     }
 
-    // Adiciona os heróis à equipe
+    // Adiciona os heróis à equipe na reserva (sem contar idade até entrarem em combate pela 1ª vez)
+    const preparedBatch = (mintedBatch || []).map(h => ({
+      ...h,
+      status: 'reserve',
+      firstCombatAt: null
+    }));
     setMiners(prev => {
-      const updated = [...prev, ...mintedBatch];
+      const updated = [...prev, ...preparedBatch];
       localStorage.setItem('crypto_miners_team', JSON.stringify(updated));
       return updated;
     });
@@ -1702,6 +1707,7 @@ export default function App() {
       return {
         ...m,
         status: nextStatus,
+        firstCombatAt: nextStatus === 'work' ? (m.firstCombatAt || Date.now()) : m.firstCombatAt,
         injuredAwaitingRescue: nextStatus === 'work' ? false : m.injuredAwaitingRescue,
         injuryQueueSequence: nextStatus === 'work' ? null : m.injuryQueueSequence,
         ...(safePt ? { x: safePt.x, y: safePt.y, visualX: safePt.x, visualY: safePt.y, relocatedAt: Date.now() } : {})
@@ -1727,7 +1733,7 @@ export default function App() {
         if (m.status === 'injured' || m.injuredAwaitingRescue || (currentHealth / maxHealth) * 100 <= 5 ||
             m.status === 'house' || m.status === 'waiting_house') return m;
         if (top15Ids.has(m.id)) {
-          return { ...m, status: 'work' };
+          return { ...m, status: 'work', firstCombatAt: m.firstCombatAt || Date.now() };
         }
         return { ...m, status: 'reserve' };
       });
