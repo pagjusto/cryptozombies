@@ -264,17 +264,12 @@ export default function UserProfileModal({
         {/* HEADER DO MODAL */}
         <div className="flex items-center justify-between px-6 py-4 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 border-b border-slate-700/60">
           <div className="flex items-center gap-3">
-            <div className="relative">
-              <div className="w-12 h-12 rounded-2xl border-2 border-amber-500/50 bg-slate-950 overflow-hidden shadow-inner">
-                <img 
-                  src={currentAvatar.img} 
-                  alt={currentAvatar.name}
-                  className="w-full h-full object-contain scale-[1.85] origin-[50%_12%]"
-                />
-              </div>
-              <span className="absolute -bottom-1 -right-1 text-sm bg-slate-900 rounded-full px-1 border border-amber-500/40">
-                {currentAvatar.emoji}
-              </span>
+            <div className="w-12 h-12 rounded-2xl border-2 border-amber-500/50 bg-slate-950 overflow-hidden shadow-inner shrink-0">
+              <img 
+                src={currentAvatar.img} 
+                alt={currentAvatar.name}
+                className="w-full h-full object-contain scale-[1.85] origin-[50%_12%]"
+              />
             </div>
             <div>
               <div className="flex items-center gap-2">
@@ -469,7 +464,7 @@ export default function UserProfileModal({
                             </div>
                             <div className="min-w-0 flex-1">
                               <span className="text-xs font-bold truncate block">{avatar.name}</span>
-                              <span className="text-[10px] text-slate-500 block truncate">{avatar.emoji} {avatar.title}</span>
+                              <span className="text-[10px] text-slate-500 block truncate">{avatar.title}</span>
                             </div>
                           </button>
                         );
