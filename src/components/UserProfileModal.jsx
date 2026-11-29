@@ -265,11 +265,13 @@ export default function UserProfileModal({
         <div className="flex items-center justify-between px-6 py-4 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 border-b border-slate-700/60">
           <div className="flex items-center gap-3">
             <div className="relative">
-              <img 
-                src={currentAvatar.img} 
-                alt={currentAvatar.name}
-                className="w-12 h-12 rounded-2xl border-2 border-amber-500/50 bg-slate-950 object-contain p-0.5 shadow-inner"
-              />
+              <div className="w-12 h-12 rounded-2xl border-2 border-amber-500/50 bg-slate-950 overflow-hidden shadow-inner">
+                <img 
+                  src={currentAvatar.img} 
+                  alt={currentAvatar.name}
+                  className="w-full h-full object-contain scale-[1.85] origin-[50%_12%]"
+                />
+              </div>
               <span className="absolute -bottom-1 -right-1 text-sm bg-slate-900 rounded-full px-1 border border-amber-500/40">
                 {currentAvatar.emoji}
               </span>
@@ -376,13 +378,13 @@ export default function UserProfileModal({
               <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-5 space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="flex items-center gap-4">
-                    <div className="relative group cursor-pointer" onClick={() => setShowAvatarPicker(!showAvatarPicker)}>
+                    <div className="relative group cursor-pointer w-16 h-16 rounded-2xl border-2 border-amber-500/60 bg-slate-900 overflow-hidden shadow-lg group-hover:scale-105 transition" onClick={() => setShowAvatarPicker(!showAvatarPicker)}>
                       <img 
                         src={currentAvatar.img} 
                         alt={currentAvatar.name}
-                        className="w-16 h-16 rounded-2xl border-2 border-amber-500/60 bg-slate-900 object-contain p-1 shadow-lg group-hover:scale-105 transition"
+                        className="w-full h-full object-contain scale-[1.85] origin-[50%_12%]"
                       />
-                      <div className="absolute inset-0 bg-black/40 rounded-2xl opacity-0 group-hover:opacity-100 flex items-center justify-center transition text-xs font-bold text-amber-300">
+                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition text-xs font-bold text-amber-300">
                         Trocar
                       </div>
                     </div>
@@ -458,11 +460,13 @@ export default function UserProfileModal({
                                 : 'bg-slate-900/80 hover:bg-slate-900 border-slate-800 text-slate-300'
                             }`}
                           >
-                            <img 
-                              src={avatar.img} 
-                              alt={avatar.name}
-                              className="w-9 h-9 rounded-lg object-contain p-0.5 bg-slate-950 border border-slate-700 shrink-0" 
-                            />
+                            <div className="w-9 h-9 rounded-lg bg-slate-950 border border-slate-700 shrink-0 overflow-hidden">
+                              <img 
+                                src={avatar.img} 
+                                alt={avatar.name}
+                                className="w-full h-full object-contain scale-[1.85] origin-[50%_12%]" 
+                              />
+                            </div>
                             <div className="min-w-0 flex-1">
                               <span className="text-xs font-bold truncate block">{avatar.name}</span>
                               <span className="text-[10px] text-slate-500 block truncate">{avatar.emoji} {avatar.title}</span>
