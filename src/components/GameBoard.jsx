@@ -2755,53 +2755,6 @@ export default function GameBoard({
         return;
       }
     }
-
-    const towerCoords = window.sirenTowerCoordinates || {
-      baseX: 174,
-      baseY: 335,
-      topX: 174,
-      topY: 198
-    };
-
-    const cfg = window.towerTiltConfig || {};
-
-    // Distância até o topo da torre (sirene)
-    const distTop = Math.hypot(coords.x - towerCoords.topX, coords.y - towerCoords.topY);
-    // Distância até a base (perna do meio)
-    const distBase = Math.hypot(coords.x - towerCoords.baseX, coords.y - towerCoords.baseY);
-
-    // Hitbox ampla cobrindo a torre inteira (fácil de clicar e arrastar com o mouse)
-    const isInsideTower = (
-      coords.x >= (towerCoords.baseX - 60) &&
-      coords.x <= (towerCoords.baseX + 60) &&
-      coords.y >= (towerCoords.topY - 40) &&
-      coords.y <= (towerCoords.baseY + 30)
-    );
-
-    if (distTop < 60 || (isInsideTower && coords.y < (towerCoords.baseY - 25))) {
-      // Arrastar para DEITAR a torre sentido a frente (Sul) ou levantar (Norte)
-      dragStartRef.current = {
-        mode: 'lean',
-        startMouseX: coords.x,
-        startMouseY: coords.y,
-        startTopDeltaX: cfg.topDeltaX ?? 0,
-        startTopDeltaY: cfg.topDeltaY ?? 32
-      };
-      window.isDraggingTowerTop = true;
-      if (canvasRef.current) canvasRef.current.style.cursor = 'grabbing';
-      e.preventDefault();
-    } else if (distBase < 45 || isInsideTower) {
-      // Arrastar a base da torre no solo (Pos X e Pos Y)
-      dragStartRef.current = {
-        mode: 'pos',
-        startMouseX: coords.x,
-        startMouseY: coords.y,
-        startOffsetX: cfg.offsetX || 0,
-        startOffsetY: cfg.offsetY || 0
-      };
-      if (canvasRef.current) canvasRef.current.style.cursor = 'grabbing';
-      e.preventDefault();
-    }
   };
 
   useEffect(() => {
@@ -2849,8 +2802,6 @@ export default function GameBoard({
         return;
       }
 
-      const towerCoords = window.sirenTowerCoordinates;
-
       // Feedback do cursor sobre John Armeiro e Dra. Íris no abrigo (somente quando visíveis e ativos)
       const isCurArmorerActive = Boolean(gameStateRef.current?.isArmorerActive);
       const isCurIrisActive = Boolean(gameStateRef.current?.isIrisActive);
@@ -2860,57 +2811,11 @@ export default function GameBoard({
       const distArmorer = Math.hypot(coords.x - curArmorerPos.x, coords.y - curArmorerPos.y);
       const distIris = Math.hypot(coords.x - curIrisPos.x, coords.y - curIrisPos.y);
       if ((isCurArmorerActive && distArmorer < 38) || (isCurIrisActive && distIris < 38)) {
-        canvasRef.current.style.cursor = 'pointer';
+        if (canvasRef.current) canvasRef.current.style.cursor = 'pointer';
         return;
       }
-
-      // Feedback do cursor sobre a torre
-      if (!dragStartRef.current && towerCoords && canvasRef.current) {
-        const isNearTower = (
-          coords.x >= (towerCoords.baseX - 55) &&
-          coords.x <= (towerCoords.baseX + 55) &&
-          coords.y >= (towerCoords.topY - 35) &&
-          coords.y <= (towerCoords.baseY + 25)
-        );
-        if (isNearTower) {
-          canvasRef.current.style.cursor = 'grab';
-        } else if (canvasRef.current.style.cursor === 'grab') {
-          canvasRef.current.style.cursor = 'default';
-        }
-      }
-
-      if (!dragStartRef.current) return;
-      const { mode, startMouseX, startMouseY, startTopDeltaX, startTopDeltaY, startOffsetX, startOffsetY } = dragStartRef.current;
-      const deltaX = coords.x - startMouseX;
-      const deltaY = coords.y - startMouseY;
-
-      if (mode === 'lean') {
-        // Arrastar para baixo (+deltaY) = DEITAR para a FRENTE (perna do meio / Sul)
-        // Arrastar para cima (-deltaY) = LEVANTAR / pender para trás (Norte)
-        const nextTopDeltaX = Math.round(startTopDeltaX + deltaX);
-        const nextTopDeltaY = Math.max(-50, Math.min(100, Math.round(startTopDeltaY + deltaY)));
-
-        const updated = {
-          ...(window.towerTiltConfig || {}),
-          topDeltaX: nextTopDeltaX,
-          topDeltaY: nextTopDeltaY
-        };
-
-        if (window.saveTowerConfig) {
-          window.saveTowerConfig(updated);
-        }
-        window.dispatchEvent(new CustomEvent('cryptozombies_tower_config_updated', { detail: updated }));
-      } else if (mode === 'pos') {
-        const updated = {
-          ...(window.towerTiltConfig || {}),
-          offsetX: Math.round(startOffsetX + deltaX),
-          offsetY: Math.round(startOffsetY + deltaY)
-        };
-
-        if (window.saveTowerConfig) {
-          window.saveTowerConfig(updated);
-        }
-        window.dispatchEvent(new CustomEvent('cryptozombies_tower_config_updated', { detail: updated }));
+      if (canvasRef.current && canvasRef.current.style.cursor !== 'default') {
+        canvasRef.current.style.cursor = 'default';
       }
     };
 
