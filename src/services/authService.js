@@ -3,6 +3,7 @@
 // ============================================================================
 
 import { supabase, isSupabaseConfigured } from '../lib/supabaseClient';
+import { isNicknameAvailable, syncProfileToSupabase } from './supabaseService';
 import { getStoredReferralCode } from './referralService';
 
 const LOCAL_AUTH_FALLBACK_KEY = 'crypto_zombies_local_auth_user_v1';
@@ -105,16 +106,24 @@ export async function signInWithEmail(email, password) {
  */
 export async function signUpWithEmail(email, password, playerName) {
   const cleanEmail = (email || '').trim().toLowerCase();
-  const cleanName = (playerName || '').trim() || 'Comandante';
+  const cleanName = (playerName || '').trim();
 
-  if (!cleanEmail || !password) {
-    throw new Error('Preencha todos os campos obrigatórios.');
+  if (!cleanEmail || !password || !cleanName) {
+    throw new Error('Preencha todos os campos obrigatórios, incluindo seu nickname.');
+  }
+  if (cleanName.length < 2) {
+    throw new Error('O nickname precisa ter no mínimo 2 caracteres.');
   }
   if (password.length < 6) {
     throw new Error('A senha precisa ter no mínimo 6 caracteres.');
   }
   if (!isSupabaseConfigured || !supabase) {
     throw new Error('Autenticação em nuvem não configurada neste ambiente.');
+  }
+
+  const nickCheck = await isNicknameAvailable(cleanName);
+  if (!nickCheck.available) {
+    throw new Error(nickCheck.reason || 'Este nickname já está em uso por outro jogador.');
   }
 
   const pendingRef = getStoredReferralCode();
@@ -132,6 +141,10 @@ export async function signUpWithEmail(email, password, playerName) {
 
   if (error) {
     throw new Error(translateAuthError(error.message));
+  }
+
+  if (data?.user?.id) {
+    await syncProfileToSupabase(`user:${data.user.id}`, { playerName: cleanName });
   }
 
   localStorage.setItem('cripto_myners_player_name', cleanName);

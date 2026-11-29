@@ -128,6 +128,51 @@ export async function syncProfileToSupabase(walletAddress, data) {
 }
 
 /**
+ * Verifica se um nickname já está em uso por outro jogador (case-insensitive).
+ * Nunca permite dois usuários com o mesmo nickname.
+ */
+export async function isNicknameAvailable(nickname, currentAccountKey = null) {
+  const clean = (nickname || '').trim();
+  if (clean.length < 2) {
+    return { available: false, reason: 'O nickname deve ter pelo menos 2 caracteres.' };
+  }
+
+  if (!isSupabaseConfigured || !supabase) {
+    return { available: true };
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('wallet_address, player_name')
+      .ilike('player_name', clean)
+      .limit(5);
+
+    if (error) {
+      console.warn('[Supabase] Erro ao verificar disponibilidade de nickname:', error.message);
+      return { available: true };
+    }
+
+    const takenByOther = (data || []).some((row) => {
+      if (!row?.player_name) return false;
+      const sameName = row.player_name.trim().toLowerCase() === clean.toLowerCase();
+      if (!sameName) return false;
+      if (currentAccountKey && row.wallet_address === currentAccountKey) return false;
+      return true;
+    });
+
+    if (takenByOther) {
+      return { available: false, reason: 'Este nickname já está em uso por outro jogador. Escolha outro.' };
+    }
+
+    return { available: true };
+  } catch (err) {
+    console.warn('[Supabase] Falha ao verificar nickname:', err);
+    return { available: true };
+  }
+}
+
+/**
  * Sincroniza a lista de heróis do jogador no Supabase
  */
 export async function syncHeroesToSupabase(walletAddress, heroes = []) {

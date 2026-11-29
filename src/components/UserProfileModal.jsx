@@ -10,6 +10,8 @@ import { sfx } from '../utils/sfx';
 import { getCryptoZombiesConfig } from '../data/cryptoZombiesConfig';
 import { HERO_ROSTER } from '../data/heroRoster';
 import { signWithdrawalAuthorization } from '../utils/web3Wallet';
+import { isNicknameAvailable, syncProfileToSupabase } from '../services/supabaseService';
+import { supabase, isSupabaseConfigured } from '../lib/supabaseClient';
 
 const HERO_AVATAR_EMOJI = {
   verdant: '🌿',
@@ -67,6 +69,8 @@ export default function UserProfileModal({
   });
   const [tempPlayerName, setTempPlayerName] = useState(playerName);
   const [isEditingName, setIsEditingName] = useState(false);
+  const [nameError, setNameError] = useState('');
+  const [isCheckingName, setIsCheckingName] = useState(false);
   const [selectedAvatarId, setSelectedAvatarId] = useState(() => {
     const saved = localStorage.getItem('cripto_myners_player_avatar');
     return PLAYER_AVATARS.some(a => a.id === saved) ? saved : 'hunter';
@@ -109,14 +113,45 @@ export default function UserProfileModal({
   const currentAvatar = PLAYER_AVATARS.find(a => a.id === selectedAvatarId) || PLAYER_AVATARS[0];
   const { isConnected, address, walletType, usdtBalance = 0, network } = walletState;
 
-  // Salvar Nome do Jogador
-  const handleSaveName = () => {
+  // Salvar Nome do Jogador (validando unicidade global de nickname)
+  const handleSaveName = async () => {
     const trimmed = tempPlayerName.trim();
-    if (trimmed) {
+    if (trimmed.length < 2) {
+      setNameError('O nickname deve ter pelo menos 2 caracteres.');
+      return;
+    }
+
+    setIsCheckingName(true);
+    setNameError('');
+    try {
+      const accountKey = authUser?.id
+        ? `user:${authUser.id}`
+        : (walletState?.address ? walletState.address.toLowerCase() : null);
+
+      const check = await isNicknameAvailable(trimmed, accountKey);
+      if (!check.available) {
+        setNameError(check.reason || 'Este nickname já está em uso por outro jogador.');
+        return;
+      }
+
       setPlayerName(trimmed);
       localStorage.setItem('cripto_myners_player_name', trimmed);
+      if (accountKey) {
+        await syncProfileToSupabase(accountKey, {
+          playerName: trimmed,
+          playerAvatar: selectedAvatarId,
+          mncBalance: bcoinBalance,
+          usdtBalance: walletState?.usdtBalance,
+          totalInvested
+        });
+      }
+      if (authUser && isSupabaseConfigured && supabase) {
+        await supabase.auth.updateUser({ data: { player_name: trimmed } }).catch(() => {});
+      }
+      setIsEditingName(false);
+    } finally {
+      setIsCheckingName(false);
     }
-    setIsEditingName(false);
   };
 
   // Salvar Avatar do Jogador
@@ -383,34 +418,40 @@ export default function UserProfileModal({
 
                     <div>
                       {isEditingName ? (
-                        <div className="flex items-center gap-2">
-                          <input 
-                            type="text"
-                            value={tempPlayerName}
-                            onChange={e => setTempPlayerName(e.target.value)}
-                            maxLength={24}
-                            className="bg-slate-900 border border-amber-500/60 rounded-xl px-3 py-1.5 text-sm text-amber-300 font-tech focus:outline-none"
-                            placeholder="Seu nome..."
-                            autoFocus
-                          />
-                          <button 
-                            onClick={handleSaveName}
-                            className="p-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer"
-                          >
-                            <Check size={16} />
-                          </button>
-                          <button 
-                            onClick={() => { setTempPlayerName(playerName); setIsEditingName(false); }}
-                            className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 cursor-pointer"
-                          >
-                            <X size={16} />
-                          </button>
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2">
+                            <input 
+                              type="text"
+                              value={tempPlayerName}
+                              onChange={e => { setTempPlayerName(e.target.value); setNameError(''); }}
+                              maxLength={24}
+                              className="bg-slate-900 border border-amber-500/60 rounded-xl px-3 py-1.5 text-sm text-amber-300 font-tech focus:outline-none"
+                              placeholder="Seu nickname..."
+                              autoFocus
+                            />
+                            <button 
+                              onClick={handleSaveName}
+                              disabled={isCheckingName}
+                              className="p-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer disabled:opacity-50"
+                            >
+                              <Check size={16} />
+                            </button>
+                            <button 
+                              onClick={() => { setTempPlayerName(playerName); setNameError(''); setIsEditingName(false); }}
+                              className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 cursor-pointer"
+                            >
+                              <X size={16} />
+                            </button>
+                          </div>
+                          {nameError && (
+                            <p className="text-[11px] text-rose-400 font-bold">{nameError}</p>
+                          )}
                         </div>
                       ) : (
                         <div className="flex items-center gap-2">
                           <h3 className="font-arcade text-lg text-amber-300">{playerName}</h3>
                           <button 
-                            onClick={() => { setTempPlayerName(playerName); setIsEditingName(true); }}
+                            onClick={() => { setTempPlayerName(playerName); setNameError(''); setIsEditingName(true); }}
                             className="text-slate-500 hover:text-amber-400 transition cursor-pointer p-1"
                             title="Editar nome"
                           >
