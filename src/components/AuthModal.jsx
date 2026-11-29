@@ -96,11 +96,11 @@ export default function AuthModal({
         <div className="flex items-center justify-between px-6 py-4 bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 border-b border-slate-800">
           <div className="flex items-center gap-3">
             <div className="w-14 h-14 rounded-2xl bg-amber-500/15 border border-white/60 flex items-center justify-center overflow-hidden p-0.5 shadow-md">
-              <img src="/assets/icons/shelter_bunker.webp" alt="Abrigo" className="w-full h-full object-contain icon-white-border" />
+              <img src="/assets/icons/shelter_bunker.webp" alt="Base" className="w-full h-full object-contain icon-white-border" />
             </div>
             <div>
               <h2 className="font-arcade text-sm sm:text-base text-amber-400 tracking-wide">
-                {mode === 'login' ? 'ENTRAR NO ABRIGO' : 'CRIAR CONTA'}
+                {mode === 'login' ? 'ENTRAR NA BASE' : 'CRIAR CONTA'}
               </h2>
               <p className="text-xs text-slate-400">
                 {mode === 'login'
