@@ -306,6 +306,24 @@ export default function App() {
             localStorage.setItem('crypto_miners_team', JSON.stringify(parsed));
           }
 
+          // Migração única: heróis legados já em combate/active sem firstCombatAt começam a contar idade agora
+          if (!localStorage.getItem('crypto_miners_firstcombat_migrated')) {
+            const now = Date.now();
+            parsed = parsed.map(m => {
+              if (m.firstCombatAt === undefined || m.firstCombatAt === null) {
+                // Se já estava em combate ou nunca entrou, usa createdAt ou now como início
+                if (m.status === 'work') {
+                  return { ...m, firstCombatAt: (typeof m.createdAt === 'number' && Number.isFinite(m.createdAt)) ? m.createdAt : now };
+                }
+                // Heróis em reserva/abrigo: marcar null explícito (nunca entrou em combate)
+                return { ...m, firstCombatAt: m.firstCombatAt === undefined ? null : m.firstCombatAt };
+              }
+              return m;
+            });
+            localStorage.setItem('crypto_miners_firstcombat_migrated', '1');
+            localStorage.setItem('crypto_miners_team', JSON.stringify(parsed));
+          }
+
           // Aplica recuperação automática offline para heróis no ambulatório / fila desde o último acesso
           try {
             const lastRecoveryTs = Number(localStorage.getItem('crypto_miners_last_recovery_ts') || 0);
