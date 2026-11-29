@@ -1015,8 +1015,8 @@ export default function GameBoard({
       let initX = (!isRelocated && existing) ? existing.x : m.x;
       let initY = (!isRelocated && existing) ? existing.y : m.y;
 
-      // Se a posição for inválida ou cair dentro de edifícios/muros da cidade, realoca para rua/grama aberta
-      const insideBuilding = isCityBuilding(Math.round(initX), Math.round(initY));
+      // Se a posição for inválida ou cair dentro de edifícios/muros da cidade ou da base militar, realoca para rua/grama aberta
+      const insideBuilding = isCityBuilding(Math.round(initX), Math.round(initY)) || isBaseCompound(Math.round(initX), Math.round(initY));
       const outOfBounds = initX <= 0 || initX >= GRID_COLS - 1 || initY <= 0 || initY >= GRID_ROWS - 1;
       const outsideRespawnZone = isInitialSpawnPass && !isSpawnZoneCell(Math.round(initX), Math.round(initY));
       if (typeof initX !== 'number' || isNaN(initX) || insideBuilding || outOfBounds || outsideRespawnZone) {
@@ -1384,7 +1384,7 @@ export default function GameBoard({
       // Recuperação de emergência: se algum herói estiver dentro de um obstáculo sólido ou da base militar,
       // reposiciona de forma suave e segura para uma coordenada válida do mapa
       state.miners.forEach(m => {
-        if (m.status === 'house' || m.status === 'waiting_house') return;
+        if (m.status === 'house') return;
         const hx = Math.round(m.x);
         const hy = Math.round(m.y);
         const vx = Math.round(m.visualX !== undefined ? m.visualX : hx);
