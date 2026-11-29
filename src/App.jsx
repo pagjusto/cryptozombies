@@ -1203,7 +1203,19 @@ export default function App() {
                   recoverySpeedPct: resolvedHouse.recoverySpeedPct || 100
                 })
               : cloudData.heroes;
-            setMiners(recoveredHeroes);
+            const localById = new Map((miners || []).map(lm => [lm.id, lm]));
+            const mergedCloudHeroes = recoveredHeroes.map(ch => {
+              const localMatch = localById.get(ch.id);
+              const firstCombatAt = localMatch && 'firstCombatAt' in localMatch
+                ? localMatch.firstCombatAt
+                : (ch.status === 'work' ? Date.now() : null);
+              return {
+                ...ch,
+                firstCombatAt,
+                createdAt: localMatch?.createdAt || ch.createdAt
+              };
+            });
+            setMiners(mergedCloudHeroes);
           }
           if (cloudData.inventory?.purchasedChests) {
             setPurchasedChests(cloudData.inventory.purchasedChests);
