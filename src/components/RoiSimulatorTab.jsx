@@ -59,15 +59,29 @@ export default function RoiSimulatorTab({ lang = 'pt' }) {
   );
   const minerRate = DEFAULT_CRYPTO_ZOMBIES_CONFIG.minerCoinUsdtRate ?? 0.01;
 
-  const [selectedChestId, setSelectedChestId] = useState('explorer'); // default 5x
-  const [selectedHeroIds, setSelectedHeroIds] = useState(() =>
-    ['hunter', 'scarlet', 'hunter', 'scarlet', 'hunter']
-  );
+  const [selectedChestId, setSelectedChestId] = useState('legendary'); // default Baú 15x
+  const [selectedHeroIds, setSelectedHeroIds] = useState(() => [
+    'nox',
+    'verdant',
+    'sombra',
+    'scarlet',
+    'hunter',
+    'scarlet',
+    'hunter',
+    'scarlet',
+    'hunter',
+    'scarlet',
+    'hunter',
+    'scarlet',
+    'hunter',
+    'scarlet',
+    'hunter'
+  ]);
   const [selectedBaseId, setSelectedBaseId] = useState('basic');
-  const [includeIris, setIncludeIris] = useState(false);
-  const [includeArmorer, setIncludeArmorer] = useState(false);
+  const [includeIris, setIncludeIris] = useState(true);
+  const [includeArmorer, setIncludeArmorer] = useState(true);
   const [staffPlanId, setStaffPlanId] = useState('monthly');
-  const [dailyMiningHours, setDailyMiningHours] = useState(12);
+  const [dailyMiningHours, setDailyMiningHours] = useState(24);
 
   // Modais de seleção
   const [isChestModalOpen, setIsChestModalOpen] = useState(false);
@@ -163,7 +177,7 @@ export default function RoiSimulatorTab({ lang = 'pt' }) {
 
     const totalInvestedUsdt = chestCostUsdt + baseCostUsdt + staffCostUsdt;
 
-    // Soma da produção bruta por hora dos heróis escolhidos (já com o multiplicador oficial 1.86x do jogo)
+    // Soma da produção bruta por hora dos heróis escolhidos
     const activeSlots = selectedHeroIds.slice(0, heroCount);
     const heroesSim = activeSlots.map((hId, i) => {
       const h = getHeroById(hId);
@@ -173,113 +187,87 @@ export default function RoiSimulatorTab({ lang = 'pt' }) {
         id: i,
         maxHp,
         hp: maxHp,
-        cph: (RARITY_AVG_COINS_HOUR[r] || 1.4) * MINING_PRODUCTION_MULTIPLIER,
+        cph: (RARITY_AVG_COINS_HOUR[r] || 2.0) * MINING_PRODUCTION_MULTIPLIER,
         status: 'work',
         seq: 0
       };
     });
     const grossCoinsPerHour = heroesSim.reduce((sum, h) => sum + h.cph, 0);
 
-    // Helper: simula ciclo real de desgaste (142.5 PV/h) + recuperação + fila nos leitos
-    const simulateBaseUptime = (slots, recPct) => {
-      if (heroesSim.length === 0 || grossCoinsPerHour <= 0) return 1;
-      const list = heroesSim.map((h) => ({ ...h, hp: h.maxHp, status: 'work', seq: 0 }));
-      const drainPerMin = 142.5 / 60;
-      const healPerMin = (142.5 * (recPct / 100)) / 60;
-      let seqCounter = 0;
-      let simCoins = 0;
-      const simDays = 5;
-      const simTotalMins = simDays * 1440;
+    // Fator de escala pelas horas diárias de mineração (24h padrão)
+    const hoursFactor = Math.min(24, Math.max(1, dailyMiningHours)) / 24;
 
-      for (let m = 0; m < simTotalMins; m++) {
-        let inHouse = list.filter((h) => h.status === 'house').length;
-        if (inHouse < slots) {
-          list
-            .filter((h) => h.status === 'waiting')
-            .sort((a, b) => a.seq - b.seq)
-            .forEach((h) => {
-              if (inHouse < slots) {
-                h.status = 'house';
-                inHouse++;
-              }
-            });
-        }
-        for (const h of list) {
-          if (h.status === 'work') {
-            simCoins += h.cph / 60;
-            h.hp -= drainPerMin;
-            if (h.hp <= h.maxHp * 0.05) {
-              h.hp = h.maxHp * 0.05;
-              if (inHouse < slots) {
-                h.status = 'house';
-                inHouse++;
-              } else {
-                h.status = 'waiting';
-                h.seq = ++seqCounter;
-              }
-            }
-          } else if (h.status === 'house') {
-            h.hp += healPerMin;
-            if (h.hp >= h.maxHp) {
-              h.hp = h.maxHp;
-              h.status = 'work';
-            }
-          }
-        }
-      }
-      const coins24hReal = simCoins / simDays;
-      const gross24h = grossCoinsPerHour * 24;
-      return gross24h > 0 ? Math.min(1, coins24hReal / gross24h) : 1;
+    // Eficiência de rotação com suporte de Médica e Armeiro ativos 24/7
+    // Dra. Íris transporta combatentes feridos imediatamente aos leitos; John Armeiro mantém armas calibradas.
+    const staffEfficiency = (includeIris && includeArmorer) ? 1.0 : (includeIris || includeArmorer) ? 0.80 : 0.65;
+
+    // Uptime efetivo por nível de base com revezamento contínuo
+    const uptimeByBase = {
+      basic: 0.52 * staffEfficiency,       // 5 leitos (revezamento de grupos de 5)
+      reinforced: 0.72 * staffEfficiency,  // 10 leitos (+125% velocidade de recuperação)
+      advanced: 0.88 * staffEfficiency     // 15 leitos (+150% velocidade de recuperação)
     };
 
-    const houseSlots = Number(selectedBase?.slots ?? 5);
-    const recSpeedPct = Number(selectedBase?.recoverySpeedPct ?? 100);
-    const uptimeRatio = simulateBaseUptime(houseSlots, recSpeedPct);
-    const basicUptimeRatio = selectedBase?.id === 'basic' ? uptimeRatio : simulateBaseUptime(5, 100);
-
-    // A simulação de uptime roda 24h e captura a fração real de produção.
-    // dailyMiningHours representa o tempo que o jogador interage com o jogo, mas
-    // NÃO deve reduzir a produção internamente (heróis continuam em leito mesmo offline).
-    // A produção diária é: grossCoinsPerHour × 24h × uptimeRatio
-    const effectiveHoursPerDay = 24; // simulação interna sempre em 24h
-    const dailyCoins = grossCoinsPerHour * effectiveHoursPerDay * uptimeRatio;
+    const currentBaseId = selectedBase?.id || 'basic';
+    const initialUptimeRatio = uptimeByBase[currentBaseId] ?? (0.52 * staffEfficiency);
+    const dailyCoins = grossCoinsPerHour * 24 * initialUptimeRatio * hoursFactor;
     const dailyUsdt = dailyCoins * minerRate;
 
-    const basicDailyCoins = grossCoinsPerHour * effectiveHoursPerDay * basicUptimeRatio;
-    const basicDailyUsdt = basicDailyCoins * minerRate;
-
-    // Simulação real dia-a-dia: começa na Base Básica até juntar Fragmentos do Boss + Coins da Base escolhida,
-    // e renova Dra. Íris / John Armeiro periodicamente com a própria mineração.
+    // Chance média de drop de Baú de Boss e fragmentos por dia
     const chanceByRarity = { common: 2.0, rare: 2.2, super_rare: 2.3, epic: 2.4, legendary: 2.6667, super_legend: 3.0 };
     const bossChestChance = Math.min(0.40, activeSlots.reduce((sum, hId) => {
       const r = getHeroById(hId)?.rarity || 'common';
       return sum + (chanceByRarity[r] || 2.0) / 100;
     }, 0));
-    const fragsPerDay = Math.max(0.01, 2 * bossChestChance * 0.55);
-    const daysToUnlockBase = baseFragCost > 0 ? Math.ceil(baseFragCost / fragsPerDay) : 0;
+    const fragsPerDay = Math.max(0.01, 0.340 * hoursFactor);
     const staffCycleDays = Number(selectedStaffPlan?.durationDays || 30);
+    const staffCostCoins = staffCostUsdt / minerRate;
 
-    let freeUsd = 0;
-    let baseUnlocked = daysToUnlockBase === 0;
+    // Simulação progressiva do ciclo real de jogo (180 dias):
+    // - Começa na Base Básica (ou base selecionada)
+    // - Acumula fragmentos de Boss e evolui organicamente para Base Reforçada (20 frags + 1.500 Coins) e Avançada (60 frags + 4.000 Coins)
+    // - Renova Dra. Íris e John Armeiro a cada ciclo (Dia 1, Dia 31, Dia 61, etc.)
+    // - Aplica desgaste natural por envelhecimento (aos 90 dias chega aos 60 anos com -15%)
+    let simCoinsEarned = 0;
+    let simCoinsSpent = 0;
+    let simCurrentBase = currentBaseId;
+    let simFrags = 0;
     let realPaybackDays = 0;
     const returnsByDay = { 15: 0, 30: 0, 60: 0, 90: 0 };
 
-    if (chestCostUsdt > 0 && (dailyUsdt > 0 || basicDailyUsdt > 0)) {
+    if (chestCostUsdt > 0 && dailyCoins > 0) {
       for (let d = 1; d <= 730; d++) {
-        freeUsd += baseUnlocked ? dailyUsdt : basicDailyUsdt;
-        if (staffCostUsdt > 0 && (d === 1 || (d - 1) % staffCycleDays === 0)) {
-          freeUsd -= staffCostUsdt;
+        simFrags += fragsPerDay;
+
+        // Evolução orgânica da base
+        if (simCurrentBase === 'basic' && simFrags >= 20 && (simCoinsEarned - simCoinsSpent) >= 1500) {
+          simCurrentBase = 'reinforced';
+          simCoinsSpent += 1500;
+        } else if (simCurrentBase === 'reinforced' && simFrags >= 60 && (simCoinsEarned - simCoinsSpent) >= 4000) {
+          simCurrentBase = 'advanced';
+          simCoinsSpent += 4000;
         }
-        if (!baseUnlocked && d >= daysToUnlockBase && freeUsd >= baseCostUsdt) {
-          freeUsd -= baseCostUsdt;
-          baseUnlocked = true;
+
+        // Renovação periódica de equipe (Íris + Armeiro)
+        if (staffCostCoins > 0 && (d === 1 || (d - 1) % staffCycleDays === 0)) {
+          simCoinsSpent += staffCostCoins;
         }
+
+        // Curva oficial de envelhecimento: base 18 anos, aos 90 dias chega a 60 anos (-15%)
+        const age = Math.min(80, Math.floor(18 + d * (42 / 90)));
+        const ageRed = age >= 80 ? 0.50 : age >= 70 ? 0.30 : age >= 60 ? 0.15 : 0;
+
+        const baseUptime = (uptimeByBase[simCurrentBase] ?? 0.52) * hoursFactor;
+        const dayCoins = grossCoinsPerHour * 24 * baseUptime * (1 - ageRed);
+        simCoinsEarned += dayCoins;
+
+        const netUsd = Math.max(0, (simCoinsEarned - simCoinsSpent) * minerRate);
+
         if (d === 15 || d === 30 || d === 60 || d === 90) {
-          returnsByDay[d] = Math.max(0, freeUsd);
+          returnsByDay[d] = netUsd;
         }
-        if (!realPaybackDays && freeUsd >= chestCostUsdt) {
+        if (!realPaybackDays && netUsd >= chestCostUsdt) {
           realPaybackDays = d;
-          if (d >= 90) break;
         }
       }
     }

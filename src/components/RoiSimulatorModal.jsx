@@ -9,7 +9,7 @@ export default function RoiSimulatorModal({
   onOpenSummonModal,
   onOpenAdminConfig
 }) {
-  const [selectedChest, setSelectedChest] = useState('explorer');
+  const [selectedChest, setSelectedChest] = useState('legendary');
   const [chestQuantity, setChestQuantity] = useState(1);
   const [selectedHouse, setSelectedHouse] = useState('basic');
   const [activeScenario, setActiveScenario] = useState('expected'); // 'conservative' | 'expected' | 'optimistic'
