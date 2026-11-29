@@ -418,28 +418,41 @@ export default function HeroList({
                       </button>
                     )}
 
-                    <button
-                      onClick={() => onToggleStatus(miner.id)}
-                      disabled={miner.status === 'house' || miner.status === 'waiting_house' || miner.status === 'injured' || miner.injuredAwaitingRescue}
-                      className={`px-3 py-1 rounded-xl text-[10px] font-tech font-bold flex items-center justify-center gap-1 transition cursor-pointer active:scale-95 shadow-sm shrink-0 whitespace-nowrap ${
-                        isWorking
-                          ? 'bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white border border-slate-700'
-                          : (miner.status === 'house'
-                              ? 'bg-blue-600 text-white'
-                              : (miner.status === 'waiting_house'
-                                  ? 'bg-amber-600 text-white'
-                                  : 'bg-emerald-500 text-slate-950 hover:bg-emerald-400'))
-                      }`}
-                    >
-                      {isWorking ? <Pause size={10} /> : <Play size={10} className="fill-current" />}
-                      <span>
-                        {isWorking 
-                          ? 'PAUSAR' 
-                          : (miner.status === 'house' 
-                              ? 'TRATANDO' 
-                              : (miner.status === 'waiting_house' ? 'AGUARDANDO' : 'ATIVAR'))}
-                      </span>
-                    </button>
+                    {(() => {
+                      const maxHp = Number(miner.maxHealth) > 0 ? Number(miner.maxHealth) : 100;
+                      const curHp = Number.isFinite(Number(miner.currentHealth)) ? Number(miner.currentHealth) : maxHp;
+                      const canReturnToCombat = (curHp / maxHp) * 100 > 5;
+                      const isInInfirmary = miner.status === 'house' || miner.status === 'waiting_house';
+                      return (
+                        <button
+                          onClick={() => onToggleStatus(miner.id)}
+                          disabled={!isWorking && !canReturnToCombat}
+                          title={!isWorking && !canReturnToCombat ? 'Vida precisa ser maior que 5% para voltar ao combate' : (isInInfirmary ? 'Tirar do tratamento e voltar ao combate agora' : '')}
+                          className={`px-3 py-1 rounded-xl text-[10px] font-tech font-bold flex items-center justify-center gap-1 transition cursor-pointer active:scale-95 shadow-sm shrink-0 whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed ${
+                            isWorking
+                              ? 'bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white border border-slate-700'
+                              : (!canReturnToCombat
+                                  ? (miner.status === 'house'
+                                      ? 'bg-blue-600 text-white'
+                                      : (miner.status === 'waiting_house'
+                                          ? 'bg-amber-600 text-white'
+                                          : 'bg-rose-900/70 text-rose-200 border border-rose-500/40'))
+                                  : 'bg-emerald-500 text-slate-950 hover:bg-emerald-400')
+                          }`}
+                        >
+                          {isWorking ? <Pause size={10} /> : <Play size={10} className="fill-current" />}
+                          <span>
+                            {isWorking
+                              ? 'PAUSAR'
+                              : (!canReturnToCombat
+                                  ? (miner.status === 'house'
+                                      ? 'TRATANDO'
+                                      : (miner.status === 'waiting_house' ? 'AGUARDANDO' : 'FERIDO'))
+                                  : (isInInfirmary ? 'COMBATE' : 'ATIVAR'))}
+                          </span>
+                        </button>
+                      );
+                    })()}
                   </div>
                 </div>
               </div>

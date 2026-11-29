@@ -1687,13 +1687,25 @@ export default function App() {
   };
 
   const handleToggleStatus = (minerId) => {
-    setMiners(prev => prev.map(m => {
+    setMiners(prev => prev.map((m, idx) => {
       if (m.id !== minerId) return m;
       const maxHealth = Number(m.maxHealth) > 0 ? Number(m.maxHealth) : 100;
       const currentHealth = Number.isFinite(Number(m.currentHealth)) ? Number(m.currentHealth) : maxHealth;
-      if (m.status === 'house' || m.status === 'waiting_house' || m.status === 'injured' ||
-          m.injuredAwaitingRescue || (currentHealth / maxHealth) * 100 <= 5) return m;
-      return { ...m, status: m.status === 'work' ? 'reserve' : 'work' };
+      const healthPct = (currentHealth / maxHealth) * 100;
+      if (m.status !== 'work' && healthPct <= 5) return m;
+
+      const nextStatus = m.status === 'work' ? 'reserve' : 'work';
+      const returningFromInfirmary = nextStatus === 'work' && (m.status === 'house' || m.status === 'waiting_house');
+      const needsSafeSpawn = returningFromInfirmary || isBaseCompound(Math.round(m.x || 0), Math.round(m.y || 0)) || isCityBuilding(Math.round(m.x || 0), Math.round(m.y || 0));
+      const safePt = (nextStatus === 'work' && needsSafeSpawn) ? getSafeHeroSpawn(idx) : null;
+
+      return {
+        ...m,
+        status: nextStatus,
+        injuredAwaitingRescue: nextStatus === 'work' ? false : m.injuredAwaitingRescue,
+        injuryQueueSequence: nextStatus === 'work' ? null : m.injuryQueueSequence,
+        ...(safePt ? { x: safePt.x, y: safePt.y, visualX: safePt.x, visualY: safePt.y, relocatedAt: Date.now() } : {})
+      };
     }));
   };
 
