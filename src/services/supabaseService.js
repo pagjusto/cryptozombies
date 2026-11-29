@@ -3,6 +3,7 @@
 // ============================================================================
 
 import { supabase, isSupabaseConfigured } from '../lib/supabaseClient';
+import { sanitizeMinerCoinsPerHour, getHeroBaseCoinsPerHour } from '../data/cryptoZombiesConfig';
 
 /**
  * Carrega todos os dados do jogador a partir do Supabase.
@@ -48,8 +49,8 @@ export async function loadPlayerDataFromSupabase(walletAddress) {
       console.warn('[Supabase] Erro ao buscar inventário:', invErr.message);
     }
 
-    // 4. Mapeia heróis para o formato interno do jogo
-    const mappedHeroes = (heroes || []).map(h => ({
+    // 4. Mapeia heróis para o formato interno do jogo com taxas de mineração oficiais
+    const mappedHeroes = (heroes || []).map(h => sanitizeMinerCoinsPerHour({
       id: h.id,
       heroId: h.hero_id,
       classId: h.class_id,
@@ -197,7 +198,7 @@ export async function syncHeroesToSupabase(walletAddress, heroes = []) {
       status: h.status || 'work',
       weapon_id: h.weaponId || null,
       equipped_gear: h.equippedGear || {},
-      coins_per_hour: Number(h.coinsPerHour || 1.4),
+      coins_per_hour: Number(h.coinsPerHour || getHeroBaseCoinsPerHour(h.rarity, h.power)),
       order_index: idx
     }));
 

@@ -72,7 +72,7 @@ import TowerCalibrationModal from './components/TowerCalibrationModal';
 import BillboardCalibrationModal from './components/BillboardCalibrationModal';
 import MapCollisionEditorToolbar from './components/MapCollisionEditorToolbar';
 import { getActiveObstaclesCount, resetCustomObstacles } from './utils/cityMapGeometry';
-import { getCryptoZombiesConfig } from './data/cryptoZombiesConfig';
+import { getCryptoZombiesConfig, sanitizeMinerCoinsPerHour, getHeroBaseCoinsPerHour } from './data/cryptoZombiesConfig';
 import { 
   DEFAULT_CONSTRUCTION_CHEST_CONFIG,
   calculateActiveMinersChance,
@@ -291,18 +291,17 @@ export default function App() {
             return updated;
           }
 
-          // Migração única da taxa base 1.0x para a nova taxa base 1.86x salva no atributo do herói
-          if (!localStorage.getItem('crypto_miners_rate_186_migrated')) {
-            const baseMins = { common: 2.33, rare: 4.19, super_rare: 5.39, epic: 6.51, legendary: 11.16, super_legend: 14.51 };
-            parsed = parsed.map(m => {
-              const r = (m.rarity || 'common').toLowerCase();
-              const minExpected = baseMins[r] || 2.33;
-              if (typeof m.coinsPerHour === 'number' && m.coinsPerHour > 0 && m.coinsPerHour < minExpected * 0.95) {
-                return { ...m, coinsPerHour: parseFloat((m.coinsPerHour * 1.86).toFixed(3)) };
-              }
-              return m;
-            });
-            localStorage.setItem('crypto_miners_rate_186_migrated', '1');
+          // Sanitização definitiva de taxa de mineração por raridade (Verdant ~5.86, Granito ~11.94, Nox ~7.07, etc.)
+          let hasUpdatedMiningRate = false;
+          parsed = parsed.map(m => {
+            const sanitized = sanitizeMinerCoinsPerHour(m);
+            if (sanitized.coinsPerHour !== m.coinsPerHour) {
+              hasUpdatedMiningRate = true;
+              return sanitized;
+            }
+            return m;
+          });
+          if (hasUpdatedMiningRate) {
             localStorage.setItem('crypto_miners_team', JSON.stringify(parsed));
           }
 
@@ -1088,7 +1087,7 @@ export default function App() {
   );
 
   const currentMncPerHour = activeWorkingMiners.reduce((acc, m) => {
-    const coinsPerHour = m.coinsPerHour || ((m.power || 2) * 0.05 * (m.speed || 1.2));
+    const coinsPerHour = m.coinsPerHour || getHeroBaseCoinsPerHour(m.rarity, m.power);
     return acc + coinsPerHour;
   }, 0);
 
@@ -1226,11 +1225,12 @@ export default function App() {
               const firstCombatAt = localMatch && 'firstCombatAt' in localMatch
                 ? localMatch.firstCombatAt
                 : (ch.status === 'work' ? Date.now() : null);
-              return {
+              const sanitized = sanitizeMinerCoinsPerHour({
                 ...ch,
                 firstCombatAt,
                 createdAt: localMatch?.createdAt || ch.createdAt
-              };
+              });
+              return sanitized;
             });
             setMiners(mergedCloudHeroes);
           }

@@ -38,7 +38,7 @@ import {
   calculateUpgradeRoi 
 } from '../utils/upgradeSimulatorEngine';
 import { calculateRoiScenario } from '../utils/roiSimulatorEngine';
-import { getCryptoZombiesConfig } from '../data/cryptoZombiesConfig';
+import { getCryptoZombiesConfig, getHeroBaseCoinsPerHour } from '../data/cryptoZombiesConfig';
 import { HERO_ROSTER, getHeroById, getRarityConfig } from '../data/heroRoster';
 
 export default function StatisticsModal({
@@ -167,7 +167,7 @@ export default function StatisticsModal({
         const maxEnergy = m.maxStamina || 100;
         const currentEnergy = m.currentStamina !== undefined ? m.currentStamina : maxEnergy;
         const drainPerMin = m.energyDrainRate || 1.0;
-        const coinsPerHour = m.coinsPerHour || (power * 0.05 * speed);
+        const coinsPerHour = m.coinsPerHour || getHeroBaseCoinsPerHour(m.rarity, power);
 
         // Tempo até esgotar energia
         const minutesToDrain = drainPerMin > 0 ? Math.round(currentEnergy / drainPerMin) : 0;

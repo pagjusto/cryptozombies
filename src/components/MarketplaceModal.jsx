@@ -5,6 +5,7 @@ import { MARKETPLACE_FEE_PCT } from '../data/marketplaceData';
 import { sfx } from '../utils/sfx';
 import { getMinerActiveDays } from './HeroEvolutionModal';
 import { HERO_ROSTER, getRarityConfig } from '../data/heroRoster';
+import { getHeroBaseCoinsPerHour } from '../data/cryptoZombiesConfig';
 
 export default function MarketplaceModal({ 
   isOpen, 
@@ -330,7 +331,7 @@ export default function MarketplaceModal({
                         const isBroken = durability <= 0;
                         const ageDays = getMinerActiveDays(miner);
                         const ageReductionPct = ageDays >= 80 ? 50 : ageDays >= 70 ? 30 : ageDays >= 60 ? 15 : 0;
-                        const hourlyCoins = miner.coinsPerHour || ((miner.power || 2) * 0.05 * (miner.speed || 1.2));
+                        const hourlyCoins = miner.coinsPerHour || getHeroBaseCoinsPerHour(miner.rarity || rosterHero.rarity, miner.power);
                         const effectiveRatePerMinute = isBroken ? 0 : (hourlyCoins / 60) * (1 - ageReductionPct / 100);
                         const maxHealth = Number(miner.maxHealth) > 0 ? Number(miner.maxHealth) : 100;
                         const curHealth = Number.isFinite(Number(miner.currentHealth)) ? Number(miner.currentHealth) : maxHealth;

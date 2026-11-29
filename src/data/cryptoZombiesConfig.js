@@ -435,3 +435,32 @@ export function resetCryptoZombiesConfig() {
   localStorage.removeItem(CONFIG_STORAGE_KEY);
   return DEFAULT_CRYPTO_ZOMBIES_CONFIG;
 }
+
+export function getHeroBaseCoinsPerHour(heroOrRarity, power = null) {
+  const config = getCryptoZombiesConfig();
+  const rawRarity = typeof heroOrRarity === 'string'
+    ? heroOrRarity
+    : (heroOrRarity?.rarity || 'common');
+  const rarity = (rawRarity || 'common').toLowerCase().replace(/[\s-]/g, '_');
+  const attr = config.rarityAttributes[rarity] || config.rarityAttributes.common;
+
+  if (typeof power === 'number' && Number.isFinite(power) && attr.basePowerMax > attr.basePowerMin) {
+    const ratio = Math.max(0, Math.min(1, (power - attr.basePowerMin) / (attr.basePowerMax - attr.basePowerMin)));
+    return parseFloat((attr.coinsPerHourMin + ratio * (attr.coinsPerHourMax - attr.coinsPerHourMin)).toFixed(3));
+  }
+  return parseFloat(((attr.coinsPerHourMin + attr.coinsPerHourMax) / 2).toFixed(3));
+}
+
+export function sanitizeMinerCoinsPerHour(miner) {
+  if (!miner) return miner;
+  const config = getCryptoZombiesConfig();
+  const rawRarity = (miner.rarity || 'common').toLowerCase().replace(/[\s-]/g, '_');
+  const attr = config.rarityAttributes[rawRarity] || config.rarityAttributes.common;
+  const minExpected = attr.coinsPerHourMin || 2.33;
+
+  if (typeof miner.coinsPerHour !== 'number' || !Number.isFinite(miner.coinsPerHour) || miner.coinsPerHour < minExpected * 0.95) {
+    const validRate = getHeroBaseCoinsPerHour(rawRarity, miner.power);
+    return { ...miner, coinsPerHour: validRate };
+  }
+  return miner;
+}

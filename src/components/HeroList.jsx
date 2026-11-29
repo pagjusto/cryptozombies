@@ -16,6 +16,7 @@ import {
 import { MINER_CLASSES } from '../data/minersData';
 import { HERO_ROSTER, getWeaponById, getRarityConfig, getWeaponThumbTransform } from '../data/heroRoster';
 import { getMinerActiveDays } from './HeroEvolutionModal';
+import { getHeroBaseCoinsPerHour } from '../data/cryptoZombiesConfig';
 
 export default function HeroList({ 
   miners, 
@@ -256,7 +257,7 @@ export default function HeroList({
           const ageDays = getMinerActiveDays(miner);
           const ageReductionPct = ageDays >= 80 ? 50 : ageDays >= 70 ? 30 : ageDays >= 60 ? 15 : 0;
           const weaponReductionPct = isBroken ? 100 : 0;
-          const hourlyCoins = miner.coinsPerHour || ((miner.power || 2) * 0.05 * (miner.speed || 1.2));
+          const hourlyCoins = miner.coinsPerHour || getHeroBaseCoinsPerHour(miner.rarity || rosterHero.rarity, miner.power);
           const ratePerMinute = hourlyCoins / 60;
           const effectiveRatePerMinute = isBroken ? 0 : ratePerMinute * (1 - ageReductionPct / 100);
 

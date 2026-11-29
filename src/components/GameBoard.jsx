@@ -33,6 +33,7 @@ import { rockSpriteManager } from '../utils/rockSprites';
 import { characterSpriteManager } from '../utils/characterSprites';
 import { rollMiningGearDrop } from '../data/gearData';
 import { sfx } from '../utils/sfx';
+import { getHeroBaseCoinsPerHour } from '../data/cryptoZombiesConfig';
 import MapCollisionEditorToolbar from './MapCollisionEditorToolbar';
 import { 
   GRID_COLS as CITY_GRID_COLS,
@@ -1772,7 +1773,8 @@ export default function GameBoard({
               const cid = miner.classId;
 
               // Regra Oficial 3.1 & 7.0: Produção econômica de MNC contínua por tempo de trabalho ativo dos heróis
-              const strikeCoins = parseFloat(((((miner.coinsPerHour || 1.40) / 3600) * 0.85) * MINING_PRODUCTION_MULTIPLIER).toFixed(8));
+              const cph = miner.coinsPerHour || getHeroBaseCoinsPerHour(miner.rarity, miner.power);
+              const strikeCoins = parseFloat(((((cph) / 3600) * 0.85) * MINING_PRODUCTION_MULTIPLIER).toFixed(8));
               if (strikeCoins > 0) {
                 callbacksRef.current.onCollectBcoin?.(strikeCoins);
                 if (miner.id) {
