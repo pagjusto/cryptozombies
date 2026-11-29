@@ -856,6 +856,27 @@ export function drawMinerCharacter(ctx, mx, my, miner, classInfo, now, swingProg
     ctx.shadowColor = 'transparent';
   }
 
+  // 7. Cruz vermelha piscando sobre heróis feridos aguardando resgate
+  if (isDownedOnGround) {
+    const blink = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin((now || 0) * 0.008 + minerIndex));
+    ctx.save();
+    ctx.globalAlpha = blink;
+    ctx.translate(0, -14);
+    ctx.shadowColor = 'rgba(239, 68, 68, 0.9)';
+    ctx.shadowBlur = 6;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(0, 0, 7.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#ef4444';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.fillStyle = '#ef4444';
+    ctx.fillRect(-1.8, -4.8, 3.6, 9.6);
+    ctx.fillRect(-4.8, -1.8, 9.6, 3.6);
+    ctx.restore();
+  }
+
   ctx.restore();
 }
 
