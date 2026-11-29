@@ -21,7 +21,7 @@ export const SITE_TRANSLATIONS = {
     home: {
       badge: 'Site Oficial • Sobrevivência Tática & Coleta de recursos',
       titleLine1: 'COMANDE SEU ESQUADRÃO.',
-      titleLine2: 'DOMINE A CIDADE.',
+      titleLine2: 'ACABE COM OS ZUMBIS.',
       descriptionPrefix:
         'Recrute sobreviventes de diferentes raridades, equipe armamentos exclusivos, defenda o abrigo contra hordas e Bosses e converta suas',
       descriptionHighlight: 'Coins',
