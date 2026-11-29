@@ -10,7 +10,8 @@ import {
   Shield,
   Clock,
   Pickaxe,
-  MapPin
+  MapPin,
+  Star
 } from 'lucide-react';
 import { MINER_CLASSES } from '../data/minersData';
 import { HERO_ROSTER, getWeaponById, getRarityConfig, getWeaponThumbTransform } from '../data/heroRoster';
@@ -134,7 +135,11 @@ export default function HeroList({
           title="Evolução & Rejuvenescimento de Heróis (80 dias)"
           className="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-gradient-to-r from-purple-900/50 to-amber-900/35 hover:from-purple-800/60 hover:to-amber-800/50 border border-purple-500/45 text-purple-200 hover:text-white font-tech text-[11px] font-bold shadow-sm transition cursor-pointer"
         >
-          <Sparkles size={13} className="text-amber-400 shrink-0" />
+          <span className="inline-flex items-end gap-0.5 shrink-0" aria-hidden="true">
+            <Star size={9} className="text-amber-400 fill-amber-400" />
+            <Star size={14} className="text-amber-300 fill-amber-400 -translate-y-0.5 drop-shadow-[0_0_4px_rgba(251,191,36,0.6)]" />
+            <Star size={9} className="text-amber-400 fill-amber-400" />
+          </span>
           <span className="truncate">EVOLUÇÃO</span>
         </button>
       </div>
