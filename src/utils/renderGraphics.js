@@ -670,8 +670,9 @@ export function drawVectorCartoonRock(ctx, x, y, size, oreType, mine, hpRatio, n
 export function drawMinerCharacter(ctx, mx, my, miner, classInfo, now, swingProgress = 0, targetDir = 1, minerIndex = 0) {
   ctx.save();
 
-  const isWorking = miner.status === 'work';
-  const isMining = miner.isMining;
+  const isDownedOnGround = miner.status === 'injured' || Boolean(miner.injuredAwaitingRescue);
+  const isWorking = miner.status === 'work' && !isDownedOnGround;
+  const isMining = miner.isMining && !isDownedOnGround;
   const bounceY = 0;
   const legAngle = isWorking && !isMining ? Math.sin(now * 0.02) * 5 : 0;
   const swingAngle = isMining && swingProgress > 0 ? -Math.sin(swingProgress * Math.PI) * 1.35 : 0;
@@ -695,11 +696,24 @@ export function drawMinerCharacter(ctx, mx, my, miner, classInfo, now, swingProg
   ctx.translate(mx, my);
   ctx.scale(CHAR_SCALE, CHAR_SCALE);
 
-  // Sombra sob os pés
+  // Sombra sob os pés (ou mais larga quando caído no chão aguardando resgate)
   ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
   ctx.beginPath();
-  ctx.ellipse(0, 14, 11, 3.6, 0, 0, Math.PI * 2);
+  if (isDownedOnGround) {
+    ctx.ellipse(0, 12, 16, 5.2, 0, 0, Math.PI * 2);
+  } else {
+    ctx.ellipse(0, 14, 11, 3.6, 0, 0, Math.PI * 2);
+  }
   ctx.fill();
+
+  if (isDownedOnGround) {
+    const sosPulse = 0.55 + Math.sin((now || 0) * 0.006 + minerIndex) * 0.35;
+    ctx.strokeStyle = `rgba(244, 63, 94, ${sosPulse})`;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.ellipse(0, 12, 18, 6.4, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
 
   // Aura Radiante Oficial da Raridade no Solo e no Tronco (apenas para heróis com raridade colorida)
   if (rarityConfig.hasBorderColor !== false && rarityConfig.auraColor && rarityConfig.auraColor !== 'transparent') {
@@ -741,9 +755,13 @@ export function drawMinerCharacter(ctx, mx, my, miner, classInfo, now, swingProg
   ctx.translate(mx, my + bounceY);
   ctx.scale(CHAR_SCALE, CHAR_SCALE);
 
-  // 2. Corpo e Equipamento do Personagem (com suporte a espelhamento de direção)
+  // 2. Corpo e Equipamento do Personagem (com suporte a espelhamento de direção ou deitado no chão se ferido)
   ctx.save();
-  if (targetDir < 0) {
+  if (isDownedOnGround) {
+    const breath = Math.sin((now || 0) * 0.004 + minerIndex) * 0.7;
+    ctx.translate(0, 8 + breath);
+    ctx.rotate(-Math.PI / 2);
+  } else if (targetDir < 0) {
     ctx.scale(-1, 1);
   }
 
