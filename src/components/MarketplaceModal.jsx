@@ -326,17 +326,26 @@ export default function MarketplaceModal({
                         const isSelected = selectedMinerToSell?.id === miner.id;
                         const rosterHero = HERO_ROSTER.find(h => h.id === miner.heroId) || HERO_ROSTER[idx % HERO_ROSTER.length];
                         const rarity = getRarityConfig(miner.rarity || rosterHero.rarity);
+                        const durability = miner.durability !== undefined ? Math.round(miner.durability) : 100;
+                        const isBroken = durability <= 0;
+                        const ageDays = getMinerActiveDays(miner);
+                        const ageReductionPct = ageDays >= 80 ? 50 : ageDays >= 70 ? 30 : ageDays >= 50 ? 15 : 0;
+                        const hourlyCoins = miner.coinsPerHour || ((miner.power || 2) * 0.05 * (miner.speed || 1.2));
+                        const effectiveRatePerMinute = isBroken ? 0 : (hourlyCoins / 60) * (1 - ageReductionPct / 100);
+                        const maxHealth = Number(miner.maxHealth) > 0 ? Number(miner.maxHealth) : 100;
+                        const curHealth = Number.isFinite(Number(miner.currentHealth)) ? Number(miner.currentHealth) : maxHealth;
+                        const healthPct = Math.round((curHealth / maxHealth) * 100);
                         return (
                           <div 
                             key={miner.id}
                             onClick={() => setSelectedMinerToSell(miner)}
-                            className={`p-2.5 rounded-2xl border-2 transition cursor-pointer flex items-center justify-between ${
+                            className={`p-2.5 rounded-2xl border-2 transition cursor-pointer flex items-center justify-between gap-2 ${
                               isSelected
                                 ? 'border-amber-400 bg-amber-950/30 ring-1 ring-amber-400/50 shadow-md'
                                 : 'border-slate-800 bg-slate-900/60 hover:border-slate-700'
                             }`}
                           >
-                            <div className="flex items-center gap-2.5">
+                            <div className="flex items-center gap-2.5 min-w-0">
                               <img
                                 src={`/assets/heroes/${rosterHero.id}.png`}
                                 alt={miner.name || rosterHero.name}
@@ -345,15 +354,21 @@ export default function MarketplaceModal({
                                   borderColor: rarity.hasBorderColor === false ? '#334155' : rarity.color
                                 }}
                               />
-                              <div className="text-left">
+                              <div className="text-left min-w-0">
                                 <span className="font-tech font-bold text-xs text-white flex items-center gap-1">
-                                  <span>{miner.name}</span>
+                                  <span className="truncate">{miner.name}</span>
                                   {miner.stars > 0 && (
-                                    <span className="text-[10px] text-amber-300">{'★'.repeat(miner.stars)}</span>
+                                    <span className="text-[10px] text-amber-300 shrink-0">{'★'.repeat(miner.stars)}</span>
                                   )}
                                 </span>
-                                <span className="text-[10px] text-slate-400 font-mono">
-                                  ⚔ {miner.power} | ⚡ {miner.speed} | 🔋 {miner.maxStamina} | ⏳ {getMinerActiveDays(miner)}/80d
+                                <span className="text-[10px] text-slate-400 font-mono flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                                  <span className="text-amber-300">⛏️ {effectiveRatePerMinute.toFixed(3)}/min</span>
+                                  <span>|</span>
+                                  <span>🔧 {durability}%</span>
+                                  <span>|</span>
+                                  <span className="text-sky-300">❤️ {maxHealth} ({healthPct}%)</span>
+                                  <span>|</span>
+                                  <span>⏳ {ageDays}/80d</span>
                                 </span>
                               </div>
                             </div>
