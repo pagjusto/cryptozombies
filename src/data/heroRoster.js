@@ -135,7 +135,7 @@ export const HERO_ROSTER = [
     id: 'brasa',
     name: 'Brasa',
     classId: 'assault',
-    className: 'Assalto (Molotov)',
+    className: 'Assalto',
     rarity: 'legendary',
     rarityName: 'Legend',
     spriteIndex: 3,

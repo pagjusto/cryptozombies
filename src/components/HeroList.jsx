@@ -341,7 +341,10 @@ export default function HeroList({
                   </div>
 
                   {/* Classe do Herói */}
-                  <div className="text-[11px] font-bold tracking-wide mt-0.5 truncate" style={{ color: classInfo.color }}>
+                  <div
+                    className="text-[11px] font-bold tracking-wide mt-0.5 truncate"
+                    style={{ color: rarityConfig.hasBorderColor === false ? '#94a3b8' : rarityConfig.color }}
+                  >
                     {rosterHero.className}
                   </div>
 
