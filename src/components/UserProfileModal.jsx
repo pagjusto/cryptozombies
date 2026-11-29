@@ -8,19 +8,33 @@ import {
 import confetti from 'canvas-confetti';
 import { sfx } from '../utils/sfx';
 import { getCryptoZombiesConfig } from '../data/cryptoZombiesConfig';
+import { HERO_ROSTER } from '../data/heroRoster';
 import { signWithdrawalAuthorization } from '../utils/web3Wallet';
 
-// Avatares temáticos disponíveis para o jogador
-export const PLAYER_AVATARS = [
-  { id: 'bomb_bot', name: 'Bomb-Bot 3000', img: '/miners/bomb_bot.png', emoji: '🤖', title: 'Operador Mecânico' },
-  { id: 'viking', name: 'Bárbaro Viking', img: '/miners/viking.png', emoji: '🪓', title: 'Demolidor de Rocha' },
-  { id: 'witch', name: 'Bruxa das Trevas', img: '/miners/witch.png', emoji: '🧙‍♀️', title: 'Alquimista do Subsolo' },
-  { id: 'mage', name: 'Mago Arcano', img: '/miners/mage.png', emoji: '🔮', title: 'Conjurador de Cristais' },
-  { id: 'frog_ninja', name: 'Sapo Shinobi', img: '/miners/frog_ninja.png', emoji: '🐸', title: 'Mestre da Furtividade' },
-  { id: 'dragon', name: 'Mecha Dracônico', img: '/miners/legendary.png', emoji: '🐲', title: 'Guardião Lendário' },
-  { id: 'engineer', name: 'Engenheira Steampunk', img: '/miners/engineer.png', emoji: '⚙️', title: 'Chefe de Escavação' },
-  { id: 'batman', name: 'Cavaleiro das Trevas', img: '/miners/batman.png', emoji: '🦇', title: 'Vigilante das Minas' }
-];
+const HERO_AVATAR_EMOJI = {
+  verdant: '🌿',
+  granito: '🛡️',
+  nox: '⚡',
+  brasa: '🔥',
+  mumia: '🩹',
+  polar: '❄️',
+  fenix: '🔥',
+  sombra: '🎯',
+  iron: '💣',
+  colosso: '🚀',
+  hunter: '🎯',
+  scarlet: '🔫'
+};
+
+// Avatares oficiais do elenco atual de heróis do CryptoZombies
+export const PLAYER_AVATARS = HERO_ROSTER.map((hero) => ({
+  id: hero.id,
+  name: hero.name,
+  img: `/assets/heroes/${hero.id}.png`,
+  emoji: HERO_AVATAR_EMOJI[hero.id] || '⚔️',
+  title: hero.className,
+  rarityName: hero.rarityName
+}));
 
 export default function UserProfileModal({
   isOpen,
@@ -54,7 +68,8 @@ export default function UserProfileModal({
   const [tempPlayerName, setTempPlayerName] = useState(playerName);
   const [isEditingName, setIsEditingName] = useState(false);
   const [selectedAvatarId, setSelectedAvatarId] = useState(() => {
-    return localStorage.getItem('cripto_myners_player_avatar') || 'bomb_bot';
+    const saved = localStorage.getItem('cripto_myners_player_avatar');
+    return PLAYER_AVATARS.some(a => a.id === saved) ? saved : 'hunter';
   });
   const [showAvatarPicker, setShowAvatarPicker] = useState(false);
 
@@ -253,7 +268,7 @@ export default function UserProfileModal({
               <img 
                 src={currentAvatar.img} 
                 alt={currentAvatar.name}
-                className="w-12 h-12 rounded-2xl border-2 border-amber-500/50 bg-slate-950 object-cover shadow-inner"
+                className="w-12 h-12 rounded-2xl border-2 border-amber-500/50 bg-slate-950 object-contain p-0.5 shadow-inner"
               />
               <span className="absolute -bottom-1 -right-1 text-sm bg-slate-900 rounded-full px-1 border border-amber-500/40">
                 {currentAvatar.emoji}
@@ -365,7 +380,7 @@ export default function UserProfileModal({
                       <img 
                         src={currentAvatar.img} 
                         alt={currentAvatar.name}
-                        className="w-16 h-16 rounded-2xl border-2 border-amber-500/60 bg-slate-900 object-cover shadow-lg group-hover:scale-105 transition"
+                        className="w-16 h-16 rounded-2xl border-2 border-amber-500/60 bg-slate-900 object-contain p-1 shadow-lg group-hover:scale-105 transition"
                       />
                       <div className="absolute inset-0 bg-black/40 rounded-2xl opacity-0 group-hover:opacity-100 flex items-center justify-center transition text-xs font-bold text-amber-300">
                         Trocar
@@ -446,7 +461,7 @@ export default function UserProfileModal({
                             <img 
                               src={avatar.img} 
                               alt={avatar.name}
-                              className="w-8 h-8 rounded-lg object-cover bg-slate-950 border border-slate-700" 
+                              className="w-9 h-9 rounded-lg object-contain p-0.5 bg-slate-950 border border-slate-700 shrink-0" 
                             />
                             <div className="min-w-0 flex-1">
                               <span className="text-xs font-bold truncate block">{avatar.name}</span>

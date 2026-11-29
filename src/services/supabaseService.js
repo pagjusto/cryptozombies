@@ -106,7 +106,7 @@ export async function syncProfileToSupabase(walletAddress, data) {
     const payload = {
       wallet_address: walletAddress,
       player_name: data.playerName || 'Comandante das Minas',
-      player_avatar: data.playerAvatar || 'bomb_bot',
+      player_avatar: data.playerAvatar || 'hunter',
       mnc_balance: data.mncBalance !== undefined ? Number(data.mncBalance) : 0,
       usdt_balance: data.usdtBalance !== undefined ? Number(data.usdtBalance) : 0,
       total_invested: data.totalInvested !== undefined ? Number(data.totalInvested) : 0,
