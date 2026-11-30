@@ -1281,7 +1281,7 @@ export default function LandingPage({
 
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
               <div className="p-4 rounded-2xl bg-emerald-950/30 border border-emerald-500/40 space-y-1">
-                <div className="font-arcade text-xs text-emerald-300">{lang === 'en' ? '0 to 49 Days' : '0 a 49 Dias'}</div>
+                <div className="font-arcade text-xs text-emerald-300">{lang === 'en' ? '18 to 59 Years' : 'Idade: 18 a 59'}</div>
                 <div className="font-bold text-white">{lang === 'en' ? 'Physical Peak' : 'Ápice Físico'}</div>
                 <p className="text-[11px] text-slate-300">
                   {lang === 'en'
@@ -1290,7 +1290,7 @@ export default function LandingPage({
                 </p>
               </div>
               <div className="p-4 rounded-2xl bg-amber-950/30 border border-amber-500/40 space-y-1">
-                <div className="font-arcade text-xs text-amber-300">{lang === 'en' ? '50 to 69 Days' : '50 a 69 Dias'}</div>
+                <div className="font-arcade text-xs text-amber-300">{lang === 'en' ? '60 to 69 Years' : 'Idade: 60 a 69'}</div>
                 <div className="font-bold text-white">{lang === 'en' ? 'Early Wear' : 'Desgaste Inicial'}</div>
                 <p className="text-[11px] text-slate-300">
                   {lang === 'en'
@@ -1299,7 +1299,7 @@ export default function LandingPage({
                 </p>
               </div>
               <div className="p-4 rounded-2xl bg-orange-950/35 border border-orange-500/40 space-y-1">
-                <div className="font-arcade text-xs text-orange-300">{lang === 'en' ? '70 to 79 Days' : '70 a 79 Dias'}</div>
+                <div className="font-arcade text-xs text-orange-300">{lang === 'en' ? '70 to 79 Years' : 'Idade: 70 a 79'}</div>
                 <div className="font-bold text-white">{lang === 'en' ? 'Critical Fatigue' : 'Fadiga Crítica'}</div>
                 <p className="text-[11px] text-slate-300">
                   {lang === 'en'
@@ -1308,7 +1308,7 @@ export default function LandingPage({
                 </p>
               </div>
               <div className="p-4 rounded-2xl bg-rose-950/40 border border-rose-500/45 space-y-1">
-                <div className="font-arcade text-xs text-rose-300">{lang === 'en' ? '80+ Days' : '80+ Dias'}</div>
+                <div className="font-arcade text-xs text-rose-300">{lang === 'en' ? 'Age 80+' : 'Idade: 80+'}</div>
                 <div className="font-bold text-white">{lang === 'en' ? 'Cycle Depleted' : 'Ciclo Esgotado'}</div>
                 <p className="text-[11px] text-slate-300">
                   {lang === 'en'
@@ -1324,7 +1324,7 @@ export default function LandingPage({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-4">
               <div>
                 <span className="text-[11px] uppercase tracking-wider text-purple-300 font-bold">
-                  Requisitos por Raridade (80 Dias Ativos)
+                  {lang === 'en' ? 'Requirements by Rarity (Age 80)' : 'Requisitos por Raridade (Idade 80)'}
                 </span>
                 <h3 className="font-arcade text-base sm:text-lg text-white">
                   {lang === 'en' ? 'OFFICIAL EVOLUTION TABLE (★ ➔ ★★★)' : 'TABELA OFICIAL DE EVOLUÇÃO (★ ➔ ★★★)'}
@@ -1368,7 +1368,7 @@ export default function LandingPage({
 
             <div className="p-4 rounded-2xl bg-emerald-950/30 border border-emerald-500/35 text-xs text-slate-200 flex flex-wrap items-center justify-between gap-2">
               <span>
-                <b>O que aumenta a cada evolução:</b> +5% de Poder e Produção (até +15% em ★★★), idade zerada para <b>0/80 dias</b> e 100% de energia/arma restauradas.
+                <b>O que aumenta a cada evolução:</b> +5% de Poder e Produção (até +15% em ★★★), idade reiniciada para <b>18 anos</b> e 100% de energia/arma restauradas.
               </span>
             </div>
           </div>
