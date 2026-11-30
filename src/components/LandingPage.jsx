@@ -1029,7 +1029,7 @@ export default function LandingPage({
               <div className="flex-1 w-full space-y-2.5">
                 <div>
                   <h3 className="font-arcade text-sm sm:text-base text-white">
-                    {lang === 'en' ? 'Chest Opening Drop Rates' : 'Rates de Drop ao Abrir o Baú'}
+                    {lang === 'en' ? 'Toxic Chest Opening Reward Rates' : 'Rates de Recompensa ao Abrir Baú Tóxico'}
                   </h3>
                   <span className="text-[11px] text-amber-300 font-bold">
                     {lang === 'en' ? 'Guaranteed reward + Hero Chest bonus chance' : 'Recompensa garantida + chance bônus de Baú de Herói'}
