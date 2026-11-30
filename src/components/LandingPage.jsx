@@ -1007,7 +1007,7 @@ export default function LandingPage({
               {lang === 'en' ? 'Boss Drops & Rewards' : 'Drops de Boss & Recompensas'}
             </span>
             <h2 className="font-arcade text-2xl sm:text-3xl text-white">
-              {lang === 'en' ? 'FRAGMENTS & POTIONS CHEST' : 'BAÚ DE FRAGMENTOS & POÇÕES'}
+              {lang === 'en' ? 'TOXIC CHEST' : 'BAÚ TÓXICO'}
             </h2>
             <p className="text-sm text-slate-300 max-w-3xl">
               {lang === 'en'
@@ -1129,7 +1129,7 @@ export default function LandingPage({
                   Fragmento de Construção
                 </h3>
                 <p className="text-xs text-slate-300 leading-relaxed">
-                  Recurso raro obtido ao derrotar Bosses e abrir Baús de Construção. É utilizado junto
+                  Recurso raro obtido ao derrotar Bosses e abrir Baús Tóxicos. É utilizado junto
                   com Coins para evoluir permanentemente sua Base Médica de 5 para 10 ou 15 leitos.
                 </p>
               </div>
@@ -1368,7 +1368,7 @@ export default function LandingPage({
 
             <div className="p-4 rounded-2xl bg-emerald-950/30 border border-emerald-500/35 text-xs text-slate-200 flex flex-wrap items-center justify-between gap-2">
               <span>
-                <b>O que aumenta a cada evolução:</b> +5% de Poder e Produção (até +15% em ★★★), idade reiniciada para <b>18 anos</b> e 100% de energia/arma restauradas.
+                <b>O que aumenta a cada evolução:</b> +5% de Poder e Produção (até +15% em ★★★), idade zerada para <b>18/80 anos</b> e 100% de energia/arma restauradas.
               </span>
             </div>
           </div>
@@ -1386,7 +1386,7 @@ export default function LandingPage({
               <div className="space-y-1">
                 <h4 className="font-arcade text-xs sm:text-sm text-white">Poção de Rejuvenescimento</h4>
                 <p className="text-xs text-slate-300 leading-relaxed">
-                  Drop especial ao derrotar Bosses e abrir Baús de Construção. Essencial para renovar o ciclo de 80 dias.
+                  Drop especial ao derrotar Bosses e abrir Baús Tóxicos. Essencial para renovar o ciclo de 80 anos.
                 </p>
               </div>
             </div>
