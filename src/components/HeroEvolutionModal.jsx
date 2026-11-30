@@ -45,13 +45,18 @@ const YEARS_PER_REAL_DAY = (60 - 18) / 90; // 42 / 90 anos por dia
 
 export const getMinerActiveDays = (miner) => {
   if (!miner) return BASE_AGE;
-  // Heróis em reserva (nunca entraram em combate) mostram a idade base
-  if (miner.firstCombatAt === null || miner.firstCombatAt === undefined) return BASE_AGE;
-  // Determina o timestamp de início do combate
+  // Heróis em reserva pura (nunca entraram em combate) mostram a idade base inicial
+  if (miner.firstCombatAt === null || (miner.firstCombatAt === undefined && miner.status === 'reserve')) {
+    return BASE_AGE;
+  }
+  // Determina o timestamp de início do combate (prioriza firstCombatAt e faz fallback seguro em createdAt)
   const startTs = (typeof miner.firstCombatAt === 'number' && Number.isFinite(miner.firstCombatAt))
     ? miner.firstCombatAt
-    : (typeof miner.createdAt === 'number' && Number.isFinite(miner.createdAt) ? miner.createdAt : null);
-  if (startTs !== null) {
+    : (typeof miner.createdAt === 'number' && Number.isFinite(miner.createdAt)
+        ? miner.createdAt
+        : (typeof miner.createdAt === 'string' ? new Date(miner.createdAt).getTime() : null));
+
+  if (startTs !== null && Number.isFinite(startTs)) {
     const realDays = Math.max(0, (Date.now() - startTs) / 86400000);
     const displayAge = BASE_AGE + realDays * YEARS_PER_REAL_DAY;
     return Math.min(MAX_AGE, Math.floor(displayAge));

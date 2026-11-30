@@ -305,21 +305,23 @@ export default function App() {
             localStorage.setItem('crypto_miners_team', JSON.stringify(parsed));
           }
 
-          // Migração única: heróis legados já em combate/active sem firstCombatAt começam a contar idade agora
-          if (!localStorage.getItem('crypto_miners_firstcombat_migrated')) {
-            const now = Date.now();
-            parsed = parsed.map(m => {
-              if (m.firstCombatAt === undefined || m.firstCombatAt === null) {
-                // Se já estava em combate ou nunca entrou, usa createdAt ou now como início
-                if (m.status === 'work') {
-                  return { ...m, firstCombatAt: (typeof m.createdAt === 'number' && Number.isFinite(m.createdAt)) ? m.createdAt : now };
-                }
-                // Heróis em reserva/abrigo: marcar null explícito (nunca entrou em combate)
-                return { ...m, firstCombatAt: m.firstCombatAt === undefined ? null : m.firstCombatAt };
+          // Migração e garantia de contagem de idade: heróis em combate usam createdAt ou timestamp de ativação
+          const now = Date.now();
+          let hasUpdatedAge = false;
+          parsed = parsed.map(m => {
+            const parsedCreatedAt = (typeof m.createdAt === 'number' && Number.isFinite(m.createdAt))
+              ? m.createdAt
+              : (typeof m.createdAt === 'string' ? new Date(m.createdAt).getTime() : null);
+
+            if (m.status === 'work') {
+              if (m.firstCombatAt === undefined || m.firstCombatAt === null || !Number.isFinite(m.firstCombatAt)) {
+                hasUpdatedAge = true;
+                return { ...m, firstCombatAt: parsedCreatedAt || now };
               }
-              return m;
-            });
-            localStorage.setItem('crypto_miners_firstcombat_migrated', '1');
+            }
+            return m;
+          });
+          if (hasUpdatedAge) {
             localStorage.setItem('crypto_miners_team', JSON.stringify(parsed));
           }
 
@@ -365,7 +367,10 @@ export default function App() {
                 activeCount++;
                 return {
                   ...m,
-                  status: 'work'
+                  status: 'work',
+                  firstCombatAt: (typeof m.firstCombatAt === 'number' && Number.isFinite(m.firstCombatAt))
+                    ? m.firstCombatAt
+                    : ((typeof m.createdAt === 'number' && Number.isFinite(m.createdAt)) ? m.createdAt : Date.now())
                 };
               }
               return m;
@@ -1222,13 +1227,16 @@ export default function App() {
             const localById = new Map((miners || []).map(lm => [lm.id, lm]));
             const mergedCloudHeroes = recoveredHeroes.map(ch => {
               const localMatch = localById.get(ch.id);
-              const firstCombatAt = localMatch && 'firstCombatAt' in localMatch
-                ? localMatch.firstCombatAt
-                : (ch.status === 'work' ? Date.now() : null);
+              const firstCombatAt = (typeof ch.firstCombatAt === 'number' && Number.isFinite(ch.firstCombatAt))
+                ? ch.firstCombatAt
+                : (typeof localMatch?.firstCombatAt === 'number' && Number.isFinite(localMatch.firstCombatAt))
+                  ? localMatch.firstCombatAt
+                  : (ch.status === 'work' ? (ch.createdAt || localMatch?.createdAt || Date.now()) : null);
+              const createdAt = ch.createdAt || localMatch?.createdAt || (typeof firstCombatAt === 'number' ? firstCombatAt : Date.now());
               const sanitized = sanitizeMinerCoinsPerHour({
                 ...ch,
                 firstCombatAt,
-                createdAt: localMatch?.createdAt || ch.createdAt
+                createdAt
               });
               return sanitized;
             });

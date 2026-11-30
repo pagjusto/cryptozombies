@@ -49,26 +49,35 @@ export async function loadPlayerDataFromSupabase(walletAddress) {
       console.warn('[Supabase] Erro ao buscar inventário:', invErr.message);
     }
 
-    // 4. Mapeia heróis para o formato interno do jogo com taxas de mineração oficiais
-    const mappedHeroes = (heroes || []).map(h => sanitizeMinerCoinsPerHour({
-      id: h.id,
-      heroId: h.hero_id,
-      classId: h.class_id,
-      name: h.name,
-      rarity: h.rarity,
-      rarityName: h.rarity_name,
-      power: Number(h.power),
-      speed: Number(h.speed),
-      durability: Number(h.durability),
-      currentStamina: Number(h.current_stamina),
-      maxStamina: Number(h.max_stamina),
-      currentHealth: Number(h.current_health),
-      maxHealth: Number(h.max_health),
-      status: h.status,
-      weaponId: h.weapon_id,
-      equippedGear: h.equipped_gear || {},
-      coinsPerHour: Number(h.coins_per_hour)
-    }));
+    // 4. Mapeia heróis para o formato interno do jogo com taxas de mineração oficiais e contagem real de idade
+    const mappedHeroes = (heroes || []).map(h => {
+      const createdAt = h.created_at ? new Date(h.created_at).getTime() : Date.now();
+      const firstCombatAt = (h.equipped_gear && typeof h.equipped_gear._firstCombatAt === 'number')
+        ? h.equipped_gear._firstCombatAt
+        : (h.status === 'work' ? createdAt : null);
+
+      return sanitizeMinerCoinsPerHour({
+        id: h.id,
+        heroId: h.hero_id,
+        classId: h.class_id,
+        name: h.name,
+        rarity: h.rarity,
+        rarityName: h.rarity_name,
+        power: Number(h.power),
+        speed: Number(h.speed),
+        durability: Number(h.durability),
+        currentStamina: Number(h.currentStamina !== undefined ? h.currentStamina : (h.current_stamina !== undefined ? h.current_stamina : 100)),
+        maxStamina: Number(h.max_stamina || 100),
+        currentHealth: Number(h.currentHealth !== undefined ? h.currentHealth : (h.current_health !== undefined ? h.current_health : 100)),
+        maxHealth: Number(h.max_health || 100),
+        status: h.status,
+        weaponId: h.weapon_id,
+        equippedGear: h.equipped_gear || {},
+        coinsPerHour: Number(h.coins_per_hour),
+        createdAt,
+        firstCombatAt
+      });
+    });
 
     return {
       profile: {
@@ -180,27 +189,33 @@ export async function syncHeroesToSupabase(walletAddress, heroes = []) {
   if (!isSupabaseConfigured || !supabase || !walletAddress || !heroes.length) return;
 
   try {
-    const records = heroes.map((h, idx) => ({
-      id: h.id || `hero_${idx}_${Date.now()}`,
-      wallet_address: walletAddress,
-      hero_id: h.heroId || h.classId || 'verdant',
-      class_id: h.classId || 'explorer',
-      name: h.name || 'Sobrevivente',
-      rarity: h.rarity || 'common',
-      rarity_name: h.rarityName || 'Comum',
-      power: Number(h.power || 1),
-      speed: Number(h.speed || 1),
-      durability: Number(h.durability !== undefined ? h.durability : 100),
-      current_stamina: Number(h.currentStamina !== undefined ? h.currentStamina : 100),
-      max_stamina: Number(h.maxStamina || 100),
-      current_health: Number(h.currentHealth !== undefined ? h.currentHealth : 100),
-      max_health: Number(h.maxHealth || 100),
-      status: h.status || 'work',
-      weapon_id: h.weaponId || null,
-      equipped_gear: h.equippedGear || {},
-      coins_per_hour: Number(h.coinsPerHour || getHeroBaseCoinsPerHour(h.rarity, h.power)),
-      order_index: idx
-    }));
+    const records = heroes.map((h, idx) => {
+      const gear = { ...(h.equippedGear || {}) };
+      if (h.firstCombatAt) {
+        gear._firstCombatAt = h.firstCombatAt;
+      }
+      return {
+        id: h.id || `hero_${idx}_${Date.now()}`,
+        wallet_address: walletAddress,
+        hero_id: h.heroId || h.classId || 'verdant',
+        class_id: h.classId || 'explorer',
+        name: h.name || 'Sobrevivente',
+        rarity: h.rarity || 'common',
+        rarity_name: h.rarityName || 'Comum',
+        power: Number(h.power || 1),
+        speed: Number(h.speed || 1),
+        durability: Number(h.durability !== undefined ? h.durability : 100),
+        current_stamina: Number(h.currentStamina !== undefined ? h.currentStamina : 100),
+        max_stamina: Number(h.maxStamina || 100),
+        current_health: Number(h.currentHealth !== undefined ? h.currentHealth : 100),
+        max_health: Number(h.maxHealth || 100),
+        status: h.status || 'work',
+        weapon_id: h.weaponId || null,
+        equipped_gear: gear,
+        coins_per_hour: Number(h.coinsPerHour || getHeroBaseCoinsPerHour(h.rarity, h.power)),
+        order_index: idx
+      };
+    });
 
     const { error } = await supabase
       .from('user_heroes')

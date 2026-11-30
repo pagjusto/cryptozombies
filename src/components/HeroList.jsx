@@ -256,6 +256,9 @@ export default function HeroList({
           const isBroken = durability <= 0;
           const ageDays = getMinerActiveDays(miner);
           const ageReductionPct = ageDays >= 80 ? 50 : ageDays >= 70 ? 30 : ageDays >= 60 ? 15 : 0;
+          const combatDays = miner.firstCombatAt 
+            ? Math.max(0, (Date.now() - miner.firstCombatAt) / 86400000) 
+            : (miner.createdAt ? Math.max(0, (Date.now() - (typeof miner.createdAt === 'number' ? miner.createdAt : new Date(miner.createdAt).getTime())) / 86400000) : 0);
           const weaponReductionPct = isBroken ? 100 : 0;
           const hourlyCoins = miner.coinsPerHour || getHeroBaseCoinsPerHour(miner.rarity || rosterHero.rarity, miner.power);
           const ratePerMinute = hourlyCoins / 60;
@@ -489,7 +492,7 @@ export default function HeroList({
                               ? 'bg-amber-500/15 text-amber-300 border-amber-500/40'
                               : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
                       }`}
-                      title={`Idade do herói: ${ageDays} anos • Redução por idade: -${ageReductionPct}% na produção de Coins`}
+                      title={`Idade: ${ageDays} anos (${combatDays >= 1 ? `${combatDays.toFixed(1)}d` : `${Math.round(combatDays * 24)}h`} em serviço) • Redução por idade: -${ageReductionPct}% na produção`}
                     >
                       <Clock size={10} />
                       <span>Idade: {ageDays}</span>
