@@ -1100,7 +1100,11 @@ export default function App() {
 
   const currentMinerRate = cryptoZombiesConfig?.minerCoinUsdtRate || 0.01;
   const currentWithdrawalTax = calculateWithdrawalTax(totalInvested, totalWithdrawnUsdt);
-  const roiPct = totalInvested > 0 ? Math.min(500, Math.round((totalWithdrawnUsdt / totalInvested) * 100)) : 0;
+  const totalWithdrawnCoins = currentMinerRate > 0 ? (totalWithdrawnUsdt / currentMinerRate) : 0;
+  const totalMinedAccount = parseFloat((Math.max(bcoin, totalMinedSession) + totalWithdrawnCoins).toFixed(3));
+  const roiPct = totalInvested > 0
+    ? Math.min(500, Math.round(((totalMinedAccount * currentMinerRate) / totalInvested) * 100))
+    : 0;
 
   // Mineração 100% ativa no navegador: quando fechado ou desligado, o jogo não minera offline
 
@@ -2402,6 +2406,7 @@ export default function App() {
         miners={miners}
         bcoin={bcoin}
         totalMinedSession={totalMinedSession}
+        totalMinedAccount={totalMinedAccount}
         totalInvested={totalInvested}
         roiPct={roiPct}
         currentWithdrawalTax={currentWithdrawalTax}

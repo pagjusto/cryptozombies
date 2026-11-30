@@ -48,6 +48,7 @@ export default function StatisticsModal({
   miners = [],
   bcoin = 0,
   totalMinedSession = 0,
+  totalMinedAccount,
   totalInvested = 0,
   roiPct = 0,
   currentWithdrawalTax = 10,
@@ -61,6 +62,9 @@ export default function StatisticsModal({
 
   const [activeTab, setActiveTab] = useState(initialTab || 'overview');
   const config = useMemo(() => getCryptoZombiesConfig(), []);
+  const accountTotalMined = totalMinedAccount !== undefined
+    ? Number(totalMinedAccount)
+    : Math.max(Number(bcoin || 0), Number(totalMinedSession || 0));
 
   // Sincroniza aba inicial quando abre
   React.useEffect(() => {
@@ -479,7 +483,7 @@ export default function StatisticsModal({
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800 text-xs font-tech">
                   <span className="text-slate-400 block mb-1">Total de Coins Coletadas</span>
-                  <b className="text-base font-mono text-emerald-400">{totalMinedSession.toFixed(3)} Coins</b>
+                  <b className="text-base font-mono text-emerald-400">{accountTotalMined.toFixed(3)} Coins</b>
                   <p className="text-[10px] text-slate-500 mt-0.5">Produção histórica e de sessão</p>
                 </div>
 
@@ -1486,9 +1490,9 @@ export default function StatisticsModal({
 
                   <div className="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
                     <span className="text-[10px] text-slate-400 font-tech uppercase block mb-0.5">Total Minerado</span>
-                    <b className="font-arcade text-lg text-amber-300">{totalMinedSession.toFixed(2)}</b>
+                    <b className="font-arcade text-lg text-amber-300">{accountTotalMined.toFixed(2)}</b>
                     <span className="text-[10px] text-slate-400 font-mono block">
-                      Coins (≈ US$ ${(totalMinedSession * (config.minerCoinUsdtRate || 0.01)).toFixed(2)})
+                      Coins (≈ US$ {(accountTotalMined * (config.minerCoinUsdtRate || 0.01)).toFixed(2)})
                     </span>
                   </div>
 
@@ -1506,7 +1510,7 @@ export default function StatisticsModal({
                       {roiPct >= 100 
                         ? '0 dias' 
                         : (realStats.effectiveDailyCoins * (config.minerCoinUsdtRate || 0.01)) > 0 
-                          ? `${Math.ceil(Math.max(0, totalInvested - (totalMinedSession * (config.minerCoinUsdtRate || 0.01))) / (realStats.effectiveDailyCoins * (config.minerCoinUsdtRate || 0.01)))} dias` 
+                          ? `${Math.ceil(Math.max(0, totalInvested - (accountTotalMined * (config.minerCoinUsdtRate || 0.01))) / (realStats.effectiveDailyCoins * (config.minerCoinUsdtRate || 0.01)))} dias` 
                           : '—'}
                     </b>
                     <span className="text-[10px] text-slate-400 font-tech block">
@@ -1529,8 +1533,8 @@ export default function StatisticsModal({
                   </div>
                   <div className="flex justify-between text-[10px] text-slate-500 font-mono pt-0.5">
                     <span>US$ 0,00</span>
-                    <span>Breakeven: ${(totalInvested / (config.minerCoinUsdtRate || 0.01)).toLocaleString('pt-BR', { maximumFractionDigits: 0 })} Coins (US$ {totalInvested.toFixed(2)})</span>
-                    <span>Lucro: +US$ {Math.max(0, (totalMinedSession * (config.minerCoinUsdtRate || 0.01)) - totalInvested).toFixed(2)}</span>
+                    <span>Breakeven: {(totalInvested / (config.minerCoinUsdtRate || 0.01)).toLocaleString('pt-BR', { maximumFractionDigits: 0 })} Coins (US$ {totalInvested.toFixed(2)})</span>
+                    <span>Lucro: +US$ {Math.max(0, (accountTotalMined * (config.minerCoinUsdtRate || 0.01)) - totalInvested).toFixed(2)}</span>
                   </div>
                 </div>
               </div>
