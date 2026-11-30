@@ -356,11 +356,11 @@ export function executeConstructionBossRoll(miners = [], config = DEFAULT_CONSTR
   const won = forceSuccess || roll <= activeChance.finalChance;
 
   if (won) {
-    // Gerar Baú de Poção e Fragmentos exclusivo do Boss
+    // Gerar Baú Tóxico exclusivo do Boss
     const chestId = `CBC-${Date.now().toString(36).toUpperCase()}-${Math.floor(Math.random() * 9000 + 1000)}`;
     const newChest = {
       id: chestId,
-      name: 'Baú de Poção e Fragmentos',
+      name: 'Baú Tóxico',
       icon: '🎁',
       image: '/items/boss_chest.png',
       color: '#f59e0b',
@@ -396,7 +396,7 @@ export function executeConstructionBossRoll(miners = [], config = DEFAULT_CONSTR
         chanceApplied: activeChance.finalChance,
         isCapped: activeChance.isCapped,
         roll,
-        result: 'SUCESSO: Baú de Poção e Fragmentos concedido ao inventário'
+        result: 'SUCESSO: Baú Tóxico concedido ao inventário'
       });
 
       // 4. Notifica a aplicação para abrir o modal de celebração
