@@ -199,7 +199,7 @@ export default function LandingPage({
           <div className="flex items-center gap-2 shrink-0">
             <div className="w-10 h-10 flex items-center justify-center shrink-0">
               <img
-                src="/assets/cryptozombies_logo.png"
+                src="/assets/cryptozombies_logo.png?v=2"
                 alt="CryptoZombies"
                 className="w-full h-full object-contain drop-shadow"
               />
@@ -402,7 +402,7 @@ export default function LandingPage({
           {/* Logo oficial sem fundo */}
           <div className="lg:col-span-5 flex items-center justify-center">
             <img
-              src="/assets/cryptozombies_logo.png"
+              src="/assets/cryptozombies_logo.png?v=2"
               alt="CryptoZombies Logo Oficial"
               className="w-full max-w-[440px] h-auto object-contain drop-shadow-[0_14px_30px_rgba(245,158,11,0.28)]"
             />
@@ -1512,7 +1512,7 @@ export default function LandingPage({
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
             <div className="flex items-center gap-2">
               <img
-                src="/assets/cryptozombies_logo.png"
+                src="/assets/cryptozombies_logo.png?v=2"
                 alt="CryptoZombies"
                 className="w-7 h-7 object-contain drop-shadow"
               />

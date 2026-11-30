@@ -1947,7 +1947,7 @@ export default function App() {
           <div className="flex items-center gap-2 shrink-0">
             <div className="w-9 h-9 flex items-center justify-center shrink-0">
               <img
-                src="/assets/cryptozombies_logo.png"
+                src="/assets/cryptozombies_logo.png?v=2"
                 alt="CryptoZombies"
                 className="w-full h-full object-contain drop-shadow"
               />
