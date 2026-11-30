@@ -1000,6 +1000,110 @@ export default function LandingPage({
           </div>
         </div>
 
+        {/* BAÚ DE FRAGMENTOS & POÇÕES (BAÚ DO BOSS) */}
+        <div className="space-y-6">
+          <div className="space-y-2">
+            <span className="text-xs font-bold uppercase tracking-widest text-amber-400">
+              {lang === 'en' ? 'Boss Drops & Rewards' : 'Drops de Boss & Recompensas'}
+            </span>
+            <h2 className="font-arcade text-2xl sm:text-3xl text-white">
+              {lang === 'en' ? 'FRAGMENTS & POTIONS CHEST' : 'BAÚ DE FRAGMENTOS & POÇÕES'}
+            </h2>
+            <p className="text-sm text-slate-300 max-w-3xl">
+              {lang === 'en'
+                ? 'Earned by defeating Mutant Bosses on the map (up to 3 chests/day, max 40% drop chance per Boss).'
+                : 'Obtido ao derrotar Bosses mutantes no mapa (limite de até 3 baús/dia, teto de 40% de chance por Boss).'}
+            </p>
+          </div>
+
+          <div className="grid lg:grid-cols-2 gap-4">
+            {/* Card 1: Rates de Drop ao Abrir o Baú */}
+            <div className="p-5 rounded-2xl bg-slate-900/90 border border-amber-500/40 flex flex-col sm:flex-row items-start sm:items-center gap-4 shadow-md">
+              <div className="w-24 h-24 rounded-2xl bg-slate-950 border border-amber-500/40 p-2 flex items-center justify-center shrink-0">
+                <img
+                  src="/items/boss_chest.png"
+                  alt="Baú de Fragmentos e Poções"
+                  className="w-full h-full object-contain drop-shadow-lg"
+                />
+              </div>
+              <div className="flex-1 w-full space-y-2.5">
+                <div>
+                  <h3 className="font-arcade text-sm sm:text-base text-white">
+                    {lang === 'en' ? 'Chest Opening Drop Rates' : 'Rates de Drop ao Abrir o Baú'}
+                  </h3>
+                  <span className="text-[11px] text-amber-300 font-bold">
+                    {lang === 'en' ? 'Guaranteed reward + Hero Chest bonus chance' : 'Recompensa garantida + chance bônus de Baú de Herói'}
+                  </span>
+                </div>
+
+                <div className="space-y-1.5 text-xs border-t border-slate-800 pt-2">
+                  <div className="flex justify-between text-emerald-300">
+                    <span>🧱 {lang === 'en' ? 'Construction Fragment (1x)' : 'Fragmento de Construção (1x)'}</span>
+                    <span className="font-mono font-bold">45,00%</span>
+                  </div>
+                  <div className="flex justify-between text-purple-300">
+                    <span>🧪 {lang === 'en' ? 'Rejuvenation Potion (1x)' : 'Poção de Rejuvenescimento (1x)'}</span>
+                    <span className="font-mono font-bold">45,00%</span>
+                  </div>
+                  <div className="flex justify-between text-amber-300 font-bold">
+                    <span>✨ {lang === 'en' ? 'Both (1x Fragment + 1x Potion)' : 'Ambos (1x Fragmento + 1x Poção)'}</span>
+                    <span className="font-mono">10,00%</span>
+                  </div>
+                  <div className="flex justify-between text-sky-300 font-bold border-t border-slate-800/80 pt-1.5">
+                    <span>🎁 {lang === 'en' ? 'Independent Bonus: Hero Chest' : 'Bônus Independente: Baú de Herói'}</span>
+                    <span className="font-mono">+5,00%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Card 2: Chance de Drop por Raridade ao Derrotar Boss */}
+            <div className="p-5 rounded-2xl bg-slate-900/90 border border-emerald-500/35 space-y-3 shadow-md">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-arcade text-sm sm:text-base text-white">
+                  {lang === 'en' ? 'Drop Chance per Boss (by Hero)' : 'Chance de Drop por Boss (por Herói)'}
+                </h3>
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 font-bold">
+                  MAX 40% / BOSS
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+                <div className="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 flex justify-between">
+                  <span className="text-slate-300">Comum</span>
+                  <span className="font-mono font-bold text-white">2,00%</span>
+                </div>
+                <div className="p-2.5 rounded-xl bg-slate-950/80 border border-emerald-500/30 flex justify-between">
+                  <span className="text-emerald-300">Raro</span>
+                  <span className="font-mono font-bold text-emerald-300">2,20%</span>
+                </div>
+                <div className="p-2.5 rounded-xl bg-slate-950/80 border border-sky-500/30 flex justify-between">
+                  <span className="text-sky-300">Super Raro</span>
+                  <span className="font-mono font-bold text-sky-300">2,30%</span>
+                </div>
+                <div className="p-2.5 rounded-xl bg-slate-950/80 border border-purple-500/30 flex justify-between">
+                  <span className="text-purple-300">Épico</span>
+                  <span className="font-mono font-bold text-purple-300">2,40%</span>
+                </div>
+                <div className="p-2.5 rounded-xl bg-slate-950/80 border border-orange-500/30 flex justify-between">
+                  <span className="text-orange-300">Lendário</span>
+                  <span className="font-mono font-bold text-orange-300">2,67%</span>
+                </div>
+                <div className="p-2.5 rounded-xl bg-slate-950/80 border border-rose-500/30 flex justify-between">
+                  <span className="text-rose-400">S. Lendário</span>
+                  <span className="font-mono font-bold text-rose-400">3,00%</span>
+                </div>
+              </div>
+
+              <p className="text-[11px] text-slate-400 leading-relaxed">
+                {lang === 'en'
+                  ? '* Each active hero in combat adds their rate up to 40% per Boss defeated. Daily limit of 3 chests per account (resets at 00:00 BRT).'
+                  : '* Cada herói ativo em combate soma sua porcentagem até o teto de 40% por Boss derrotado. Limite de até 3 baús/dia (renova às 00:00 BRT).'}
+              </p>
+            </div>
+          </div>
+        </div>
+
         {/* ITENS ESPECIAIS: FRAGMENTOS & POÇÃO DE REJUVENESCIMENTO */}
         <div className="space-y-6">
           <div className="space-y-2">
