@@ -174,8 +174,10 @@ export default function RoiSimulatorTab({ lang = 'pt' }) {
     const irisCostUsdt = includeIris ? Number(selectedStaffPlan?.costUsdt || 5.2) : 0;
     const armorerCostUsdt = includeArmorer ? Number(selectedStaffPlan?.costUsdt || 5.2) : 0;
     const staffCostUsdt = irisCostUsdt + armorerCostUsdt;
+    const staffCostUsdt2x = staffCostUsdt * 2;
+    const staffCoins2x = Math.round(staffCostUsdt2x / minerRate);
 
-    const totalInvestedUsdt = chestCostUsdt + baseCostUsdt + staffCostUsdt;
+    const totalInvestedUsdt = chestCostUsdt + baseCostUsdt + staffCostUsdt2x;
 
     // Soma da produção bruta por hora dos heróis escolhidos
     const activeSlots = selectedHeroIds.slice(0, heroCount);
@@ -233,7 +235,7 @@ export default function RoiSimulatorTab({ lang = 'pt' }) {
     let simCurrentBase = currentBaseId;
     let simFrags = 0;
     let realPaybackDays = 0;
-    const returnsByDay = { 15: 0, 30: 0, 60: 0, 90: 0 };
+    const returnsByDay = { 15: 0, 30: 0, 60: 0, 90: 0, 120: 0 };
 
     if (chestCostUsdt > 0 && dailyCoins > 0) {
       for (let d = 1; d <= 730; d++) {
@@ -263,7 +265,7 @@ export default function RoiSimulatorTab({ lang = 'pt' }) {
 
         const netUsd = Math.max(0, (simCoinsEarned - simCoinsSpent) * minerRate);
 
-        if (d === 15 || d === 30 || d === 60 || d === 90) {
+        if (d === 15 || d === 30 || d === 60 || d === 90 || d === 120) {
           returnsByDay[d] = netUsd;
         }
         if (!realPaybackDays && netUsd >= chestCostUsdt) {
@@ -281,6 +283,8 @@ export default function RoiSimulatorTab({ lang = 'pt' }) {
       baseFragCost,
       baseCostUsdt,
       staffCostUsdt,
+      staffCostUsdt2x,
+      staffCoins2x,
       totalInvestedUsdt,
       grossCoinsPerHour,
       uptimeRatio: initialUptimeRatio,
@@ -291,7 +295,8 @@ export default function RoiSimulatorTab({ lang = 'pt' }) {
       return15d: returnsByDay[15],
       return30d: returnsByDay[30],
       return60d: returnsByDay[60],
-      return90d: returnsByDay[90]
+      return90d: returnsByDay[90],
+      return120d: returnsByDay[120]
     };
   }, [
     selectedChest,
@@ -673,17 +678,19 @@ export default function RoiSimulatorTab({ lang = 'pt' }) {
                 {simulation.baseFragCost > 0 ? ` (+${simulation.baseFragCost} Frag.)` : ''}
               </span>
               <span className="font-mono font-bold text-white">
-                {simulation.baseCostUsdt > 0
-                  ? `US$ ${simulation.baseCostUsdt.toFixed(2)}`
+                {simulation.baseCoinsCost > 0
+                  ? `${simulation.baseCoinsCost.toLocaleString('pt-BR')} Coins (US$ ${simulation.baseCostUsdt.toFixed(2)})`
                   : 'Grátis'}
               </span>
             </div>
             <div className="flex justify-between text-slate-300">
               <span>
-                Suportes ({[includeIris && 'Dra. Íris', includeArmorer && 'John Armeiro'].filter(Boolean).join(' + ') || 'Nenhum'})
+                Suportes ({[includeIris && 'Dra. Íris', includeArmorer && 'John Armeiro'].filter(Boolean).join(' + ') || 'Nenhum'}{simulation.staffCoins2x > 0 ? ' • 2x' : ''})
               </span>
-              <span className="font-mono font-bold text-white">
-                US$ {simulation.staffCostUsdt.toFixed(2)}
+              <span className="font-mono font-bold text-amber-300">
+                {simulation.staffCoins2x > 0
+                  ? `${simulation.staffCoins2x.toLocaleString('pt-BR')} Coins (US$ ${simulation.staffCostUsdt2x.toFixed(2)})`
+                  : '0 Coins (US$ 0.00)'}
               </span>
             </div>
 
@@ -733,7 +740,7 @@ export default function RoiSimulatorTab({ lang = 'pt' }) {
               <TrendingUp size={14} className="text-emerald-400" />
               <span>{tr.accumulated}</span>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-xs">
               <div className="p-2 rounded-xl bg-slate-900 border border-amber-500/40">
                 <span className="text-[10px] text-amber-300 block">15 Dias</span>
                 <b className="font-mono text-amber-300">US$ {simulation.return15d.toFixed(2)}</b>
@@ -749,6 +756,10 @@ export default function RoiSimulatorTab({ lang = 'pt' }) {
               <div className="p-2 rounded-xl bg-slate-900 border border-slate-800">
                 <span className="text-[10px] text-slate-400 block">90 Dias</span>
                 <b className="font-mono text-amber-300">US$ {simulation.return90d.toFixed(2)}</b>
+              </div>
+              <div className="p-2 rounded-xl bg-slate-900 border border-emerald-500/40 col-span-2 sm:col-span-1">
+                <span className="text-[10px] text-emerald-300 block">120 Dias</span>
+                <b className="font-mono text-emerald-400">US$ {simulation.return120d.toFixed(2)}</b>
               </div>
             </div>
             <p className="text-[10px] text-slate-500 leading-relaxed">
