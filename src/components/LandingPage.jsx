@@ -882,7 +882,6 @@ export default function LandingPage({
                 <tr>
                   <th className="px-4 py-3.5">{lang === 'en' ? 'Rarity' : 'Raridade'}</th>
                   <th className="px-4 py-3.5">{lang === 'en' ? 'Health (HP)' : 'Vida (PV)'}</th>
-                  <th className="px-4 py-3.5">{lang === 'en' ? 'Base Power' : 'Poder Base'}</th>
                   <th className="px-4 py-3.5">{lang === 'en' ? 'Output (Coins/h)' : 'Produção (Coins/h)'}</th>
                   <th className="px-4 py-3.5">{lang === 'en' ? 'Weapon Durab.' : 'Durab. Arma'}</th>
                   <th className="px-4 py-3.5">{lang === 'en' ? 'Recov. (Basic / Reinf. / Adv.)' : 'Recup. (Básica / Ref. / Avanç.)'}</th>
@@ -899,9 +898,6 @@ export default function LandingPage({
                       </td>
                       <td className="px-4 py-3.5 font-mono text-rose-300 font-bold">
                         {row.hp.toLocaleString('pt-BR')} PV
-                      </td>
-                      <td className="px-4 py-3.5 font-mono text-slate-200">
-                        {row.power}
                       </td>
                       <td className="px-4 py-3.5 font-mono text-amber-300 font-bold">
                         {row.coinsPerHour} /h
