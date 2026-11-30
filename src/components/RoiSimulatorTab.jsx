@@ -283,7 +283,7 @@ export default function RoiSimulatorTab({ lang = 'pt' }) {
       staffCostUsdt,
       totalInvestedUsdt,
       grossCoinsPerHour,
-      uptimeRatio,
+      uptimeRatio: initialUptimeRatio,
       dailyCoins,
       dailyUsdt,
       roiDays,
