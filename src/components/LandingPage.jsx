@@ -530,8 +530,8 @@ export default function LandingPage({
             </h3>
             <p className="text-xs text-slate-400 leading-relaxed">
               {lang === 'en'
-                ? 'Bosses invade the map periodically, dropping Construction Chests and Fragments. Trade extra heroes on the P2P Market or withdraw in USDT.'
-                : 'Chefões invadem o mapa periodicamente rendendo Baús de Construção e Fragmentos. Negocie heróis extras no Mercado P2P ou faça saque em USDT.'}
+                ? 'Bosses invade the map periodically, dropping Toxic Chests which when opened may contain Construction Fragments and Rejuvenation Potions, plus a chance to get a Hero Chest. Trade extra heroes on the P2P Market or withdraw in USDT.'
+                : 'Chefões invadem o mapa periodicamente rendendo Baús Tóxicos que, ao abrir, podem conter Fragmentos de Construção e Poção do Rejuvenescimento, além da chance de conseguir um Baú de Herói. Negocie heróis extras no Mercado P2P ou faça saque em USDT.'}
             </p>
           </div>
         </div>
