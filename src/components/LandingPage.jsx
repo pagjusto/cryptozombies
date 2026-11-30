@@ -1223,7 +1223,7 @@ export default function LandingPage({
                   Requisitos por Raridade (80 Dias Ativos)
                 </span>
                 <h3 className="font-arcade text-base sm:text-lg text-white">
-                  TABELA OFICIAL DE EVOLUÇÃO (0★ ➔ ★★★)
+                  {lang === 'en' ? 'OFFICIAL EVOLUTION TABLE (★ ➔ ★★★)' : 'TABELA OFICIAL DE EVOLUÇÃO (★ ➔ ★★★)'}
                 </h3>
               </div>
               <span className="text-xs text-slate-400">

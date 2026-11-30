@@ -94,7 +94,7 @@ export const SITE_TRANSLATIONS = {
       ageTitle: 'A HISTÓRIA DA IDADE & PENALIDADES POR IDADE',
       ageStory:
         'Proteger a base expõe os sobreviventes à radiação dos esporos tóxicos dos zumbis mutantes. Com o passar das semanas, o corpo do herói acumula fadiga biológica: até os 49 dias ele luta em seu auge físico, mas a partir do 50º dia sua eficiência cai progressivamente até atingir 80 dias — momento em que somente a Poção de Rejuvenescimento restaura sua vitalidade, zera a idade para 0/80 dias e libera sua próxima estrela.',
-      tableTitle: 'TABELA OFICIAL DE EVOLUÇÃO (0★ ➔ ★★★)',
+      tableTitle: 'TABELA OFICIAL DE EVOLUÇÃO (★ ➔ ★★★)',
       tableSubtitle: 'Requisitos por Raridade (80 Dias Ativos)',
       tableNote: '* Heróis Comuns não possuem evolução de estrelas.',
     },
@@ -226,7 +226,7 @@ export const SITE_TRANSLATIONS = {
       ageTitle: 'THE STORY OF AGE & AGE PENALTIES',
       ageStory:
         'Protecting the base exposes survivors to radiation from toxic spores of mutant zombies. Over the weeks, a hero accumulates biological fatigue: up to day 49 they fight at peak condition, but from day 50 onward efficiency drops progressively until day 80 — when only the Rejuvenation Potion restores vitality, resets age to 0/80 days, and unlocks the next star.',
-      tableTitle: 'OFFICIAL EVOLUTION TABLE (0★ ➔ ★★★)',
+      tableTitle: 'OFFICIAL EVOLUTION TABLE (★ ➔ ★★★)',
       tableSubtitle: 'Requirements by Rarity (80 Active Days)',
       tableNote: '* Common heroes do not have star evolution.',
     },
