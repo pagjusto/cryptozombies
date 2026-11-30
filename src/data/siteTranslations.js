@@ -54,7 +54,7 @@ export const SITE_TRANSLATIONS = {
       ch3Tag: 'Capítulo III • A Ameaça Alfa',
       ch3Title: 'Bosses & Evolução',
       ch3Body:
-        'Abominações gigantes surgem periodicamente exigindo o poder combinado do esquadrão. Derrotá-las rende Baús de Construção, Fragmentos e Poções de Rejuvenescimento — essenciais para expandir a base e fortalecer seus heróis.',
+        'Abominações gigantes surgem periodicamente exigindo o poder combinado do esquadrão. Derrotá-las rende Baús Tóxicos, Fragmentos de Construção e Poções de Rejuvenescimento — essenciais para expandir a base e fortalecer seus heróis.',
     },
     gameplay: {
       eyebrow: 'Como Funciona',
@@ -186,7 +186,7 @@ export const SITE_TRANSLATIONS = {
       ch3Tag: 'Chapter III • Alpha Threat',
       ch3Title: 'Bosses & Evolution',
       ch3Body:
-        'Giant abominations emerge periodically requiring the combined power of your squad. Defeating them rewards Construction Chests, Fragments, and Rejuvenation Potions — essential to expand your base and evolve your heroes.',
+        'Giant abominations emerge periodically requiring the combined power of your squad. Defeating them rewards Toxic Chests, Construction Fragments, and Rejuvenation Potions — essential to expand your base and strengthen your heroes.',
     },
     gameplay: {
       eyebrow: 'How It Works',
