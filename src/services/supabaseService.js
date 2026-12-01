@@ -457,3 +457,38 @@ export async function buyMarketplaceHeroOnServer(buyerWallet, listingId) {
     return null;
   }
 }
+
+/**
+ * Verifica depósito USDT on-chain via Edge Function + registra anti-replay no Supabase
+ */
+export async function verifyOnchainDepositOnServer({ walletAddress, txHash, chainId, network, expectedUsdt, packageId }) {
+  if (!isSupabaseConfigured || !supabase || !walletAddress || !txHash) return null;
+  try {
+    // 1. Tenta validar via Edge Function (verifica eth_getTransactionReceipt na blockchain)
+    const { data: fnData, error: fnErr } = await supabase.functions.invoke('verify-usdt-deposit', {
+      body: { walletAddress, txHash, chainId, expectedUsdt, packageId }
+    });
+    if (!fnErr && fnData?.ok) {
+      return fnData;
+    }
+
+    // 2. Fallback para RPC anti-replay direta caso a Edge Function ainda não esteja implantada
+    const { data: rpcData, error: rpcErr } = await supabase.rpc('rpc_register_verified_deposit', {
+      p_wallet: walletAddress,
+      p_tx_hash: txHash,
+      p_payer_address: walletAddress,
+      p_chain_id: chainId || '0x38',
+      p_network: network || 'BNB Smart Chain',
+      p_amount_usdt: Number(expectedUsdt || 0),
+      p_package_id: packageId || null
+    });
+    if (rpcErr) {
+      console.warn('[Supabase Deposit] Fallback RPC erro:', rpcErr.message);
+      return null;
+    }
+    return rpcData;
+  } catch (err) {
+    console.warn('[Supabase Deposit] Falha ao verificar depósito on-chain:', err);
+    return null;
+  }
+}

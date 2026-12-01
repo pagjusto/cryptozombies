@@ -53,7 +53,8 @@ import {
   fetchGlobalMarketplaceListings,
   listHeroInMarketplaceOnServer,
   cancelMarketplaceListingOnServer,
-  buyMarketplaceHeroOnServer
+  buyMarketplaceHeroOnServer,
+  verifyOnchainDepositOnServer
 } from './services/supabaseService';
 import GameBoard from './components/GameBoard';
 import ZombieSurvivalBoard from './components/ZombieSurvivalBoard';
@@ -1576,12 +1577,13 @@ export default function App() {
           memo: `Compra ${chest.name || chest.id}`
         });
         if (payment?.updatedState) setWalletState(payment.updatedState);
-        if (isSupabaseConfigured && walletState?.address) {
-          logTransactionToSupabase(walletState.address, {
-            type: 'chest_purchase_usdt',
-            amountUsdt: costUsdt,
-            txHash: payment?.txHash,
-            network: payment?.network,
+        if (isSupabaseConfigured && (cloudAccountKey || walletState?.address) && payment?.txHash) {
+          await verifyOnchainDepositOnServer({
+            walletAddress: cloudAccountKey || walletState.address,
+            txHash: payment.txHash,
+            chainId: walletState.chainId || '0x38',
+            network: payment.network || walletState.network,
+            expectedUsdt: costUsdt,
             packageId: chest.id
           });
         }
