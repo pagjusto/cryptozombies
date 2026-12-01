@@ -157,6 +157,7 @@ export default function LandingPage({
     { id: 'gameplay', label: t.tabs.gameplay },
     { id: 'heroes', label: t.tabs.heroes },
     { id: 'rates', label: t.tabs.rates },
+    { id: 'fees', label: t.tabs.fees },
     { id: 'bases', label: t.tabs.bases },
     { id: 'evolution', label: t.tabs.evolution },
     { id: 'referral', label: t.tabs.referral, icon: Gift },
@@ -1146,6 +1147,166 @@ export default function LandingPage({
                 <p className="text-xs text-slate-300 leading-relaxed">
                   Consumível especial usado no Sistema de Rejuvenescimento para renovar o ciclo útil
                   dos seus heróis, mantendo seu esquadrão ativo em combate e coleta por muito mais tempo.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      )}
+
+      {/* SEÇÃO: TAXAS DO JOGO, MARKETPLACE & RETIRADAS */}
+      {activeTab === 'fees' && (
+      <section id="taxas" className="border-t border-emerald-900/50 bg-[#04160e]/40">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 space-y-10">
+          <div className="space-y-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-amber-400">
+              <Coins size={15} />
+              <span>{lang === 'en' ? 'Transparency & Economy' : 'Transparência & Economia'}</span>
+            </span>
+            <h2 className="font-arcade text-2xl sm:text-3xl text-white">
+              {lang === 'en' ? 'GAME, MARKETPLACE & WITHDRAWAL FEES' : 'TAXAS DO JOGO, MARKETPLACE & RETIRADAS'}
+            </h2>
+            <p className="text-sm text-slate-300 max-w-3xl">
+              {lang === 'en'
+                ? 'Check all official fees applied to USDT withdrawals, P2P Marketplace hero trades, and internal game operations.'
+                : 'Confira todas as taxas oficiais aplicadas em saques em USDT, negociações no Marketplace P2P e operações internas do jogo.'}
+            </p>
+          </div>
+
+          <div className="grid lg:grid-cols-2 gap-6">
+            {/* 1. TAXAS DE RETIRADA (SAQUES EM USDT) */}
+            <div className="p-6 rounded-3xl bg-slate-900/90 border border-amber-500/40 space-y-4 shadow-xl">
+              <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                <div>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-amber-400">
+                    {lang === 'en' ? 'Cashout Rules' : 'Regras de Saque'}
+                  </span>
+                  <h3 className="font-arcade text-base sm:text-lg text-white">
+                    {lang === 'en' ? 'USDT WITHDRAWALS' : 'RETIRADAS DE DINHEIRO (USDT)'}
+                  </h3>
+                </div>
+                <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-300">
+                  {lang === 'en' ? 'Min: US$ 40.00' : 'Mínimo: US$ 40,00'}
+                </span>
+              </div>
+
+              <p className="text-xs text-slate-300 leading-relaxed">
+                {lang === 'en'
+                  ? 'Withdrawal fees decrease automatically as your account recovers its initial investment (ROI). Minimum withdrawal is US$ 40.00 (4,000 Coins).'
+                  : 'As taxas de saque diminuem progressivamente conforme sua conta recupera o investimento inicial (ROI). O saque mínimo oficial é de US$ 40,00 (4.000 Coins).'}
+              </p>
+
+              <div className="space-y-2 text-xs">
+                <div className="p-3 rounded-xl bg-slate-950/80 border border-rose-500/30 flex items-center justify-between">
+                  <span className="text-slate-200">{lang === 'en' ? 'ROI from 0% to 49%' : 'ROI de 0% a 49%'}</span>
+                  <span className="font-arcade text-rose-400">15%</span>
+                </div>
+                <div className="p-3 rounded-xl bg-slate-950/80 border border-amber-500/30 flex items-center justify-between">
+                  <span className="text-slate-200">{lang === 'en' ? 'ROI from 50% to 99%' : 'ROI de 50% a 99%'}</span>
+                  <span className="font-arcade text-amber-300">10%</span>
+                </div>
+                <div className="p-3 rounded-xl bg-slate-950/80 border border-sky-500/30 flex items-center justify-between">
+                  <span className="text-slate-200">{lang === 'en' ? 'ROI from 100% to 149%' : 'ROI de 100% a 149%'}</span>
+                  <span className="font-arcade text-sky-300">5%</span>
+                </div>
+                <div className="p-3 rounded-xl bg-slate-950/80 border border-emerald-500/40 flex items-center justify-between">
+                  <span className="text-slate-200">{lang === 'en' ? 'ROI 150% or higher (Fixed Fee)' : 'ROI de 150% ou superior (Taxa Fixa)'}</span>
+                  <span className="font-arcade text-emerald-400">3%</span>
+                </div>
+              </div>
+
+              <div className="p-3 rounded-xl bg-emerald-950/30 border border-emerald-500/30 text-[11px] text-emerald-200">
+                {lang === 'en'
+                  ? '✓ Network gas fees are covered by the project share of the withdrawal fee — no extra hidden fee.'
+                  : '✓ O custo de gas da rede é coberto pela cota do projeto — sem cobrança extra oculta ao jogador.'}
+              </div>
+            </div>
+
+            {/* 2. TAXAS DO MARKETPLACE P2P */}
+            <div className="p-6 rounded-3xl bg-slate-900/90 border border-purple-500/40 space-y-4 shadow-xl">
+              <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                <div>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-purple-300">
+                    {lang === 'en' ? 'Player-to-Player Trading' : 'Negociação Entre Jogadores'}
+                  </span>
+                  <h3 className="font-arcade text-base sm:text-lg text-white">
+                    {lang === 'en' ? 'P2P MARKETPLACE' : 'MARKETPLACE P2P'}
+                  </h3>
+                </div>
+                <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-xl bg-purple-500/15 border border-purple-400/40 text-purple-300">
+                  5% {lang === 'en' ? 'Trade Fee' : 'Taxa'}
+                </span>
+              </div>
+
+              <p className="text-xs text-slate-300 leading-relaxed">
+                {lang === 'en'
+                  ? 'Trade extra heroes directly with other players in Coins. Listing and cancelling unsold listings are completely free.'
+                  : 'Negocie heróis extras diretamente com outros jogadores em Coins. Anunciar e cancelar anúncios não vendidos é totalmente gratuito.'}
+              </p>
+
+              <div className="space-y-2 text-xs">
+                <div className="p-3 rounded-xl bg-slate-950/80 border border-purple-500/30 flex items-center justify-between">
+                  <span className="text-slate-200">{lang === 'en' ? 'Marketplace Sales Fee' : 'Taxa sobre Venda Concluída'}</span>
+                  <span className="font-arcade text-purple-300">5%</span>
+                </div>
+                <div className="p-3 rounded-xl bg-slate-950/80 border border-emerald-500/30 flex items-center justify-between">
+                  <span className="text-slate-200">{lang === 'en' ? 'Seller Net Proceeds' : 'Repasse Líquido ao Vendedor'}</span>
+                  <span className="font-arcade text-emerald-400">95%</span>
+                </div>
+                <div className="p-3 rounded-xl bg-slate-950/80 border border-slate-800 flex items-center justify-between">
+                  <span className="text-slate-200">{lang === 'en' ? 'Fee to List Hero' : 'Taxa para Anunciar Herói'}</span>
+                  <span className="font-arcade text-emerald-400">{lang === 'en' ? 'FREE (0%)' : 'GRÁTIS (0%)'}</span>
+                </div>
+                <div className="p-3 rounded-xl bg-slate-950/80 border border-slate-800 flex items-center justify-between">
+                  <span className="text-slate-200">{lang === 'en' ? 'Fee to Cancel Listing' : 'Taxa para Cancelar Anúncio'}</span>
+                  <span className="font-arcade text-emerald-400">{lang === 'en' ? 'FREE (0%)' : 'GRÁTIS (0%)'}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* 3. OUTRAS TAXAS E CUSTOS DO JOGO */}
+          <div className="p-6 rounded-3xl bg-slate-900/90 border border-slate-800 space-y-4 shadow-xl">
+            <div className="border-b border-slate-800 pb-3">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-sky-400">
+                {lang === 'en' ? 'Internal Economy & Services' : 'Economia Interna & Serviços'}
+              </span>
+              <h3 className="font-arcade text-base sm:text-lg text-white">
+                {lang === 'en' ? 'OTHER GAME FEES & COSTS' : 'DEMAIS TAXAS E CUSTOS DO JOGO'}
+              </h3>
+            </div>
+
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+              <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-1">
+                <div className="font-bold text-amber-300">{lang === 'en' ? 'Official Coin Rate' : 'Cotação Oficial'}</div>
+                <div className="font-arcade text-sm text-white">1 Coin = US$ 0,01</div>
+                <p className="text-[11px] text-slate-400">
+                  {lang === 'en' ? 'Fixed parity reference for withdrawals and chests.' : 'Paridade oficial de referência para saques e baús.'}
+                </p>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-1">
+                <div className="font-bold text-emerald-300">{lang === 'en' ? 'Hero Chest Purchase (MINT)' : 'Compra de Baús (MINT)'}</div>
+                <div className="font-arcade text-sm text-emerald-400">0% {lang === 'en' ? 'Game Fee' : 'Taxa'}</div>
+                <p className="text-[11px] text-slate-400">
+                  {lang === 'en' ? 'Only the official chest price in USDT/Coins.' : 'Apenas o valor oficial do baú em USDT ou Coins.'}
+                </p>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-1">
+                <div className="font-bold text-sky-300">{lang === 'en' ? 'Base Upgrades' : 'Evolução de Base'}</div>
+                <div className="font-mono font-bold text-white">1.500 / 4.000 Coins</div>
+                <p className="text-[11px] text-slate-400">
+                  {lang === 'en' ? 'Reinforced (20 Frags) · Advanced (40 Frags).' : 'Reforçada (20 Frag.) · Avançada (40 Frag.).'}
+                </p>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-1">
+                <div className="font-bold text-purple-300">{lang === 'en' ? 'Iris & Armorer Plans' : 'Dra. Íris & Armeiro'}</div>
+                <div className="font-mono font-bold text-white">520 / 1.380 / 2.500</div>
+                <p className="text-[11px] text-slate-400">
+                  {lang === 'en' ? 'Coins per specialist (30d / 90d / 180d).' : 'Coins por especialista (30d / 90d / 180d).'}
                 </p>
               </div>
             </div>
