@@ -46,7 +46,10 @@ import {
   syncProfileToSupabase, 
   syncHeroesToSupabase, 
   syncInventoryToSupabase, 
-  logTransactionToSupabase 
+  logTransactionToSupabase,
+  creditMiningOnServer,
+  requestWithdrawalOnServer,
+  upgradeBaseOnServer
 } from './services/supabaseService';
 import GameBoard from './components/GameBoard';
 import ZombieSurvivalBoard from './components/ZombieSurvivalBoard';
@@ -630,22 +633,9 @@ export default function App() {
       return nextState;
     });
 
-    if (isSupabaseConfigured && walletState?.address) {
-      logTransactionToSupabase(walletState.address, {
-        type: 'withdraw',
-        amountMnc: amount,
-        netUsdt: netUsdt,
-        taxPct: taxPct,
-        details: {
-          mncRemaining: nextBcoinBalance,
-          gasPayer: gasAccounting.gasPayer || 'project',
-          gasNetwork: gasAccounting.gasNetwork || 'solana',
-          gasAsset: gasAccounting.gasAsset || 'SOL',
-          gasCostUsdt: gasAccounting.gasCostUsdt ?? null,
-          gasStatus: gasAccounting.gasStatus || 'pending_onchain_integration',
-          feeAccounting: 'gas_cost_deducted_from_project_share_of_withdrawal_fee'
-        }
-      });
+    if (isSupabaseConfigured && (cloudAccountKey || walletState?.address)) {
+      const targetWallet = cloudAccountKey || walletState.address;
+      requestWithdrawalOnServer(targetWallet, amount, currentMinerRate);
     }
   };
 
@@ -861,6 +851,9 @@ export default function App() {
     localStorage.setItem('crypto_miners_bcoin', nextMnc.toString());
     setCurrentHouseId(targetTier.id);
     localStorage.setItem('crypto_miners_house', targetTier.id);
+    if (isSupabaseConfigured && cloudAccountKey) {
+      upgradeBaseOnServer(cloudAccountKey, targetTier.id);
+    }
     return true;
   };
 
@@ -1320,9 +1313,18 @@ export default function App() {
     }
   };
 
+  const pendingServerCoinsRef = useRef(0);
   const handleCollectBcoin = (amount) => {
     setBcoin(prev => parseFloat((prev + amount).toFixed(3)));
     setTotalMinedSession(prev => parseFloat((prev + amount).toFixed(3)));
+    if (isSupabaseConfigured && cloudAccountKey && amount > 0) {
+      pendingServerCoinsRef.current += Number(amount);
+      if (pendingServerCoinsRef.current >= 0.5) {
+        const chunk = parseFloat(pendingServerCoinsRef.current.toFixed(4));
+        pendingServerCoinsRef.current = 0;
+        creditMiningOnServer(cloudAccountKey, chunk);
+      }
+    }
   };
 
   // MECÂNICA DE RENOVAÇÃO DO MAPA INDIVIDUAL: AO ELIMINAR AS 20 JAZIDAS, RENOVA O CICLO!

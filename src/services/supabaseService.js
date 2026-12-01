@@ -113,8 +113,12 @@ export async function syncProfileToSupabase(walletAddress, data) {
   if (!isSupabaseConfigured || !supabase || !walletAddress) return;
 
   try {
+    const { data: authData } = await supabase.auth.getUser();
+    const userId = authData?.user?.id || null;
+
     const payload = {
       wallet_address: walletAddress,
+      ...(userId ? { user_id: userId } : {}),
       player_name: data.playerName || 'Comandante das Minas',
       player_avatar: data.playerAvatar || 'hunter',
       mnc_balance: data.mncBalance !== undefined ? Number(data.mncBalance) : 0,
@@ -283,5 +287,75 @@ export async function logTransactionToSupabase(walletAddress, tx) {
     }
   } catch (err) {
     console.warn('[Supabase] Falha ao registrar transação:', err);
+  }
+}
+
+/**
+ * Credita recompensa de mineração validada pelo servidor (Anti-Cheat RPC)
+ */
+export async function creditMiningOnServer(walletAddress, amountMnc) {
+  if (!isSupabaseConfigured || !supabase || !walletAddress || !amountMnc || amountMnc <= 0) {
+    return null;
+  }
+  try {
+    const { data, error } = await supabase.rpc('rpc_credit_mining_reward', {
+      p_wallet: walletAddress,
+      p_amount_mnc: Number(amountMnc)
+    });
+    if (error) {
+      console.warn('[Supabase RPC] creditMiningOnServer fallback:', error.message);
+      return null;
+    }
+    return data;
+  } catch (err) {
+    console.warn('[Supabase RPC] Falha em creditMiningOnServer:', err);
+    return null;
+  }
+}
+
+/**
+ * Solicita saque de forma atômica no servidor (valida saldo e registra pendente)
+ */
+export async function requestWithdrawalOnServer(walletAddress, amountMnc, minerRate = 0.01) {
+  if (!isSupabaseConfigured || !supabase || !walletAddress || !amountMnc) {
+    return null;
+  }
+  try {
+    const { data, error } = await supabase.rpc('rpc_request_withdrawal', {
+      p_wallet: walletAddress,
+      p_amount_mnc: Number(amountMnc),
+      p_miner_rate: Number(minerRate)
+    });
+    if (error) {
+      console.warn('[Supabase RPC] requestWithdrawalOnServer fallback:', error.message);
+      return null;
+    }
+    return data;
+  } catch (err) {
+    console.warn('[Supabase RPC] Falha em requestWithdrawalOnServer:', err);
+    return null;
+  }
+}
+
+/**
+ * Evolui a Base Médica de forma atômica no servidor (deduz fragmentos e Coins)
+ */
+export async function upgradeBaseOnServer(walletAddress, targetHouseId) {
+  if (!isSupabaseConfigured || !supabase || !walletAddress || !targetHouseId) {
+    return null;
+  }
+  try {
+    const { data, error } = await supabase.rpc('rpc_upgrade_base', {
+      p_wallet: walletAddress,
+      p_target_house_id: targetHouseId
+    });
+    if (error) {
+      console.warn('[Supabase RPC] upgradeBaseOnServer fallback:', error.message);
+      return null;
+    }
+    return data;
+  } catch (err) {
+    console.warn('[Supabase RPC] Falha em upgradeBaseOnServer:', err);
+    return null;
   }
 }
