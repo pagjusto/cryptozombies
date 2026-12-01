@@ -54,12 +54,20 @@ AS $$
     );
 $$;
 
--- 4. Remover políticas antigas permissivas (USING true)
-DROP POLICY IF EXISTS "Acesso total a perfis por carteira" ON public.profiles;
-DROP POLICY IF EXISTS "Acesso total a herois por carteira" ON public.user_heroes;
-DROP POLICY IF EXISTS "Acesso total ao inventario por carteira" ON public.user_inventory;
-DROP POLICY IF EXISTS "Acesso total a transacoes por carteira" ON public.transactions;
-DROP POLICY IF EXISTS "Acesso total ao mapa por carteira" ON public.player_maps;
+-- 4. Remover TODAS as políticas antigas permissivas das tabelas protegidas
+DO $$
+DECLARE
+  pol RECORD;
+BEGIN
+  FOR pol IN
+    SELECT schemaname, tablename, policyname
+    FROM pg_policies
+    WHERE schemaname = 'public'
+      AND tablename IN ('profiles', 'user_heroes', 'user_inventory', 'transactions', 'player_maps')
+  LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON %I.%I', pol.policyname, pol.schemaname, pol.tablename);
+  END LOOP;
+END $$;
 
 -- 5. Novas políticas RLS restritas ao dono da conta
 -- PROFILES
