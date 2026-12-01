@@ -49,7 +49,11 @@ import {
   logTransactionToSupabase,
   creditMiningOnServer,
   requestWithdrawalOnServer,
-  upgradeBaseOnServer
+  upgradeBaseOnServer,
+  fetchGlobalMarketplaceListings,
+  listHeroInMarketplaceOnServer,
+  cancelMarketplaceListingOnServer,
+  buyMarketplaceHeroOnServer
 } from './services/supabaseService';
 import GameBoard from './components/GameBoard';
 import ZombieSurvivalBoard from './components/ZombieSurvivalBoard';
@@ -1171,6 +1175,18 @@ export default function App() {
     localStorage.setItem('cryptozombies_market_v2', JSON.stringify(marketplaceListings));
   }, [marketplaceListings]);
 
+  // Carrega anúncios globais do Marketplace P2P do Supabase
+  useEffect(() => {
+    if (!isSupabaseConfigured) return;
+    let active = true;
+    fetchGlobalMarketplaceListings(cloudAccountKey).then((rows) => {
+      if (active && Array.isArray(rows)) {
+        setMarketplaceListings(rows);
+      }
+    });
+    return () => { active = false; };
+  }, [cloudAccountKey, isMarketplaceOpen]);
+
   useEffect(() => {
     localStorage.setItem('crypto_miners_house', currentHouseId);
   }, [currentHouseId]);
@@ -1416,9 +1432,19 @@ export default function App() {
     setMiners(prev => [...prev, ...newBatch]);
   };
 
-  // 1. COMPRA NO MARKETPLACE P2P COM TAXA DE 5%
-  const handleBuyMarketplaceItem = (listing) => {
+  // 1. COMPRA NO MARKETPLACE P2P COM TAXA DE 5% (ATÔMICA NO SERVIDOR)
+  const handleBuyMarketplaceItem = async (listing) => {
     if (bcoin < listing.priceBcoin) return;
+
+    if (isSupabaseConfigured && cloudAccountKey) {
+      const res = await buyMarketplaceHeroOnServer(cloudAccountKey, listing.id);
+      if (res && res.ok === false) {
+        alert(`Não foi possível concluir a compra: ${res.error || 'anúncio indisponível'}`);
+        const refreshed = await fetchGlobalMarketplaceListings(cloudAccountKey);
+        if (refreshed) setMarketplaceListings(refreshed);
+        return;
+      }
+    }
 
     // Deduz BCOIN do comprador
     setBcoin(prev => parseFloat((prev - listing.priceBcoin).toFixed(3)));
@@ -1443,15 +1469,24 @@ export default function App() {
     ]);
   };
 
-  // 2. ANUNCIAR CoinsADOR NO MARKETPLACE
-  const handleListMinerForSale = (miner, priceBcoin) => {
+  // 2. ANUNCIAR HERÓI NO MARKETPLACE P2P GLOBAL
+  const handleListMinerForSale = async (miner, priceBcoin) => {
     // Remove o minerador da mina ativa
     setMiners(prev => prev.filter(m => m.id !== miner.id));
 
+    let listingId = 'listing-' + Date.now();
+    if (isSupabaseConfigured && cloudAccountKey) {
+      const res = await listHeroInMarketplaceOnServer(cloudAccountKey, miner.id, priceBcoin, miner);
+      if (res?.ok && res.listing_id) {
+        listingId = res.listing_id;
+      }
+    }
+
     // Cria a nova listagem
     const newListing = {
-      id: 'listing-' + Date.now(),
+      id: listingId,
       seller: 'Você (Minha Carteira)',
+      sellerWallet: cloudAccountKey,
       isMyListing: true,
       miner: miner,
       priceBcoin: priceBcoin,
@@ -1462,9 +1497,13 @@ export default function App() {
   };
 
   // 3. CANCELAR ANÚNCIO E DEVOLVER PARA A EQUIPE
-  const handleCancelListing = (listingId) => {
+  const handleCancelListing = async (listingId) => {
     const listing = marketplaceListings.find(l => l.id === listingId);
     if (!listing) return;
+
+    if (isSupabaseConfigured && cloudAccountKey) {
+      await cancelMarketplaceListingOnServer(cloudAccountKey, listingId);
+    }
 
     setMarketplaceListings(prev => prev.filter(l => l.id !== listingId));
     setMiners(prev => [

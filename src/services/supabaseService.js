@@ -359,3 +359,101 @@ export async function upgradeBaseOnServer(walletAddress, targetHouseId) {
     return null;
   }
 }
+
+/**
+ * Busca anúncios ativos do Marketplace P2P Global
+ */
+export async function fetchGlobalMarketplaceListings(currentWallet = null) {
+  if (!isSupabaseConfigured || !supabase) return null;
+  try {
+    const { data, error } = await supabase
+      .from('marketplace_listings')
+      .select('*')
+      .eq('status', 'active')
+      .order('created_at', { ascending: false })
+      .limit(100);
+
+    if (error) {
+      console.warn('[Supabase Market] Erro ao buscar anúncios:', error.message);
+      return null;
+    }
+
+    return (data || []).map((row) => ({
+      id: row.id,
+      seller: row.seller_wallet === currentWallet ? 'Você (Minha Carteira)' : (row.seller_name || 'Comandante'),
+      sellerWallet: row.seller_wallet,
+      isMyListing: Boolean(currentWallet && row.seller_wallet === currentWallet),
+      miner: row.miner_data || {},
+      priceBcoin: Number(row.price_coins || 0),
+      listedAt: row.created_at ? new Date(row.created_at).toLocaleString('pt-BR') : 'Recente'
+    }));
+  } catch (err) {
+    console.warn('[Supabase Market] Falha ao buscar anúncios:', err);
+    return null;
+  }
+}
+
+/**
+ * Anuncia herói no Marketplace P2P Global (atômico no servidor)
+ */
+export async function listHeroInMarketplaceOnServer(walletAddress, heroId, priceCoins, minerData) {
+  if (!isSupabaseConfigured || !supabase || !walletAddress || !heroId) return null;
+  try {
+    const { data, error } = await supabase.rpc('rpc_list_hero_for_sale', {
+      p_wallet: walletAddress,
+      p_hero_id: heroId,
+      p_price_coins: Number(priceCoins),
+      p_miner_data: minerData
+    });
+    if (error) {
+      console.warn('[Supabase Market RPC] listHero fallback:', error.message);
+      return null;
+    }
+    return data;
+  } catch (err) {
+    console.warn('[Supabase Market RPC] Falha em listHeroInMarketplaceOnServer:', err);
+    return null;
+  }
+}
+
+/**
+ * Cancela anúncio próprio no Marketplace P2P Global (devolve herói)
+ */
+export async function cancelMarketplaceListingOnServer(walletAddress, listingId) {
+  if (!isSupabaseConfigured || !supabase || !walletAddress || !listingId) return null;
+  try {
+    const { data, error } = await supabase.rpc('rpc_cancel_marketplace_listing', {
+      p_wallet: walletAddress,
+      p_listing_id: listingId
+    });
+    if (error) {
+      console.warn('[Supabase Market RPC] cancelListing fallback:', error.message);
+      return null;
+    }
+    return data;
+  } catch (err) {
+    console.warn('[Supabase Market RPC] Falha em cancelMarketplaceListingOnServer:', err);
+    return null;
+  }
+}
+
+/**
+ * Compra herói no Marketplace P2P Global (transferência atômica + 5% taxa)
+ */
+export async function buyMarketplaceHeroOnServer(buyerWallet, listingId) {
+  if (!isSupabaseConfigured || !supabase || !buyerWallet || !listingId) return null;
+  try {
+    const { data, error } = await supabase.rpc('rpc_buy_marketplace_hero', {
+      p_buyer_wallet: buyerWallet,
+      p_listing_id: listingId
+    });
+    if (error) {
+      console.warn('[Supabase Market RPC] buyHero fallback:', error.message);
+      return null;
+    }
+    return data;
+  } catch (err) {
+    console.warn('[Supabase Market RPC] Falha em buyMarketplaceHeroOnServer:', err);
+    return null;
+  }
+}
