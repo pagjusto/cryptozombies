@@ -42,6 +42,8 @@ const CHAIN_CONFIG: Record<string, { rpc: string; usdtContract: string; decimals
 };
 
 const TRANSFER_TOPIC = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
+const SOLANA_USDT_MINT = 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB';
+const SOLANA_RPC = 'https://api.mainnet-beta.solana.com';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -51,10 +53,89 @@ Deno.serve(async (req) => {
   try {
     const { walletAddress, txHash, chainId, expectedUsdt, packageId } = await req.json();
     const treasury = (Deno.env.get('TREASURY_WALLET_ADDRESS') || '').toLowerCase();
+    const treasurySolana = (Deno.env.get('TREASURY_SOLANA_ADDRESS') || '').trim();
 
     if (!walletAddress || !txHash || !chainId || !expectedUsdt) {
       return new Response(JSON.stringify({ ok: false, error: 'missing_parameters' }), {
         status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    // Ramo Solana (USDT SPL)
+    if (String(chainId).toLowerCase() === 'solana') {
+      const solRes = await fetch(SOLANA_RPC, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          jsonrpc: '2.0',
+          id: 1,
+          method: 'getTransaction',
+          params: [txHash, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0 }],
+        }),
+      });
+      const solJson = await solRes.json();
+      const tx = solJson?.result;
+
+      if (!tx) {
+        return new Response(JSON.stringify({ ok: false, error: 'solana_tx_not_found' }), {
+          status: 404,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+      if (tx.meta?.err) {
+        return new Response(JSON.stringify({ ok: false, error: 'solana_tx_failed' }), {
+          status: 400,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
+      let receivedUsdt = 0;
+      const preBalances = tx.meta?.preTokenBalances || [];
+      const postBalances = tx.meta?.postTokenBalances || [];
+
+      for (const post of postBalances) {
+        if (post.mint === SOLANA_USDT_MINT && (!treasurySolana || post.owner === treasurySolana)) {
+          const pre = preBalances.find((p: any) => p.accountIndex === post.accountIndex);
+          const preAmt = Number(pre?.uiTokenAmount?.uiAmount || 0);
+          const postAmt = Number(post?.uiTokenAmount?.uiAmount || 0);
+          if (postAmt > preAmt) {
+            receivedUsdt += postAmt - preAmt;
+          }
+        }
+      }
+
+      if (receivedUsdt + 0.01 < Number(expectedUsdt)) {
+        return new Response(JSON.stringify({ ok: false, error: 'insufficient_solana_usdt', receivedUsdt }), {
+          status: 400,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
+      const supabaseAdmin = createClient(
+        Deno.env.get('SUPABASE_URL') ?? '',
+        Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+      );
+
+      const { data, error } = await supabaseAdmin.rpc('rpc_register_verified_deposit', {
+        p_wallet: walletAddress,
+        p_tx_hash: txHash,
+        p_payer_address: walletAddress,
+        p_chain_id: 'solana',
+        p_network: 'Solana',
+        p_amount_usdt: receivedUsdt,
+        p_package_id: packageId || null,
+      });
+
+      if (error || !data?.ok) {
+        return new Response(JSON.stringify({ ok: false, error: error?.message || data?.error || 'db_error' }), {
+          status: 400,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
+      return new Response(JSON.stringify({ ok: true, txHash, verifiedAmountUsdt: receivedUsdt, network: 'Solana' }), {
+        status: 200,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }

@@ -102,7 +102,7 @@ export const WITHDRAWAL_RULES = {
     { roiMin: 100, roiMax: 149, taxPct: 5, label: 'ROI de 100% a 149% (Taxa: 5%)' },
     { roiMin: 150, roiMax: 999999, taxPct: 3, label: 'ROI de 150% ou superior (Taxa Fixa: 3%)' }
   ],
-  dailyWithdrawLimit: 'PENDENTE_DE_DEFINICAO' // Não aplicar limite diário sem regra operacional confirmada
+  dailyWithdrawLimit: null // Sem limite diário de saques (apenas mínimo oficial de US$ 40)
 };
 
 export function calculateWithdrawalTax(totalInvestedUsdt, totalWithdrawnUsdt) {

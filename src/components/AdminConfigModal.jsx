@@ -4,6 +4,7 @@ import { getCryptoZombiesConfig, saveCryptoZombiesConfig, resetCryptoZombiesConf
 import AdminAdsMonetizationTab from './AdminAdsMonetizationTab';
 import AdminConstructionChestsTab from './AdminConstructionChestsTab';
 import AdminIndividualMapsTab from './AdminIndividualMapsTab';
+import { fetchPendingWithdrawals, settleWithdrawalOnServer } from '../services/supabaseService';
 
 export default function AdminConfigModal({
   isOpen,
@@ -22,6 +23,23 @@ export default function AdminConfigModal({
   const [activeTab, setActiveTab] = useState('chests'); // 'chests' | 'houses' | 'rarities' | 'general'
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [validationErrors, setValidationErrors] = useState({});
+  const [pendingWithdrawals, setPendingWithdrawals] = useState([]);
+  const [loadingWithdrawals, setLoadingWithdrawals] = useState(false);
+  const [payoutHashMap, setPayoutHashMap] = useState({});
+  const [withdrawalFeedback, setWithdrawalFeedback] = useState('');
+
+  const loadWithdrawals = async () => {
+    setLoadingWithdrawals(true);
+    const list = await fetchPendingWithdrawals();
+    setPendingWithdrawals(list || []);
+    setLoadingWithdrawals(false);
+  };
+
+  useEffect(() => {
+    if (isOpen && activeTab === 'withdrawals') {
+      loadWithdrawals();
+    }
+  }, [isOpen, activeTab]);
 
   useEffect(() => {
     if (isOpen) {
@@ -278,6 +296,17 @@ export default function AdminConfigModal({
           >
             <span>🛠️</span>
             <span>9. Calibração & Mapa</span>
+          </button>
+          <button
+            onClick={() => setActiveTab('withdrawals')}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 shrink-0 ${
+              activeTab === 'withdrawals'
+                ? 'bg-emerald-500 text-slate-950 shadow-sm'
+                : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
+            }`}
+          >
+            <span>💸</span>
+            <span>10. Saques Pendentes</span>
           </button>
         </div>
 
@@ -866,6 +895,98 @@ export default function AdminConfigModal({
                   </p>
                 </button>
               </div>
+            </div>
+          )}
+
+          {activeTab === 'withdrawals' && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h4 className="font-arcade text-xs text-emerald-300">APROVAÇÃO MANUAL DE SAQUES (USDT)</h4>
+                  <p className="text-[11px] text-slate-400">
+                    Envie o USDT líquido para a carteira do jogador, cole o txHash abaixo e clique em Aprovar. Em caso de erro, recuse para estornar os Coins automaticamente.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={loadWithdrawals}
+                  className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 cursor-pointer"
+                >
+                  Atualizar
+                </button>
+              </div>
+
+              {withdrawalFeedback && (
+                <div className="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs">
+                  {withdrawalFeedback}
+                </div>
+              )}
+
+              {loadingWithdrawals ? (
+                <div className="p-6 text-center text-xs text-slate-400">Carregando saques pendentes...</div>
+              ) : pendingWithdrawals.length === 0 ? (
+                <div className="p-6 text-center rounded-2xl bg-slate-950/60 border border-slate-800 text-xs text-slate-400">
+                  Nenhum saque pendente no momento.
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {pendingWithdrawals.map((w) => (
+                    <div key={w.id} className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-2.5 text-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <span className="text-slate-400">Conta: </span>
+                          <b className="font-mono text-white">{w.wallet_address}</b>
+                        </div>
+                        <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/40 font-mono font-bold">
+                          US$ {Number(w.net_usdt || 0).toFixed(2)} líquido (taxa {Number(w.tax_pct || 0)}%)
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-slate-400">
+                        Coins debitadas: <b className="text-amber-300 font-mono">{Number(w.amount_mnc || 0).toLocaleString('pt-BR')}</b> • Solicitado em: {new Date(w.created_at).toLocaleString('pt-BR')}
+                      </div>
+                      <div className="flex flex-col sm:flex-row gap-2">
+                        <input
+                          type="text"
+                          placeholder="Cole o txHash do pagamento enviado (0x... ou Solana)"
+                          value={payoutHashMap[w.id] || ''}
+                          onChange={(e) => setPayoutHashMap(prev => ({ ...prev, [w.id]: e.target.value }))}
+                          className="flex-1 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white font-mono text-xs"
+                        />
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const res = await settleWithdrawalOnServer(w.id, 'completed', payoutHashMap[w.id] || null);
+                            if (res?.ok) {
+                              setWithdrawalFeedback(`Saque ${w.id.slice(0, 8)} marcado como pago!`);
+                              loadWithdrawals();
+                            } else {
+                              setWithdrawalFeedback(`Erro: ${res?.error || 'verifique permissão admin'}`);
+                            }
+                          }}
+                          className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold cursor-pointer"
+                        >
+                          Marcar Pago
+                        </button>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const res = await settleWithdrawalOnServer(w.id, 'failed', null);
+                            if (res?.ok) {
+                              setWithdrawalFeedback(`Saque ${w.id.slice(0, 8)} recusado e Coins estornadas!`);
+                              loadWithdrawals();
+                            } else {
+                              setWithdrawalFeedback(`Erro: ${res?.error || 'verifique permissão admin'}`);
+                            }
+                          }}
+                          className="px-3 py-1.5 rounded-lg bg-rose-900/60 hover:bg-rose-800 text-rose-200 border border-rose-500/40 font-bold cursor-pointer"
+                        >
+                          Recusar & Estornar
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </div>

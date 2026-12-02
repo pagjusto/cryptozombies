@@ -492,3 +492,49 @@ export async function verifyOnchainDepositOnServer({ walletAddress, txHash, chai
     return null;
   }
 }
+
+/**
+ * Busca saques pendentes para aprovação manual no Painel Admin
+ */
+export async function fetchPendingWithdrawals() {
+  if (!isSupabaseConfigured || !supabase) return [];
+  try {
+    const { data, error } = await supabase
+      .from('transactions')
+      .select('*')
+      .eq('type', 'withdraw')
+      .eq('status', 'pending')
+      .order('created_at', { ascending: true });
+
+    if (error) {
+      console.warn('[Supabase Admin] Erro ao buscar saques pendentes:', error.message);
+      return [];
+    }
+    return data || [];
+  } catch (err) {
+    console.warn('[Supabase Admin] Falha ao buscar saques pendentes:', err);
+    return [];
+  }
+}
+
+/**
+ * Liquida ou estorna saque pendente manualmente via Painel Admin
+ */
+export async function settleWithdrawalOnServer(txId, status, payoutTxHash = null) {
+  if (!isSupabaseConfigured || !supabase || !txId) return null;
+  try {
+    const { data, error } = await supabase.rpc('rpc_admin_settle_withdrawal', {
+      p_tx_id: txId,
+      p_status: status,
+      p_payout_tx_hash: payoutTxHash || null
+    });
+    if (error) {
+      console.warn('[Supabase Admin] Erro ao liquidar saque:', error.message);
+      return { ok: false, error: error.message };
+    }
+    return data;
+  } catch (err) {
+    console.warn('[Supabase Admin] Falha em settleWithdrawalOnServer:', err);
+    return { ok: false, error: String(err) };
+  }
+}
