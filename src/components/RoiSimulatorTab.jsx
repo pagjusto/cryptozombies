@@ -221,18 +221,18 @@ export default function RoiSimulatorTab({ lang = 'pt' }) {
       const r = getHeroById(hId)?.rarity || 'common';
       return sum + (chanceByRarity[r] || 2.0) / 100;
     }, 0));
-    const fragsPerDay = Math.max(0.01, 0.340 * hoursFactor);
+    const fragsPerDay = Math.max(0.01, 0.35 * hoursFactor);
     const staffCycleDays = Number(selectedStaffPlan?.durationDays || 30);
     const staffCostCoins = staffCostUsdt / minerRate;
 
     // Simulação progressiva do ciclo real de jogo (180 dias):
-    // - Começa na Base Básica (ou base selecionada)
+    // - Todo jogador inicia na Base Básica e evolui conforme dropa Fragmentos de Boss + Coins
     // - Acumula fragmentos de Boss e evolui organicamente para Base Reforçada (20 frags + 1.500 Coins) e Avançada (60 frags + 4.000 Coins)
     // - Renova Dra. Íris e John Armeiro a cada ciclo (Dia 1, Dia 31, Dia 61, etc.)
     // - Aplica desgaste natural por envelhecimento (aos 90 dias chega aos 60 anos com -15%)
     let simCoinsEarned = 0;
     let simCoinsSpent = 0;
-    let simCurrentBase = currentBaseId;
+    let simCurrentBase = 'basic';
     let simFrags = 0;
     let realPaybackDays = 0;
     const returnsByDay = { 15: 0, 30: 0, 60: 0, 90: 0, 120: 0 };
