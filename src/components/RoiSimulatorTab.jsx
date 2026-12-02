@@ -245,7 +245,7 @@ export default function RoiSimulatorTab({ lang = 'pt' }) {
         if (simCurrentBase === 'basic' && simFrags >= 20 && (simCoinsEarned - simCoinsSpent) >= 1500) {
           simCurrentBase = 'reinforced';
           simCoinsSpent += 1500;
-        } else if (simCurrentBase === 'reinforced' && simFrags >= 60 && (simCoinsEarned - simCoinsSpent) >= 4000) {
+        } else if (currentBaseId === 'advanced' && simCurrentBase === 'reinforced' && simFrags >= 40 && (simCoinsEarned - simCoinsSpent) >= 4000) {
           simCurrentBase = 'advanced';
           simCoinsSpent += 4000;
         }

@@ -710,15 +710,31 @@ export default function App() {
   const [bossScheduleState, setBossScheduleState] = useState(() => evaluateBossSchedule());
 
   // Sincronizador contínuo da agenda de invasões do Boss (2x ao dia em horários randomizados)
+  const bossMinersRef = useRef(miners);
+  const bossMapDataRef = useRef(mapData);
+  useEffect(() => { bossMinersRef.current = miners; }, [miners]);
+  useEffect(() => { bossMapDataRef.current = mapData; }, [mapData]);
+
   useEffect(() => {
     const updateSchedule = () => {
       const state = evaluateBossSchedule();
-      setBossScheduleState(state);
+      setBossScheduleState(prev => {
+        if (
+          prev &&
+          prev.isBossActiveNow === state.isBossActiveNow &&
+          prev.countdownText === state.countdownText &&
+          prev.remainingSeconds === state.remainingSeconds
+        ) {
+          return prev;
+        }
+        return state;
+      });
 
-      const isBossOnMap = mapData?.deposits?.some(d => (d.type === 'boss' || d.blockId === 10) && !d.isCompleted);
+      const curMap = bossMapDataRef.current;
+      const isBossOnMap = curMap?.deposits?.some(d => (d.type === 'boss' || d.blockId === 10) && !d.isCompleted);
       if (state.isBossActiveNow && !isBossOnMap) {
         // Horário de invasão sorteado chegou: ativa o Boss no mapa com sirene e névoa
-        const heroTiles = (miners || []).filter(m => m.status === 'work').map(m => ({ c: Math.round(m.x), r: Math.round(m.y) }));
+        const heroTiles = (bossMinersRef.current || []).filter(m => m.status === 'work').map(m => ({ c: Math.round(m.x), r: Math.round(m.y) }));
         const updated = spawnBossInPlayerMap(activePlayerId, { heroTiles });
         setMapData(updated);
       } else if (!state.isBossActiveNow && isBossOnMap) {
@@ -731,7 +747,7 @@ export default function App() {
     updateSchedule();
     const ticker = setInterval(updateSchedule, 1000);
     return () => clearInterval(ticker);
-  }, [activePlayerId, miners, mapData]);
+  }, [activePlayerId]);
 
   // Funções de Teste Oficial: Remoção e Inserção Dinâmica do Boss
   const handleToggleBoss = () => {
@@ -1111,8 +1127,13 @@ export default function App() {
   }, [bcoin]);
 
   useEffect(() => {
-    localStorage.setItem('crypto_miners_team', JSON.stringify(miners));
-    localStorage.setItem('crypto_miners_last_recovery_ts', String(Date.now()));
+    const t = setTimeout(() => {
+      try {
+        localStorage.setItem('crypto_miners_team', JSON.stringify(miners));
+        localStorage.setItem('crypto_miners_last_recovery_ts', String(Date.now()));
+      } catch (e) {}
+    }, 3000);
+    return () => clearTimeout(t);
   }, [miners]);
 
   // Recarga automática contínua enquanto o jogo não está aberto (site aberto, aba em segundo plano ou retorno)
@@ -1315,7 +1336,7 @@ export default function App() {
       } catch (e) {
         console.warn('[Supabase] Erro no auto-sync:', e);
       }
-    }, 4000);
+    }, 12000);
 
     return () => clearTimeout(timer);
   }, [bcoin, miners, totalInvested, studioRevenue, currentHouseId, purchasedChests, gearStash, cloudAccountKey]);

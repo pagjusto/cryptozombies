@@ -2671,8 +2671,13 @@ export default function GameBoard({
           }
         }
 
-        // C. Sincronizar mineradores com a aplicação
-        callbacksRef.current.onMinersChange?.(state.miners.map(m => ({ ...m })));
+        // C. Sincronizar mineradores com a aplicação (apenas quando houver mudança de status ou a cada 4s)
+        const statusSig = state.miners.map(m => `${m.id}:${m.status}:${Math.round(m.durability ?? 100)}`).join('|');
+        if (statusSig !== state.lastMinersStatusSig || !state.lastMinersUiEmit || now - state.lastMinersUiEmit > 4000) {
+          state.lastMinersStatusSig = statusSig;
+          state.lastMinersUiEmit = now;
+          callbacksRef.current.onMinersChange?.(state.miners.map(m => ({ ...m })));
+        }
       }
 
       // Emissão periódica de estatísticas da rodada e previsão dinâmica do mapa
