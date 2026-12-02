@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Play, Sparkles, CheckCircle2, ShieldCheck, ExternalLink, Zap } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { sfx } from '../utils/sfx';
+import { getCryptoZombiesConfig } from '../data/cryptoZombiesConfig';
 
 // Lista de patrocinadores fictícios de alta qualidade para simular o ecossistema
 const SPONSORS = [
@@ -45,19 +46,31 @@ export default function RewardedAdModal({
   rewardIcon = "⚡",
   durationSec = 5 
 }) {
-  const [timeLeft, setTimeLeft] = useState(durationSec);
+  const config = getCryptoZombiesConfig();
+  const adDirectLink = (config?.adsMonetization?.adDirectLink || import.meta.env.VITE_REWARDED_AD_URL || '').trim();
+  const hasRealAd = Boolean(adDirectLink);
+  const effectiveDuration = hasRealAd ? Math.max(durationSec, 10) : durationSec;
+
+  const [timeLeft, setTimeLeft] = useState(effectiveDuration);
   const [isCompleted, setIsCompleted] = useState(false);
+  const [hasOpenedAd, setHasOpenedAd] = useState(!hasRealAd);
   const [sponsor] = useState(() => SPONSORS[Math.floor(Math.random() * SPONSORS.length)]);
 
   useEffect(() => {
     if (!isOpen) {
-      setTimeLeft(durationSec);
+      setTimeLeft(effectiveDuration);
       setIsCompleted(false);
+      setHasOpenedAd(!hasRealAd);
       return;
     }
 
-    setTimeLeft(durationSec);
+    setTimeLeft(effectiveDuration);
     setIsCompleted(false);
+    setHasOpenedAd(!hasRealAd);
+  }, [isOpen, effectiveDuration, hasRealAd]);
+
+  useEffect(() => {
+    if (!isOpen || !hasOpenedAd || isCompleted) return;
 
     const interval = setInterval(() => {
       setTimeLeft(prev => {
@@ -78,9 +91,16 @@ export default function RewardedAdModal({
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [isOpen, durationSec, sponsor.color]);
+  }, [isOpen, hasOpenedAd, isCompleted, sponsor.color]);
 
   if (!isOpen) return null;
+
+  const handleOpenRealAd = () => {
+    if (adDirectLink) {
+      window.open(adDirectLink, '_blank', 'noopener,noreferrer');
+    }
+    setHasOpenedAd(true);
+  };
 
   const handleClaim = () => {
     if (!isCompleted) return;
@@ -88,7 +108,7 @@ export default function RewardedAdModal({
     onClose();
   };
 
-  const progressPct = Math.round(((durationSec - timeLeft) / durationSec) * 100);
+  const progressPct = Math.round(((effectiveDuration - timeLeft) / effectiveDuration) * 100);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fadeIn select-none">
@@ -100,10 +120,14 @@ export default function RewardedAdModal({
         <div className="flex items-center justify-between pb-3 border-b border-slate-800 shrink-0">
           <div className="flex items-center gap-2">
             <span className="text-[10px] font-arcade font-bold px-2 py-0.5 rounded-full bg-slate-800 text-amber-400 border border-slate-700">
-              [SIMULAÇÃO] ANÚNCIO PATROCINADO
+              {hasRealAd ? 'ANÚNCIO PATROCINADO' : '[SIMULAÇÃO] ANÚNCIO PATROCINADO'}
             </span>
             <span className="text-[10px] font-tech text-slate-400">
-              {isCompleted ? 'Recompensa liberada!' : `Aguarde ${timeLeft}s`}
+              {isCompleted
+                ? 'Recompensa liberada!'
+                : !hasOpenedAd
+                  ? 'Clique para abrir o anúncio'
+                  : `Aguarde ${timeLeft}s`}
             </span>
           </div>
 
@@ -117,7 +141,9 @@ export default function RewardedAdModal({
           )}
         </div>
         <div className="text-[10px] text-slate-400 font-tech text-left mt-1">
-          * Modo demonstração. Em produção (Vercel), os anúncios reais serão conectados via SDK oficial (Google/Unity) alimentando o pool de liquidez.
+          {hasRealAd
+            ? 'Anúncio oficial conectado (Adsterra / Monetag / A-Ads). A receita alimenta o fundo de sustentabilidade.'
+            : '* Modo demonstração. Configure VITE_REWARDED_AD_URL ou o Link Direto no Painel Admin para ativar anúncios reais.'}
         </div>
 
         {/* Barra de progresso do patrocinador */}
@@ -192,20 +218,30 @@ export default function RewardedAdModal({
 
         {/* Botão de Resgate / Conclusão */}
         <div className="pt-2">
-          <button
-            onClick={handleClaim}
-            disabled={!isCompleted}
-            className={`w-full py-3.5 rounded-2xl font-arcade text-xs font-bold transition shadow-xl flex items-center justify-center gap-2 ${
-              isCompleted
-                ? 'bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 cursor-pointer animate-scaleUp'
-                : 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700'
-            }`}
-          >
-            <Sparkles size={16} />
-            <span>
-              {isCompleted ? 'COLETAR BÔNUS PATROCINADO' : `AGUARDE ${timeLeft} SEGUNDOS...`}
-            </span>
-          </button>
+          {!hasOpenedAd ? (
+            <button
+              onClick={handleOpenRealAd}
+              className="w-full py-3.5 rounded-2xl font-arcade text-xs font-bold transition shadow-xl flex items-center justify-center gap-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 cursor-pointer"
+            >
+              <ExternalLink size={16} />
+              <span>ASSISTIR ANÚNCIO ({effectiveDuration}s)</span>
+            </button>
+          ) : (
+            <button
+              onClick={handleClaim}
+              disabled={!isCompleted}
+              className={`w-full py-3.5 rounded-2xl font-arcade text-xs font-bold transition shadow-xl flex items-center justify-center gap-2 ${
+                isCompleted
+                  ? 'bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 cursor-pointer animate-scaleUp'
+                  : 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700'
+              }`}
+            >
+              <Sparkles size={16} />
+              <span>
+                {isCompleted ? 'COLETAR BÔNUS PATROCINADO' : `AGUARDE ${timeLeft} SEGUNDOS...`}
+              </span>
+            </button>
+          )}
         </div>
 
       </div>
