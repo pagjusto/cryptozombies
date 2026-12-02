@@ -47,7 +47,11 @@ export default function RewardedAdModal({
   durationSec = 5 
 }) {
   const config = getCryptoZombiesConfig();
-  const adDirectLink = (config?.adsMonetization?.adDirectLink || import.meta.env.VITE_REWARDED_AD_URL || '').trim();
+  const adDirectLink = (
+    config?.adsMonetization?.adDirectLink ||
+    import.meta.env.VITE_REWARDED_AD_URL ||
+    'https://araplhn.org/4/cbae7da82eb98a3b351f44395b3a5712'
+  ).trim();
   const hasRealAd = Boolean(adDirectLink);
   const effectiveDuration = hasRealAd ? Math.max(durationSec, 10) : durationSec;
 
