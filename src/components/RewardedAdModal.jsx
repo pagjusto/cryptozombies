@@ -10,7 +10,7 @@ const SPONSORS = [
     id: 'binance',
     brand: 'Binance Pay & Web3',
     headline: 'Conecte sua carteira Web3 com taxa zero e máxima segurança.',
-    tagline: 'Patrocinador Oficial do Crypto Miners',
+    tagline: 'Patrocinador Oficial do CryptoZombies',
     logo: '🟡',
     color: '#f59e0b',
     bgGrad: 'from-amber-950/80 via-slate-900 to-black',
@@ -146,7 +146,7 @@ export default function RewardedAdModal({
         </div>
         <div className="text-[10px] text-slate-400 font-tech text-left mt-1">
           {hasRealAd
-            ? 'Anúncio oficial conectado (Adsterra / Monetag / A-Ads). A receita alimenta o fundo de sustentabilidade.'
+            ? 'Anúncio patrocinado oficial. A receita gerada alimenta o fundo de sustentabilidade do CryptoZombies.'
             : '* Modo demonstração. Configure VITE_REWARDED_AD_URL ou o Link Direto no Painel Admin para ativar anúncios reais.'}
         </div>
 
@@ -185,15 +185,17 @@ export default function RewardedAdModal({
           </span>
 
           <h3 className="font-arcade text-base text-white mb-1">
-            {sponsor.brand}
+            {hasRealAd ? 'Patrocinador Oficial' : sponsor.brand}
           </h3>
 
           <p className="text-xs text-slate-300 font-tech mb-2 max-w-xs mx-auto leading-relaxed">
-            {sponsor.headline}
+            {hasRealAd
+              ? 'Clique no botão abaixo para visualizar o anúncio oficial e aguarde 10 segundos para resgatar seu bônus.'
+              : sponsor.headline}
           </p>
 
           <span className="text-[10px] text-slate-500 font-tech block">
-            {sponsor.tagline}
+            {hasRealAd ? 'CryptoZombies • Fundo de Sustentabilidade' : sponsor.tagline}
           </span>
         </div>
 
