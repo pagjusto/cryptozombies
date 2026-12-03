@@ -538,3 +538,26 @@ export async function settleWithdrawalOnServer(txId, status, payoutTxHash = null
     return { ok: false, error: String(err) };
   }
 }
+
+/**
+ * Busca visão geral dos usuários cadastrados, valor comprado e mineração diária (apenas Admin)
+ */
+export async function fetchAdminUsersOverview() {
+  if (!isSupabaseConfigured || !supabase) {
+    return { ok: false, error: 'supabase_not_configured', users: [] };
+  }
+  try {
+    const { data, error } = await supabase.rpc('rpc_admin_users_overview');
+    if (error) {
+      console.warn('[Supabase Admin] Erro ao buscar usuários:', error.message);
+      return { ok: false, error: error.message, users: [] };
+    }
+    if (!data?.ok) {
+      return { ok: false, error: data?.error || 'unknown_error', users: [] };
+    }
+    return { ok: true, users: data.users || [] };
+  } catch (err) {
+    console.warn('[Supabase Admin] Falha em fetchAdminUsersOverview:', err);
+    return { ok: false, error: String(err), users: [] };
+  }
+}

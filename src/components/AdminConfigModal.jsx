@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { X, Save, RotateCcw, AlertTriangle, CheckCircle2, Sliders, Shield, DollarSign, Home, Layers, Sparkles, Zap, Tv } from 'lucide-react';
+import { X, Save, RotateCcw, AlertTriangle, CheckCircle2, Sliders, Shield, DollarSign, Home, Layers, Sparkles, Zap, Tv, Users, RefreshCw, Search } from 'lucide-react';
 import { getCryptoZombiesConfig, saveCryptoZombiesConfig, resetCryptoZombiesConfig, DEFAULT_CRYPTO_ZOMBIES_CONFIG } from '../data/cryptoZombiesConfig';
 import AdminAdsMonetizationTab from './AdminAdsMonetizationTab';
 import AdminConstructionChestsTab from './AdminConstructionChestsTab';
 import AdminIndividualMapsTab from './AdminIndividualMapsTab';
-import { fetchPendingWithdrawals, settleWithdrawalOnServer } from '../services/supabaseService';
+import { fetchPendingWithdrawals, settleWithdrawalOnServer, fetchAdminUsersOverview } from '../services/supabaseService';
 
 export default function AdminConfigModal({
   isOpen,
@@ -27,6 +27,10 @@ export default function AdminConfigModal({
   const [loadingWithdrawals, setLoadingWithdrawals] = useState(false);
   const [payoutHashMap, setPayoutHashMap] = useState({});
   const [withdrawalFeedback, setWithdrawalFeedback] = useState('');
+  const [adminUsers, setAdminUsers] = useState([]);
+  const [loadingUsers, setLoadingUsers] = useState(false);
+  const [usersError, setUsersError] = useState('');
+  const [usersSearch, setUsersSearch] = useState('');
 
   const loadWithdrawals = async () => {
     setLoadingWithdrawals(true);
@@ -35,9 +39,24 @@ export default function AdminConfigModal({
     setLoadingWithdrawals(false);
   };
 
+  const loadAdminUsers = async () => {
+    setLoadingUsers(true);
+    setUsersError('');
+    const res = await fetchAdminUsersOverview();
+    if (!res?.ok) {
+      setUsersError(res?.error || 'Não foi possível carregar os usuários.');
+      setAdminUsers([]);
+    } else {
+      setAdminUsers(res.users || []);
+    }
+    setLoadingUsers(false);
+  };
+
   useEffect(() => {
     if (isOpen && activeTab === 'withdrawals') {
       loadWithdrawals();
+    } else if (isOpen && activeTab === 'users') {
+      loadAdminUsers();
     }
   }, [isOpen, activeTab]);
 
@@ -307,6 +326,17 @@ export default function AdminConfigModal({
           >
             <span>💸</span>
             <span>10. Saques Pendentes</span>
+          </button>
+          <button
+            onClick={() => setActiveTab('users')}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 shrink-0 ${
+              activeTab === 'users'
+                ? 'bg-sky-500 text-slate-950 shadow-sm'
+                : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
+            }`}
+          >
+            <Users size={14} />
+            <span>11. Usuários & Mineração</span>
           </button>
         </div>
 
@@ -989,6 +1019,150 @@ export default function AdminConfigModal({
               )}
             </div>
           )}
+
+          {/* ABA 11: USUÁRIOS CADASTRADOS, VALOR COMPRADO E MINERAÇÃO DIÁRIA */}
+          {activeTab === 'users' && (() => {
+            const q = usersSearch.trim().toLowerCase();
+            const filteredUsers = adminUsers.filter((u) => {
+              if (!q) return true;
+              const hay = `${u.player_name || ''} ${u.email || ''} ${u.wallet_address || ''}`.toLowerCase();
+              return hay.includes(q);
+            });
+            const totalPurchased = adminUsers.reduce((acc, u) => acc + Number(u.onchain_purchased_usdt || 0), 0);
+            const totalInvested = adminUsers.reduce((acc, u) => acc + Number(u.total_invested || 0), 0);
+            const totalDailyMining = adminUsers.reduce((acc, u) => acc + Number(u.estimated_daily_mining_coins || 0), 0);
+            const totalClaimed24h = adminUsers.reduce((acc, u) => acc + Number(u.claimed_24h_coins || 0), 0);
+
+            return (
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h4 className="font-arcade text-xs text-sky-400">USUÁRIOS CADASTRADOS, COMPRAS &amp; MINERAÇÃO DIÁRIA</h4>
+                    <p className="text-[11px] text-slate-400">
+                      Acompanhe cada conta registrada, valor comprado em USDT e produção diária de Coins.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={loadAdminUsers}
+                    className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white font-bold cursor-pointer flex items-center gap-1.5"
+                  >
+                    <RefreshCw size={13} className={loadingUsers ? 'animate-spin' : ''} />
+                    <span>Atualizar</span>
+                  </button>
+                </div>
+
+                {/* Cards de Resumo */}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                  <div className="p-3 rounded-2xl bg-slate-950/80 border border-slate-800">
+                    <span className="text-[10px] text-slate-400 block">USUÁRIOS CADASTRADOS</span>
+                    <span className="font-arcade text-lg text-white font-bold">{adminUsers.length}</span>
+                  </div>
+                  <div className="p-3 rounded-2xl bg-slate-950/80 border border-emerald-500/30">
+                    <span className="text-[10px] text-slate-400 block">COMPRADO ON-CHAIN (USDT)</span>
+                    <span className="font-arcade text-lg text-emerald-400 font-bold">US$ {totalPurchased.toFixed(2)}</span>
+                    <span className="text-[10px] text-slate-500 block">Investido perfil: US$ {totalInvested.toFixed(2)}</span>
+                  </div>
+                  <div className="p-3 rounded-2xl bg-slate-950/80 border border-amber-500/30">
+                    <span className="text-[10px] text-slate-400 block">MINERAÇÃO DIÁRIA (ESTIM.)</span>
+                    <span className="font-arcade text-lg text-amber-400 font-bold">{totalDailyMining.toFixed(1)} Coins</span>
+                    <span className="text-[10px] text-slate-500 block">Capacidade 24h dos heróis</span>
+                  </div>
+                  <div className="p-3 rounded-2xl bg-slate-950/80 border border-sky-500/30">
+                    <span className="text-[10px] text-slate-400 block">COLETADO (ÚLTIMAS 24H)</span>
+                    <span className="font-arcade text-lg text-sky-400 font-bold">{totalClaimed24h.toFixed(1)} Coins</span>
+                    <span className="text-[10px] text-slate-500 block">Claims reais nas últimas 24h</span>
+                  </div>
+                </div>
+
+                {/* Busca */}
+                <div className="relative">
+                  <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+                  <input
+                    type="text"
+                    value={usersSearch}
+                    onChange={(e) => setUsersSearch(e.target.value)}
+                    placeholder="Filtrar por nome, e-mail ou endereço da carteira..."
+                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"
+                  />
+                </div>
+
+                {usersError && (
+                  <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs">
+                    Erro ao carregar usuários: <b>{usersError}</b>.
+                    {usersError.includes('rpc_admin_users_overview') && (
+                      <span className="block mt-1 text-slate-300">
+                        Execute o arquivo <code className="text-amber-300">supabase/admin_users_overview.sql</code> no SQL Editor do Supabase para ativar esta visão.
+                      </span>
+                    )}
+                  </div>
+                )}
+
+                {loadingUsers ? (
+                  <div className="p-6 text-center text-xs text-slate-400">Carregando usuários cadastrados...</div>
+                ) : filteredUsers.length === 0 ? (
+                  <div className="p-6 text-center rounded-2xl bg-slate-950/60 border border-slate-800 text-xs text-slate-400">
+                    Nenhum usuário encontrado.
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-950/70">
+                    <table className="w-full text-left text-xs">
+                      <thead className="text-[10px] uppercase text-slate-400 border-b border-slate-800 bg-slate-900/70">
+                        <tr>
+                          <th className="py-2.5 px-3">Usuário / E-mail / Wallet</th>
+                          <th className="py-2.5 px-3">Valor Comprado</th>
+                          <th className="py-2.5 px-3">Saldo Atual</th>
+                          <th className="py-2.5 px-3">Mineração Diária</th>
+                          <th className="py-2.5 px-3">Cadastro / Último Acesso</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-800/70">
+                        {filteredUsers.map((u) => (
+                          <tr key={u.wallet_address} className="hover:bg-slate-900/40">
+                            <td className="py-2.5 px-3">
+                              <div className="font-bold text-white">{u.player_name || 'Comandante'}</div>
+                              {u.email && <div className="text-[11px] text-sky-300">{u.email}</div>}
+                              <div className="text-[10px] font-mono text-slate-500 truncate max-w-[200px]" title={u.wallet_address}>
+                                {u.wallet_address}
+                              </div>
+                            </td>
+                            <td className="py-2.5 px-3">
+                              <div className="font-mono font-bold text-emerald-400">
+                                US$ {Number(u.onchain_purchased_usdt || 0).toFixed(2)}
+                              </div>
+                              <div className="text-[10px] text-slate-400">
+                                {Number(u.deposits_count || 0)} dep. • Inv: US$ {Number(u.total_invested || 0).toFixed(2)}
+                              </div>
+                            </td>
+                            <td className="py-2.5 px-3 font-mono">
+                              <div className="text-amber-300 font-bold">
+                                {Number(u.mnc_balance || 0).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} Coins
+                              </div>
+                              <div className="text-[10px] text-slate-400">
+                                US$ {Number(u.usdt_balance || 0).toFixed(2)}
+                              </div>
+                            </td>
+                            <td className="py-2.5 px-3">
+                              <div className="font-mono font-bold text-amber-400">
+                                ~{Number(u.estimated_daily_mining_coins || 0).toFixed(2)} Coins/dia
+                              </div>
+                              <div className="text-[10px] text-sky-300">
+                                Coletado 24h: {Number(u.claimed_24h_coins || 0).toFixed(2)} • {Number(u.active_heroes_count || 0)}/{Number(u.heroes_count || 0)} heróis
+                              </div>
+                            </td>
+                            <td className="py-2.5 px-3 text-[10px] text-slate-400 whitespace-nowrap">
+                              <div>Cad: {u.created_at ? new Date(u.created_at).toLocaleDateString('pt-BR') : '-'}</div>
+                              <div>Últ: {u.last_login_at ? new Date(u.last_login_at).toLocaleString('pt-BR') : '-'}</div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
         </div>
 
         {/* FEEDBACK DE SALVAMENTO */}
