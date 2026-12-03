@@ -660,7 +660,7 @@ export default function UserProfileModal({
                         </span>
                       </div>
                       <span className="text-xs font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 font-bold">
-                        {network || 'Solana (USDT SPL)'}
+                        {network || 'BNB Smart Chain (BEP-20)'}
                       </span>
                     </div>
 
@@ -828,10 +828,10 @@ export default function UserProfileModal({
                   <div className="p-3.5 rounded-2xl bg-slate-950/50 border border-slate-800 text-[11px] text-slate-400 space-y-1">
                     <div className="flex items-center gap-1.5 font-bold text-slate-300">
                       <ShieldCheck size={14} className="text-emerald-400" />
-                      <span>Rede Oficial Planejada: Solana (USDT SPL)</span>
+                      <span>Redes Oficiais: BNB Smart Chain (BEP-20), Polygon & EVM</span>
                     </div>
                     <p>
-                      Saques em <b>USDT SPL</b> na rede Solana. As taxas de rede (SOL) são assumidas pelo jogo como custo operacional. Nenhuma taxa de blockchain é cobrada do jogador.
+                      Saques em <b>USDT</b> direto para sua carteira conectada (Trust Wallet / MetaMask / EVM). O custo de gas da rede é coberto pela cota da plataforma.
                     </p>
                   </div>
                 </div>
@@ -875,7 +875,7 @@ export default function UserProfileModal({
                       <span className="text-rose-400">-${withdrawSuccessReceipt.feeUsdt.toFixed(2)} USDT</span>
                     </div>
                     <div className="flex justify-between text-slate-400">
-                      <span>Gas Solana (pago pelo projeto):</span>
+                      <span>Gas da Rede (pago pelo projeto):</span>
                       <span className="text-amber-300">{withdrawSuccessReceipt.gasCostUsdt == null ? 'A apurar na transação on-chain' : `${withdrawSuccessReceipt.gasCostUsdt.toFixed(4)} USDT`}</span>
                     </div>
                     <div className="flex justify-between text-slate-400">

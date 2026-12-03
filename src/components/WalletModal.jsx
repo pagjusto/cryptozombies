@@ -82,7 +82,7 @@ export default function WalletModal({
                     </span>
                   </div>
                   <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 font-bold">
-                    {network || 'Solana (USDT SPL)'}
+                    {network || 'BNB Smart Chain (BEP-20)'}
                   </span>
                 </div>
 
@@ -243,10 +243,10 @@ export default function WalletModal({
               <div className="mt-3 p-3 rounded-2xl bg-slate-950/50 border border-slate-800 text-[11px] text-slate-400 space-y-1">
                 <div className="flex items-center gap-1.5 font-bold text-slate-300">
                   <ShieldCheck size={14} className="text-emerald-400" />
-                  <span>Rede Oficial Planejada: Solana (USDT SPL)</span>
+                  <span>Redes Suportadas: BNB Smart Chain, Polygon, Arbitrum, Base & Ethereum</span>
                 </div>
                 <p>
-                  Pagamentos em <b>USDT SPL</b>. As taxas de rede são pagas em SOL e assumidas integralmente pelo jogo como custo operacional. Nenhuma taxa de rede adicional é cobrada do jogador.
+                  Pagamentos em <b>USDT (BEP-20 / Polygon / ERC-20)</b> diretamente pela sua carteira Trust Wallet, MetaMask ou compatível.
                 </p>
               </div>
 

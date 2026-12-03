@@ -947,7 +947,7 @@ export default function AdminConfigModal({
                       <div className="flex flex-col sm:flex-row gap-2">
                         <input
                           type="text"
-                          placeholder="Cole o txHash do pagamento enviado (0x... ou Solana)"
+                          placeholder="Cole o txHash do pagamento enviado (0x...)"
                           value={payoutHashMap[w.id] || ''}
                           onChange={(e) => setPayoutHashMap(prev => ({ ...prev, [w.id]: e.target.value }))}
                           className="flex-1 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white font-mono text-xs"
