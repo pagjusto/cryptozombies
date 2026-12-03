@@ -140,7 +140,7 @@ export default function RewardedAdModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fadeIn select-none">
       <div 
-        className={`relative w-full max-w-2xl rounded-3xl p-6 bg-gradient-to-b ${sponsor.bgGrad} border-2 border-slate-700 text-center shadow-2xl flex flex-col justify-between overflow-hidden`}
+        className={`relative w-full max-w-lg rounded-3xl p-6 bg-gradient-to-b ${sponsor.bgGrad} border-2 border-slate-700 text-center shadow-2xl flex flex-col justify-between overflow-hidden`}
         onClick={e => e.stopPropagation()}
       >
         {/* Barra superior de status do anúncio */}
