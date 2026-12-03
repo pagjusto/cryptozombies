@@ -52,7 +52,10 @@ Deno.serve(async (req) => {
 
   try {
     const { walletAddress, txHash, chainId, expectedUsdt, packageId } = await req.json();
-    const treasury = (Deno.env.get('TREASURY_WALLET_ADDRESS') || '').toLowerCase();
+    const treasury = (
+      Deno.env.get('TREASURY_WALLET_ADDRESS') ||
+      '0x51435A318BE0BBc9Bc0C3988511CFf0A4870Ae85'
+    ).toLowerCase();
     const treasurySolana = (Deno.env.get('TREASURY_SOLANA_ADDRESS') || '').trim();
 
     if (!walletAddress || !txHash || !chainId || !expectedUsdt) {

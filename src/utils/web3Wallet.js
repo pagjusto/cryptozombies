@@ -259,7 +259,10 @@ export async function refreshWalletUsdtBalance() {
  * Executa pagamento real em USDT on-chain (EVM ERC-20/BEP-20 transfer).
  */
 export async function executeRealUsdtPayment({ amountUsdt, memo = 'CryptoZombies' }) {
-  const treasuryAddress = (import.meta.env.VITE_TREASURY_WALLET_ADDRESS || '').trim();
+  const treasuryAddress = (
+    import.meta.env.VITE_TREASURY_WALLET_ADDRESS ||
+    '0x51435A318BE0BBc9Bc0C3988511CFf0A4870Ae85'
+  ).trim();
   if (!treasuryAddress) {
     throw new Error(
       'Carteira tesouraria do projeto (VITE_TREASURY_WALLET_ADDRESS) não configurada nas variáveis de ambiente.'
