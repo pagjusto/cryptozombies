@@ -4,6 +4,10 @@
 -- https://supabase.com/dashboard/project/gknnbkwykvijewqxmbbr/sql
 -- ============================================================================
 
+ALTER TABLE public.profiles
+  ADD COLUMN IF NOT EXISTS auth_user_id UUID,
+  ADD COLUMN IF NOT EXISTS is_admin BOOLEAN NOT NULL DEFAULT FALSE;
+
 CREATE OR REPLACE FUNCTION public.rpc_admin_users_overview()
 RETURNS JSONB
 LANGUAGE plpgsql
