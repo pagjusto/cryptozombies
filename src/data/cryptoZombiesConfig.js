@@ -1,7 +1,7 @@
 // CRYPTOZOMBIES — CONFIGURAÇÃO OFICIAL DE ECONOMIA, BAÚS, CASAS E ATRIBUTOS
 // Permite edição administrativa e sincronização em tempo real entre o jogo real e o Simulador de ROI.
 
-const CONFIG_STORAGE_KEY = 'crypto_zombies_admin_config_v3';
+const CONFIG_STORAGE_KEY = 'crypto_zombies_admin_config_v4';
 const LEGACY_CONFIG_STORAGE_KEY = 'crypto_zombies_admin_config_v1';
 
 export const DEFAULT_CRYPTO_ZOMBIES_CONFIG = {
@@ -32,12 +32,12 @@ export const DEFAULT_CRYPTO_ZOMBIES_CONFIG = {
         super_legend: 0.04
       },
       adBonusProbabilities: {
-        common: 82.87,
-        rare: 10.36,
-        super_rare: 5.18,
-        epic: 1.04,
-        legendary: 0.51,
-        super_legend: 0.04
+        common: 78.50,
+        rare: 12.50,
+        super_rare: 6.50,
+        epic: 1.50,
+        legendary: 0.90,
+        super_legend: 0.10
       },
       probabilities: {
         common: 82.87,
@@ -68,12 +68,12 @@ export const DEFAULT_CRYPTO_ZOMBIES_CONFIG = {
         super_legend: 0.04
       },
       adBonusProbabilities: {
-        common: 82.87,
-        rare: 10.36,
-        super_rare: 5.18,
-        epic: 1.04,
-        legendary: 0.51,
-        super_legend: 0.04
+        common: 78.50,
+        rare: 12.50,
+        super_rare: 6.50,
+        epic: 1.50,
+        legendary: 0.90,
+        super_legend: 0.10
       },
       probabilities: {
         common: 82.87,
@@ -103,12 +103,12 @@ export const DEFAULT_CRYPTO_ZOMBIES_CONFIG = {
         super_legend: 0.04
       },
       adBonusProbabilities: {
-        common: 82.87,
-        rare: 10.36,
-        super_rare: 5.18,
-        epic: 1.04,
-        legendary: 0.51,
-        super_legend: 0.04
+        common: 78.50,
+        rare: 12.50,
+        super_rare: 6.50,
+        epic: 1.50,
+        legendary: 0.90,
+        super_legend: 0.10
       },
       probabilities: {
         common: 82.87,
@@ -139,12 +139,12 @@ export const DEFAULT_CRYPTO_ZOMBIES_CONFIG = {
         super_legend: 0.04
       },
       adBonusProbabilities: {
-        common: 82.87,
-        rare: 10.36,
-        super_rare: 5.18,
-        epic: 1.04,
-        legendary: 0.51,
-        super_legend: 0.04
+        common: 78.50,
+        rare: 12.50,
+        super_rare: 6.50,
+        epic: 1.50,
+        legendary: 0.90,
+        super_legend: 0.10
       },
       probabilities: {
         common: 82.87,
