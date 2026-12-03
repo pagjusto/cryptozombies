@@ -14,12 +14,16 @@ DECLARE
   v_is_admin BOOLEAN := FALSE;
   v_users JSONB := '[]'::jsonb;
 BEGIN
-  -- Verifica se o usuário autenticado é admin
+  -- Verifica se o usuário autenticado é admin (por flag is_admin ou e-mail oficial)
   SELECT EXISTS (
     SELECT 1
-    FROM public.profiles p
-    WHERE p.auth_user_id = auth.uid()
-      AND COALESCE(p.is_admin, FALSE) = TRUE
+    FROM auth.users u
+    LEFT JOIN public.profiles p ON p.auth_user_id = u.id
+    WHERE u.id = auth.uid()
+      AND (
+        COALESCE(p.is_admin, FALSE) = TRUE
+        OR LOWER(COALESCE(u.email, '')) = 'renanzanferrari@live.com'
+      )
   ) INTO v_is_admin;
 
   IF NOT v_is_admin THEN
@@ -81,3 +85,10 @@ END;
 $$;
 
 GRANT EXECUTE ON FUNCTION public.rpc_admin_users_overview() TO authenticated;
+
+-- Garante flag is_admin = true para renanzanferrari@live.com
+UPDATE public.profiles
+SET is_admin = TRUE
+WHERE auth_user_id IN (
+  SELECT id FROM auth.users WHERE LOWER(email) = 'renanzanferrari@live.com'
+);
