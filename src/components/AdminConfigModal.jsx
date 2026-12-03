@@ -104,11 +104,29 @@ export default function AdminConfigModal({
     return errors;
   };
 
-  const handleProbabilityChange = (chestId, rarityKey, value) => {
+  const handleProbabilityChange = (chestId, rarityKey, value, poolKey = 'probabilities') => {
     const parsed = parseFloat(String(value).replace(',', '.'));
     const num = Math.max(0, Math.min(100, Number.isFinite(parsed) ? Math.round(parsed * 100) / 100 : 0));
     setConfig(prev => {
       const targetChest = prev.chests[chestId];
+      if (poolKey === 'adBonusProbabilities') {
+        const nextAdBonus = {
+          ...(targetChest.adBonusProbabilities || {}),
+          [rarityKey]: num
+        };
+        const nextConfig = {
+          ...prev,
+          chests: {
+            ...prev.chests,
+            [chestId]: {
+              ...targetChest,
+              adBonusProbabilities: nextAdBonus
+            }
+          }
+        };
+        setValidationErrors(validateProbabilities(nextConfig));
+        return nextConfig;
+      }
       const nextProbs = {
         ...targetChest.probabilities,
         [rarityKey]: num
@@ -462,10 +480,52 @@ export default function AdminConfigModal({
 
                     <div className="flex items-center justify-between text-[11px] pt-1">
                       <span className={`font-mono font-bold ${isSumValid ? 'text-emerald-400' : 'text-rose-400'}`}>
-                        Soma: {sum}% {isSumValid ? '✓' : '(Deve ser 100%)'}
+                        Soma Padrão: {sum}% {isSumValid ? '✓' : '(Deve ser 100%)'}
                       </span>
                       {error && <span className="text-rose-400 font-bold">{error}</span>}
                     </div>
+
+                    {/* Probabilidades Bônus com Anúncio */}
+                    {c.adBonusProbabilities && (() => {
+                      const adProbs = c.adBonusProbabilities;
+                      const adSum = sumChestProbabilities(adProbs);
+                      const isAdSumValid = Math.abs(adSum - 100) < 0.05;
+                      const adError = validationErrors[`${c.id}_bonus`];
+                      return (
+                        <div className="pt-2.5 mt-1 border-t border-slate-800/80 space-y-2">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                              📺 Com Anúncio Patrocinado (Bônus de Drop)
+                            </span>
+                            <span className={`text-[11px] font-mono font-bold ${isAdSumValid ? 'text-emerald-400' : 'text-rose-400'}`}>
+                              Soma: {adSum}% {isAdSumValid ? '✓' : '(Deve ser 100%)'}
+                            </span>
+                          </div>
+                          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+                            {[
+                              ['common', 'Comum', 'text-slate-300'],
+                              ['rare', 'Raro', 'text-blue-300'],
+                              ['super_rare', 'Super Raro', 'text-sky-300'],
+                              ['epic', 'Épico', 'text-purple-300'],
+                              ['legendary', 'Lendário', 'text-amber-300'],
+                              ['super_legend', 'S. Lendário', 'text-rose-300'],
+                            ].map(([rk, rl, rcls]) => (
+                              <div key={rk}>
+                                <label className="text-[9px] text-slate-500 block mb-0.5">{rl} (%)</label>
+                                <input
+                                  type="number"
+                                  step="0.01"
+                                  value={adProbs[rk] ?? 0}
+                                  onChange={e => handleProbabilityChange(c.id, rk, e.target.value, 'adBonusProbabilities')}
+                                  className={`w-full px-2 py-1 rounded-lg bg-slate-900/90 border border-emerald-500/20 text-center font-mono text-[11px] ${rcls}`}
+                                />
+                              </div>
+                            ))}
+                          </div>
+                          {adError && <span className="text-rose-400 font-bold text-[11px] block">{adError}</span>}
+                        </div>
+                      );
+                    })()}
                   </div>
                 );
               })}
@@ -545,7 +605,7 @@ export default function AdminConfigModal({
 
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
                       <div>
-                        <label className="text-[10px] text-slate-400 block mb-1">Prod. Mín (MINER/h)</label>
+                        <label className="text-[10px] text-slate-400 block mb-1">Prod. Mín (Coins/h)</label>
                         <input
                           type="number"
                           step="0.01"
@@ -555,7 +615,7 @@ export default function AdminConfigModal({
                         />
                       </div>
                       <div>
-                        <label className="text-[10px] text-slate-400 block mb-1">Prod. Máx (MINER/h)</label>
+                        <label className="text-[10px] text-slate-400 block mb-1">Prod. Máx (Coins/h)</label>
                         <input
                           type="number"
                           step="0.01"
@@ -597,14 +657,14 @@ export default function AdminConfigModal({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                 <div>
-                  <label className="text-slate-400 block mb-1">Limite Máximo de Mineradores Ativos na Mina:</label>
+                  <label className="text-slate-400 block mb-1">Limite Máximo de Combatentes Ativos:</label>
                   <input
                     type="number"
                     value={config.maxActiveMiners}
                     onChange={e => setConfig(prev => ({ ...prev, maxActiveMiners: parseInt(e.target.value) || 15 }))}
                     className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 font-mono font-bold text-amber-300"
                   />
-                  <span className="text-[10px] text-slate-500 block mt-1">Padrão: 15 mineradores simultâneos.</span>
+                  <span className="text-[10px] text-slate-500 block mt-1">Padrão: 15 combatentes simultâneos.</span>
                 </div>
 
                 <div>
@@ -620,6 +680,25 @@ export default function AdminConfigModal({
                   <span className="text-[10px] text-slate-500 block mt-1">Cotação oficial do projeto: <b>1 Coins = US$ 0,01</b>. Ajustável pelo administrador. Todos os cálculos de ROI e saques utilizam esta cotação.</span>
                 </div>
               </div>
+
+              <div className="pt-3 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-[11px]">
+                <div className="p-3 rounded-xl bg-slate-900/70 border border-slate-800">
+                  <span className="text-slate-400 block">Tesouraria USDT (On-Chain)</span>
+                  <span className="font-mono text-emerald-400 font-bold break-all">0x51435A318BE0BBc9Bc0C3988511CFf0A4870Ae85</span>
+                </div>
+                <div className="p-3 rounded-xl bg-slate-900/70 border border-slate-800">
+                  <span className="text-slate-400 block">Payback &amp; Projeção ROI</span>
+                  <span className="font-mono text-amber-300 font-bold">90 dias (projeção até 120 dias)</span>
+                </div>
+                <div className="p-3 rounded-xl bg-slate-900/70 border border-slate-800">
+                  <span className="text-slate-400 block">Anúncio Patrocinado</span>
+                  <span className="font-mono text-sky-300 font-bold">Adsterra Native 1x1 • 15s</span>
+                </div>
+                <div className="p-3 rounded-xl bg-slate-900/70 border border-slate-800">
+                  <span className="text-slate-400 block">Drop Baú Tóxico (Boss)</span>
+                  <span className="font-mono text-purple-300 font-bold">2,00% (Comum) a 3,00% (S. Lend.)</span>
+                </div>
+              </div>
             </div>
           )}
 
@@ -633,13 +712,13 @@ export default function AdminConfigModal({
                   <span>Configuração dos Upgrades de Energia & Heróis</span>
                 </h3>
                 <span className="text-xs text-slate-400">
-                  Defina os custos em MINER e multiplicadores utilizados no Simulador de Upgrades e na economia real.
+                  Defina os custos em Coins e multiplicadores utilizados no Simulador de Upgrades e na economia real.
                 </span>
               </div>
 
               {/* Upgrades de Energia */}
               <div className="space-y-3">
-                <h4 className="text-xs font-bold text-amber-300 uppercase">Custos das Melhorias de Energia (em MINER)</h4>
+                <h4 className="text-xs font-bold text-amber-300 uppercase">Custos das Melhorias de Energia (em Coins)</h4>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                   <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
                     <span className="text-slate-300 font-bold block">Energia Máxima (+10/20/30%):</span>
