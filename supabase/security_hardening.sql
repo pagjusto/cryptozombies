@@ -8,7 +8,8 @@
 ALTER TABLE public.profiles
   ADD COLUMN IF NOT EXISTS user_id UUID REFERENCES auth.users(id),
   ADD COLUMN IF NOT EXISTS last_mining_claim_at TIMESTAMPTZ DEFAULT NOW(),
-  ADD COLUMN IF NOT EXISTS is_admin BOOLEAN DEFAULT FALSE;
+  ADD COLUMN IF NOT EXISTS is_admin BOOLEAN DEFAULT FALSE,
+  ADD COLUMN IF NOT EXISTS referral_coins_earned NUMERIC NOT NULL DEFAULT 0;
 
 CREATE INDEX IF NOT EXISTS idx_profiles_user_id ON public.profiles(user_id);
 
