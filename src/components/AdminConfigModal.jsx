@@ -70,6 +70,17 @@ export default function AdminConfigModal({
 
   if (!isOpen) return null;
 
+  const sumChestProbabilities = (p = {}) => {
+    const raw =
+      (Number(p.common) || 0) +
+      (Number(p.rare) || 0) +
+      (Number(p.super_rare) || 0) +
+      (Number(p.epic) || 0) +
+      (Number(p.legendary) || 0) +
+      (Number(p.super_legend) || 0);
+    return Math.round(raw * 100) / 100;
+  };
+
   // Validador de Probabilidades (Soma de cada baú deve ser obrigatoriamente 100%)
   const validateProbabilities = (newConfig) => {
     const errors = {};
@@ -77,15 +88,15 @@ export default function AdminConfigModal({
     Object.keys(chests).forEach(k => {
       const p = chests[k].normalProbabilities || chests[k].probabilities;
       if (p) {
-        const sum = (Number(p.common) || 0) + (Number(p.rare) || 0) + (Number(p.epic) || 0) + (Number(p.legendary) || 0);
-        if (sum !== 100) {
+        const sum = sumChestProbabilities(p);
+        if (Math.abs(sum - 100) >= 0.05) {
           errors[k] = `A soma das probabilidades do ${chests[k].name} deve ser exatamente 100% (atual: ${sum}%).`;
         }
       }
       if (chests[k].adBonusProbabilities) {
         const bp = chests[k].adBonusProbabilities;
-        const bsum = (Number(bp.common) || 0) + (Number(bp.rare) || 0) + (Number(bp.epic) || 0) + (Number(bp.legendary) || 0);
-        if (bsum !== 100) {
+        const bsum = sumChestProbabilities(bp);
+        if (Math.abs(bsum - 100) >= 0.05) {
           errors[`${k}_bonus`] = `A soma das probabilidades COM ANÚNCIO do ${chests[k].name} deve ser exatamente 100% (atual: ${bsum}%).`;
         }
       }
@@ -94,19 +105,24 @@ export default function AdminConfigModal({
   };
 
   const handleProbabilityChange = (chestId, rarityKey, value) => {
-    const num = Math.max(0, Math.min(100, parseInt(value) || 0));
+    const parsed = parseFloat(String(value).replace(',', '.'));
+    const num = Math.max(0, Math.min(100, Number.isFinite(parsed) ? Math.round(parsed * 100) / 100 : 0));
     setConfig(prev => {
+      const targetChest = prev.chests[chestId];
+      const nextProbs = {
+        ...targetChest.probabilities,
+        [rarityKey]: num
+      };
+      const nextChest = {
+        ...targetChest,
+        probabilities: nextProbs,
+        ...(targetChest.normalProbabilities ? { normalProbabilities: { ...targetChest.normalProbabilities, [rarityKey]: num } } : {})
+      };
       const nextConfig = {
         ...prev,
         chests: {
           ...prev.chests,
-          [chestId]: {
-            ...prev.chests[chestId],
-            probabilities: {
-              ...prev.chests[chestId].probabilities,
-              [rarityKey]: num
-            }
-          }
+          [chestId]: nextChest
         }
       };
       setValidationErrors(validateProbabilities(nextConfig));
@@ -115,7 +131,8 @@ export default function AdminConfigModal({
   };
 
   const handleChestPriceChange = (chestId, value) => {
-    const num = Math.max(1, parseInt(value) || 1);
+    const parsed = parseFloat(String(value).replace(',', '.'));
+    const num = Math.max(0.01, Number.isFinite(parsed) ? Math.round(parsed * 100) / 100 : 1);
     setConfig(prev => ({
       ...prev,
       chests: {
@@ -352,7 +369,9 @@ export default function AdminConfigModal({
 
               {Object.values(config.chests).map(c => {
                 const error = validationErrors[c.id];
-                const sum = (Number(c.probabilities.common) || 0) + (Number(c.probabilities.rare) || 0) + (Number(c.probabilities.epic) || 0) + (Number(c.probabilities.legendary) || 0);
+                const probs = c.normalProbabilities || c.probabilities || {};
+                const sum = sumChestProbabilities(probs);
+                const isSumValid = Math.abs(sum - 100) < 0.05;
 
                 return (
                   <div key={c.id} className="bg-slate-950/80 p-4 rounded-2xl border border-slate-800 space-y-3">
@@ -369,20 +388,22 @@ export default function AdminConfigModal({
                         <span className="text-xs text-slate-400">Preço (USDT):</span>
                         <input
                           type="number"
+                          step="0.01"
                           value={c.costUsdt}
                           onChange={e => handleChestPriceChange(c.id, e.target.value)}
-                          className="w-20 px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 font-mono font-bold text-amber-300 text-center text-xs focus:outline-none focus:border-amber-400"
+                          className="w-24 px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 font-mono font-bold text-amber-300 text-center text-xs focus:outline-none focus:border-amber-400"
                         />
                       </div>
                     </div>
 
-                    {/* Inputs de Probabilidades */}
-                    <div className="grid grid-cols-4 gap-2 pt-2 border-t border-slate-900">
+                    {/* Inputs de Probabilidades (6 Raridades) */}
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 pt-2 border-t border-slate-900">
                       <div>
                         <label className="text-[10px] text-slate-400 block mb-1">Comum (%)</label>
                         <input
                           type="number"
-                          value={c.probabilities.common}
+                          step="0.01"
+                          value={probs.common ?? 0}
                           onChange={e => handleProbabilityChange(c.id, 'common', e.target.value)}
                           className="w-full px-2 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-center font-mono text-xs text-slate-300"
                         />
@@ -391,16 +412,28 @@ export default function AdminConfigModal({
                         <label className="text-[10px] text-blue-400 block mb-1">Raro (%)</label>
                         <input
                           type="number"
-                          value={c.probabilities.rare}
+                          step="0.01"
+                          value={probs.rare ?? 0}
                           onChange={e => handleProbabilityChange(c.id, 'rare', e.target.value)}
                           className="w-full px-2 py-1.5 rounded-xl bg-slate-900 border border-blue-500/30 text-center font-mono text-xs text-blue-300"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[10px] text-sky-400 block mb-1">Super Raro (%)</label>
+                        <input
+                          type="number"
+                          step="0.01"
+                          value={probs.super_rare ?? 0}
+                          onChange={e => handleProbabilityChange(c.id, 'super_rare', e.target.value)}
+                          className="w-full px-2 py-1.5 rounded-xl bg-slate-900 border border-sky-500/30 text-center font-mono text-xs text-sky-300"
                         />
                       </div>
                       <div>
                         <label className="text-[10px] text-purple-400 block mb-1">Épico (%)</label>
                         <input
                           type="number"
-                          value={c.probabilities.epic}
+                          step="0.01"
+                          value={probs.epic ?? 0}
                           onChange={e => handleProbabilityChange(c.id, 'epic', e.target.value)}
                           className="w-full px-2 py-1.5 rounded-xl bg-slate-900 border border-purple-500/30 text-center font-mono text-xs text-purple-300"
                         />
@@ -409,16 +442,27 @@ export default function AdminConfigModal({
                         <label className="text-[10px] text-amber-400 block mb-1">Lendário (%)</label>
                         <input
                           type="number"
-                          value={c.probabilities.legendary}
+                          step="0.01"
+                          value={probs.legendary ?? 0}
                           onChange={e => handleProbabilityChange(c.id, 'legendary', e.target.value)}
                           className="w-full px-2 py-1.5 rounded-xl bg-slate-900 border border-amber-500/30 text-center font-mono text-xs text-amber-300"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[10px] text-rose-400 block mb-1">S. Lendário (%)</label>
+                        <input
+                          type="number"
+                          step="0.01"
+                          value={probs.super_legend ?? 0}
+                          onChange={e => handleProbabilityChange(c.id, 'super_legend', e.target.value)}
+                          className="w-full px-2 py-1.5 rounded-xl bg-slate-900 border border-rose-500/30 text-center font-mono text-xs text-rose-300"
                         />
                       </div>
                     </div>
 
                     <div className="flex items-center justify-between text-[11px] pt-1">
-                      <span className={`font-mono font-bold ${sum === 100 ? 'text-emerald-400' : 'text-rose-400'}`}>
-                        Soma: {sum}% {sum === 100 ? '✓' : '(Deve ser 100%)'}
+                      <span className={`font-mono font-bold ${isSumValid ? 'text-emerald-400' : 'text-rose-400'}`}>
+                        Soma: {sum}% {isSumValid ? '✓' : '(Deve ser 100%)'}
                       </span>
                       {error && <span className="text-rose-400 font-bold">{error}</span>}
                     </div>
