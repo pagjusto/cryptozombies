@@ -1,7 +1,47 @@
 import React, { useState } from 'react';
-import { X, Flame, Zap, Sparkles, Shield, ChevronRight, Crosshair, Target } from 'lucide-react';
+import { X, Coins, HeartPulse, Wrench, Sparkles, ChevronRight, Home, Package } from 'lucide-react';
 import { MINER_ROSTER } from '../data/minersCatalog';
-import { WEAPON_CATALOG, getWeaponById, HERO_ROSTER, getWeaponThumbTransform } from '../data/heroRoster';
+import { WEAPON_CATALOG, getWeaponById, getWeaponThumbTransform } from '../data/heroRoster';
+import { getHeroBaseHP } from '../utils/heroHealth';
+
+const RARITY_GAME_STATS = {
+  common: {
+    coinsPerHour: '1.79 – 2.21',
+    weaponCycle: '~4h',
+    recovery: '6h40 / 5h20 / 4h26',
+    bossChestChance: '2,00%',
+  },
+  rare: {
+    coinsPerHour: '3.22 – 3.93',
+    weaponCycle: '~6h',
+    recovery: '8h / 6h24 / 5h20',
+    bossChestChance: '2,20%',
+  },
+  super_rare: {
+    coinsPerHour: '4.14 – 4.85',
+    weaponCycle: '~8h',
+    recovery: '9h20 / 7h28 / 6h13',
+    bossChestChance: '2,30%',
+  },
+  epic: {
+    coinsPerHour: '5.00 – 5.86',
+    weaponCycle: '~10h',
+    recovery: '10h40 / 8h32 / 7h06',
+    bossChestChance: '2,40%',
+  },
+  legendary: {
+    coinsPerHour: '8.57 – 9.77',
+    weaponCycle: '~12h',
+    recovery: '12h / 9h36 / 8h',
+    bossChestChance: '2,67%',
+  },
+  super_legend: {
+    coinsPerHour: '11.14 – 13.14',
+    weaponCycle: '~12h',
+    recovery: '13h20 / 10h40 / 8h53',
+    bossChestChance: '3,00%',
+  },
+};
 
 export default function MinerCatalogModal({ isOpen, onClose, onOpenMintModal }) {
   const [activeTab, setActiveTab] = useState('heroes'); // 'heroes' | 'weapons'
@@ -11,6 +51,8 @@ export default function MinerCatalogModal({ isOpen, onClose, onOpenMintModal }) 
   if (!isOpen) return null;
 
   const equippedWeapon = getWeaponById(selectedMiner.weaponId) || WEAPON_CATALOG[0];
+  const minerStats = RARITY_GAME_STATS[selectedMiner.rarity] || RARITY_GAME_STATS.common;
+  const minerMaxHp = getHeroBaseHP(selectedMiner.rarity);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fadeIn">
@@ -259,35 +301,64 @@ export default function MinerCatalogModal({ isOpen, onClose, onOpenMintModal }) 
 
                     <div className="text-right shrink-0">
                       <span className="text-xs font-mono font-bold text-emerald-400 block">
-                        {equippedWeapon.damage || '+3 Poder'}
+                        Ciclo: {minerStats.weaponCycle}
                       </span>
                       <span className="text-[11px] font-mono text-amber-400 block">
-                        {equippedWeapon.critBonus || '+10% Crítico'}
+                        100% Durabilidade
                       </span>
                     </div>
                   </div>
                 )}
 
-                {/* Atributos Base */}
-                <div className="grid grid-cols-2 gap-3 mb-4">
+                {/* Atributos Oficiais do Jogo */}
+                <div className="grid grid-cols-2 gap-2.5 mb-4">
                   <div className="bg-slate-900/80 p-3 rounded-2xl border border-slate-800 text-center">
                     <span className="text-[11px] text-slate-400 font-tech flex items-center justify-center gap-1">
-                      <Flame size={13} className="text-rose-400" /> FORÇA DO GOLPE
+                      <Coins size={13} className="text-amber-400" /> MINERAÇÃO (COINS/H)
                     </span>
-                    <span className="font-arcade text-lg text-white font-bold block mt-1">
-                      {selectedMiner.basePower}
+                    <span className="font-arcade text-base text-emerald-400 font-bold block mt-1">
+                      {minerStats.coinsPerHour}
+                    </span>
+                    <span className="text-[10px] text-slate-500 font-tech block mt-0.5">
+                      Produção estimada por hora
                     </span>
                   </div>
 
                   <div className="bg-slate-900/80 p-3 rounded-2xl border border-slate-800 text-center">
                     <span className="text-[11px] text-slate-400 font-tech flex items-center justify-center gap-1">
-                      <Zap size={13} className="text-amber-400" /> VELOCIDADE
+                      <HeartPulse size={13} className="text-rose-400" /> VIDA MÁXIMA (PV)
                     </span>
-                    <span className="font-arcade text-lg text-white font-bold block mt-1">
-                      {selectedMiner.baseSpeed}
+                    <span className="font-arcade text-base text-white font-bold block mt-1">
+                      {minerMaxHp.toLocaleString('pt-BR')} PV
+                    </span>
+                    <span className="text-[10px] text-slate-500 font-tech block mt-0.5">
+                      Vitalidade base em combate
                     </span>
                   </div>
 
+                  <div className="bg-slate-900/80 p-3 rounded-2xl border border-slate-800 text-center">
+                    <span className="text-[11px] text-slate-400 font-tech flex items-center justify-center gap-1">
+                      <Wrench size={13} className="text-sky-400" /> DURABILIDADE & RECUP.
+                    </span>
+                    <span className="font-arcade text-base text-sky-300 font-bold block mt-1">
+                      {minerStats.weaponCycle}
+                    </span>
+                    <span className="text-[10px] text-slate-500 font-mono block mt-0.5">
+                      Bases: {minerStats.recovery}
+                    </span>
+                  </div>
+
+                  <div className="bg-slate-900/80 p-3 rounded-2xl border border-slate-800 text-center">
+                    <span className="text-[11px] text-slate-400 font-tech flex items-center justify-center gap-1">
+                      <Package size={13} className="text-purple-400" /> BAÚ TÓXICO (BOSS)
+                    </span>
+                    <span className="font-arcade text-base text-purple-300 font-bold block mt-1">
+                      {minerStats.bossChestChance}
+                    </span>
+                    <span className="text-[10px] text-slate-500 font-tech block mt-0.5">
+                      Chance de drop ao abater Boss
+                    </span>
+                  </div>
                 </div>
 
                 {/* Habilidade Passiva Exclusiva (Trait) */}
