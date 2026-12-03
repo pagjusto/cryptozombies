@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { X, Play, Sparkles, CheckCircle2, ShieldCheck, ExternalLink, Zap } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { sfx } from '../utils/sfx';
@@ -58,7 +58,30 @@ export default function RewardedAdModal({
   const [timeLeft, setTimeLeft] = useState(effectiveDuration);
   const [isCompleted, setIsCompleted] = useState(false);
   const [hasOpenedAd, setHasOpenedAd] = useState(true);
+  const nativeAdRef = useRef(null);
   const [sponsor] = useState(() => SPONSORS[Math.floor(Math.random() * SPONSORS.length)]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const container = nativeAdRef.current;
+    if (!container) return;
+
+    // Limpa e injeta o script oficial do Native Banner Adsterra dentro do modal
+    container.innerHTML = '';
+    const adDiv = document.createElement('div');
+    adDiv.id = 'container-36136b0d7109b73ea0a90c44ae3cbf9a';
+    const script = document.createElement('script');
+    script.async = true;
+    script.setAttribute('fetchpriority', 'high');
+    script.setAttribute('data-cfasync', 'false');
+    script.src = 'https://bauval.org/21/36136b0d7109b73ea0a90c44ae3cbf9a';
+    container.appendChild(script);
+    container.appendChild(adDiv);
+
+    return () => {
+      if (container) container.innerHTML = '';
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) {
@@ -161,41 +184,15 @@ export default function RewardedAdModal({
           />
         </div>
 
-        {/* Conteúdo do Anúncio Patrocinado */}
-        <div className="py-4 my-auto">
-          <div 
-            className="w-16 h-16 mx-auto mb-3 rounded-2xl border-2 flex items-center justify-center text-3xl shadow-xl animate-pulse"
-            style={{ 
-              borderColor: sponsor.color,
-              backgroundColor: `${sponsor.color}20`
-            }}
-          >
-            {sponsor.logo}
-          </div>
+        {/* Conteúdo do Anúncio Patrocinado (Adsterra Native Banner dentro do jogo) */}
+        <div className="py-2 my-auto space-y-2">
+          <div
+            ref={nativeAdRef}
+            className="w-full min-h-[150px] rounded-2xl bg-slate-950/90 border border-slate-800 p-2 flex items-center justify-center overflow-hidden"
+          />
 
-          <span 
-            className="text-[10px] font-tech font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full inline-block mb-1 border"
-            style={{ 
-              borderColor: `${sponsor.color}50`,
-              color: sponsor.color,
-              backgroundColor: `${sponsor.color}10`
-            }}
-          >
-            {sponsor.badge}
-          </span>
-
-          <h3 className="font-arcade text-base text-white mb-1">
-            {hasRealAd ? 'Patrocinador Oficial' : sponsor.brand}
-          </h3>
-
-          <p className="text-xs text-slate-300 font-tech mb-2 max-w-xs mx-auto leading-relaxed">
-            {hasRealAd
-              ? `Aguarde ${effectiveDuration} segundos no anúncio abaixo para resgatar seu bônus sem sair do jogo.`
-              : sponsor.headline}
-          </p>
-
-          <span className="text-[10px] text-slate-500 font-tech block">
-            {hasRealAd ? 'CryptoZombies • Fundo de Sustentabilidade' : sponsor.tagline}
+          <span className="text-[10px] text-slate-400 font-tech block">
+            {`Aguarde ${timeLeft > 0 ? `${timeLeft}s` : 'a liberação'} no anúncio acima para resgatar seu bônus sem sair do jogo.`}
           </span>
         </div>
 
