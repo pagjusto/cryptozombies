@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { X, Save, RotateCcw, AlertTriangle, CheckCircle2, Sliders, Shield, DollarSign, Home, Layers, Sparkles, Zap, Tv, Users, RefreshCw, Search } from 'lucide-react';
+import { X, Save, RotateCcw, AlertTriangle, CheckCircle2, Sliders, Shield, DollarSign, Home, Layers, Sparkles, Zap, Tv, Users, RefreshCw, Search, Droplets } from 'lucide-react';
 import { getCryptoZombiesConfig, saveCryptoZombiesConfig, resetCryptoZombiesConfig, DEFAULT_CRYPTO_ZOMBIES_CONFIG } from '../data/cryptoZombiesConfig';
 import AdminAdsMonetizationTab from './AdminAdsMonetizationTab';
 import AdminConstructionChestsTab from './AdminConstructionChestsTab';
 import AdminIndividualMapsTab from './AdminIndividualMapsTab';
-import { fetchPendingWithdrawals, settleWithdrawalOnServer, fetchAdminUsersOverview } from '../services/supabaseService';
+import { fetchPendingWithdrawals, settleWithdrawalOnServer, fetchAdminUsersOverview, fetchAdminLiquidityPool, fetchTreasuryOnChainBalance } from '../services/supabaseService';
 
 export default function AdminConfigModal({
   isOpen,
@@ -31,6 +31,9 @@ export default function AdminConfigModal({
   const [loadingUsers, setLoadingUsers] = useState(false);
   const [usersError, setUsersError] = useState('');
   const [usersSearch, setUsersSearch] = useState('');
+  const [liquidityPool, setLiquidityPool] = useState(null);
+  const [treasuryOnChain, setTreasuryOnChain] = useState(null);
+  const [loadingLiquidity, setLoadingLiquidity] = useState(false);
 
   const loadWithdrawals = async () => {
     setLoadingWithdrawals(true);
@@ -52,11 +55,24 @@ export default function AdminConfigModal({
     setLoadingUsers(false);
   };
 
+  const loadLiquidityPool = async () => {
+    setLoadingLiquidity(true);
+    const [poolRes, chainRes] = await Promise.all([
+      fetchAdminLiquidityPool(),
+      fetchTreasuryOnChainBalance(),
+    ]);
+    setLiquidityPool(poolRes);
+    setTreasuryOnChain(chainRes);
+    setLoadingLiquidity(false);
+  };
+
   useEffect(() => {
     if (isOpen && activeTab === 'withdrawals') {
       loadWithdrawals();
     } else if (isOpen && activeTab === 'users') {
       loadAdminUsers();
+    } else if (isOpen && activeTab === 'liquidity') {
+      loadLiquidityPool();
     }
   }, [isOpen, activeTab]);
 
@@ -372,6 +388,17 @@ export default function AdminConfigModal({
           >
             <Users size={14} />
             <span>11. Usuários & Mineração</span>
+          </button>
+          <button
+            onClick={() => setActiveTab('liquidity')}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 shrink-0 ${
+              activeTab === 'liquidity'
+                ? 'bg-cyan-400 text-slate-950 shadow-sm'
+                : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
+            }`}
+          >
+            <Droplets size={14} />
+            <span>12. Pool de Liquidez</span>
           </button>
         </div>
 
@@ -1283,6 +1310,149 @@ export default function AdminConfigModal({
                     </table>
                   </div>
                 )}
+              </div>
+            );
+          })()}
+
+          {/* ABA 12: POOL DE LIQUIDEZ */}
+          {activeTab === 'liquidity' && (() => {
+            const coinRate = Number(config.minerCoinUsdtRate || 0.01);
+            const depositsUsdt = Number(liquidityPool?.total_deposits_usdt || 0);
+            const paidOutUsdt = Number(liquidityPool?.paid_withdrawals_usdt || 0);
+            const pendingOutUsdt = Number(liquidityPool?.pending_withdrawals_usdt || 0);
+            const playersUsdt = Number(liquidityPool?.players_usdt_balance || 0);
+            const playersCoins = Number(liquidityPool?.players_coins_balance || 0);
+            const playersCoinsInUsdt = playersCoins * coinRate;
+            const totalLiabilityUsdt = pendingOutUsdt + playersUsdt + playersCoinsInUsdt;
+            const netPoolBookUsdt = depositsUsdt - paidOutUsdt;
+            const onChainUsdt = Number(treasuryOnChain?.usdtBsc || 0);
+            const onChainBnb = Number(treasuryOnChain?.bnbBsc || 0);
+            const effectiveReserveUsdt = onChainUsdt > 0 ? onChainUsdt : Math.max(0, netPoolBookUsdt);
+            const coveragePct = totalLiabilityUsdt > 0 ? Math.min(999, (effectiveReserveUsdt / totalLiabilityUsdt) * 100) : 100;
+
+            return (
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h4 className="font-arcade text-xs text-cyan-400">POOL DE LIQUIDEZ &amp; RESERVA DO JOGO</h4>
+                    <p className="text-[11px] text-slate-400">
+                      Acompanhe em tempo real o saldo on-chain da tesouraria, entradas verificadas, saques e passivo em Coins/USDT.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={loadLiquidityPool}
+                    className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white font-bold cursor-pointer flex items-center gap-1.5"
+                  >
+                    <RefreshCw size={13} className={loadingLiquidity ? 'animate-spin' : ''} />
+                    <span>Atualizar Pool</span>
+                  </button>
+                </div>
+
+                {/* Tesouraria On-Chain ao Vivo (BSC) */}
+                <div className="p-4 rounded-2xl bg-slate-950/90 border border-cyan-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-400 block">
+                      TESOURARIA ON-CHAIN (BNB SMART CHAIN)
+                    </span>
+                    <div className="font-mono text-xs text-slate-300 mt-0.5 break-all">
+                      {treasuryOnChain?.treasuryAddress || '0x51435A318BE0BBc9Bc0C3988511CFf0A4870Ae85'}
+                    </div>
+                    <a
+                      href={`https://bscscan.com/address/${treasuryOnChain?.treasuryAddress || '0x51435A318BE0BBc9Bc0C3988511CFf0A4870Ae85'}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[11px] text-sky-400 hover:underline inline-block mt-1"
+                    >
+                      Abrir no BscScan ↗
+                    </a>
+                  </div>
+                  <div className="flex items-center gap-4 shrink-0">
+                    <div className="text-right">
+                      <span className="text-[10px] text-slate-400 block">Saldo USDT (BEP-20)</span>
+                      <span className="font-arcade text-lg text-emerald-400 font-bold">
+                        US$ {onChainUsdt.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                    <div className="text-right border-l border-slate-800 pl-4">
+                      <span className="text-[10px] text-slate-400 block">Gás (BNB)</span>
+                      <span className="font-mono text-sm text-amber-300 font-bold">
+                        {onChainBnb.toFixed(4)} BNB
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Cards da Pool no Banco */}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                  <div className="p-3 rounded-2xl bg-slate-950/80 border border-emerald-500/30">
+                    <span className="text-[10px] text-slate-400 block">ENTRADAS VERIFICADAS</span>
+                    <span className="font-arcade text-lg text-emerald-400 font-bold">US$ {depositsUsdt.toFixed(2)}</span>
+                    <span className="text-[10px] text-slate-500 block">{Number(liquidityPool?.deposits_count || 0)} depósitos on-chain</span>
+                  </div>
+
+                  <div className="p-3 rounded-2xl bg-slate-950/80 border border-rose-500/30">
+                    <span className="text-[10px] text-slate-400 block">SAQUES PAGOS</span>
+                    <span className="font-arcade text-lg text-rose-400 font-bold">US$ {paidOutUsdt.toFixed(2)}</span>
+                    <span className="text-[10px] text-slate-500 block">{Number(liquidityPool?.paid_withdrawals_count || 0)} liquidações</span>
+                  </div>
+
+                  <div className="p-3 rounded-2xl bg-slate-950/80 border border-amber-500/30">
+                    <span className="text-[10px] text-slate-400 block">SAQUES PENDENTES</span>
+                    <span className="font-arcade text-lg text-amber-400 font-bold">US$ {pendingOutUsdt.toFixed(2)}</span>
+                    <span className="text-[10px] text-slate-500 block">{Number(liquidityPool?.pending_withdrawals_count || 0)} aguardando envio</span>
+                  </div>
+
+                  <div className="p-3 rounded-2xl bg-slate-950/80 border border-sky-500/30">
+                    <span className="text-[10px] text-slate-400 block">SALDO LÍQUIDO (LIVRO)</span>
+                    <span className={`font-arcade text-lg font-bold ${netPoolBookUsdt >= 0 ? 'text-sky-400' : 'text-rose-400'}`}>
+                      US$ {netPoolBookUsdt.toFixed(2)}
+                    </span>
+                    <span className="text-[10px] text-slate-500 block">Entradas − Saques Pagos</span>
+                  </div>
+                </div>
+
+                {/* Passivo em Circulação & Cobertura */}
+                <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-3 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-bold text-white">Passivo em Circulação vs. Cobertura da Pool</span>
+                    <span className={`font-mono font-bold px-2.5 py-0.5 rounded-full border ${
+                      coveragePct >= 100
+                        ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
+                        : coveragePct >= 60
+                          ? 'bg-amber-500/15 text-amber-300 border-amber-500/40'
+                          : 'bg-rose-500/15 text-rose-300 border-rose-500/40'
+                    }`}>
+                      Cobertura: {coveragePct.toFixed(1)}%
+                    </span>
+                  </div>
+
+                  <div className="w-full h-2.5 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
+                    <div
+                      className={`h-full transition-all ${
+                        coveragePct >= 100 ? 'bg-emerald-500' : coveragePct >= 60 ? 'bg-amber-500' : 'bg-rose-500'
+                      }`}
+                      style={{ width: `${Math.min(100, Math.max(2, coveragePct))}%` }}
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 text-[11px]">
+                    <div className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
+                      <span className="text-slate-400 block">Coins em Carteira (Jogadores)</span>
+                      <span className="font-mono text-amber-300 font-bold">
+                        {playersCoins.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} Coins (US$ {playersCoinsInUsdt.toFixed(2)})
+                      </span>
+                    </div>
+                    <div className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
+                      <span className="text-slate-400 block">USDT em Carteira (Jogadores)</span>
+                      <span className="font-mono text-emerald-300 font-bold">US$ {playersUsdt.toFixed(2)}</span>
+                    </div>
+                    <div className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
+                      <span className="text-slate-400 block">Passivo Total Estimado</span>
+                      <span className="font-mono text-white font-bold">US$ {totalLiabilityUsdt.toFixed(2)}</span>
+                    </div>
+                  </div>
+                </div>
               </div>
             );
           })()}

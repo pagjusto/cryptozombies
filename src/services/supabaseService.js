@@ -561,3 +561,101 @@ export async function fetchAdminUsersOverview() {
     return { ok: false, error: String(err), users: [] };
   }
 }
+
+/**
+ * Busca métricas da Pool de Liquidez no Supabase (apenas Admin)
+ */
+export async function fetchAdminLiquidityPool() {
+  if (!isSupabaseConfigured || !supabase) {
+    return { ok: false, error: 'supabase_not_configured' };
+  }
+  try {
+    const { data, error } = await supabase.rpc('rpc_admin_liquidity_pool');
+    if (!error && data?.ok) {
+      return { ok: true, fromRpc: true, ...data };
+    }
+    // Fallback usando rpc_admin_users_overview + saques pendentes caso rpc_admin_liquidity_pool ainda não tenha sido executada
+    const [usersRes, pendingList] = await Promise.all([
+      fetchAdminUsersOverview(),
+      fetchPendingWithdrawals(),
+    ]);
+    if (usersRes?.ok) {
+      const users = usersRes.users || [];
+      const total_deposits_usdt = users.reduce((s, u) => s + Number(u.onchain_purchased_usdt || 0), 0);
+      const deposits_count = users.reduce((s, u) => s + Number(u.deposits_count || 0), 0);
+      const players_usdt_balance = users.reduce((s, u) => s + Number(u.usdt_balance || 0), 0);
+      const players_coins_balance = users.reduce((s, u) => s + Number(u.mnc_balance || 0), 0);
+      const pending_withdrawals_usdt = (pendingList || []).reduce((s, w) => s + Number(w.net_usdt || 0), 0);
+      return {
+        ok: true,
+        fromRpc: false,
+        total_deposits_usdt,
+        deposits_count,
+        paid_withdrawals_usdt: 0,
+        paid_withdrawals_count: 0,
+        pending_withdrawals_usdt,
+        pending_withdrawals_count: (pendingList || []).length,
+        players_usdt_balance,
+        players_coins_balance,
+        players_count: users.length,
+      };
+    }
+    return { ok: false, error: error?.message || data?.error || 'unknown_error' };
+  } catch (err) {
+    console.warn('[Supabase Admin] Falha em fetchAdminLiquidityPool:', err);
+    return { ok: false, error: String(err) };
+  }
+}
+
+/**
+ * Consulta saldo real on-chain (USDT BEP-20 + BNB) da carteira tesouraria na BNB Smart Chain
+ */
+export async function fetchTreasuryOnChainBalance(
+  treasuryAddress = '0x51435A318BE0BBc9Bc0C3988511CFf0A4870Ae85'
+) {
+  const BSC_RPC = 'https://bsc-dataseed.binance.org';
+  const BSC_USDT = '0x55d398326f99059ff775485246999027b3197955';
+  const cleanAddr = treasuryAddress.toLowerCase().replace(/^0x/, '').padStart(64, '0');
+  const balanceOfData = `0x70a08231${cleanAddr}`;
+
+  try {
+    const [usdtRes, bnbRes] = await Promise.all([
+      fetch(BSC_RPC, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          jsonrpc: '2.0',
+          id: 1,
+          method: 'eth_call',
+          params: [{ to: BSC_USDT, data: balanceOfData }, 'latest'],
+        }),
+      }).then((r) => r.json()),
+      fetch(BSC_RPC, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          jsonrpc: '2.0',
+          id: 2,
+          method: 'eth_getBalance',
+          params: [treasuryAddress, 'latest'],
+        }),
+      }).then((r) => r.json()),
+    ]);
+
+    const parse18 = (hex) => {
+      if (!hex || hex === '0x') return 0;
+      const bi = BigInt(hex);
+      const divisor = 10n ** 18n;
+      return Number(bi / divisor) + Number(bi % divisor) / 1e18;
+    };
+
+    return {
+      ok: true,
+      usdtBsc: parse18(usdtRes?.result),
+      bnbBsc: parse18(bnbRes?.result),
+      treasuryAddress,
+    };
+  } catch (err) {
+    return { ok: false, error: String(err), usdtBsc: 0, bnbBsc: 0, treasuryAddress };
+  }
+}
