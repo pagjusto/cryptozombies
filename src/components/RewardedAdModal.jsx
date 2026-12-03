@@ -57,21 +57,21 @@ export default function RewardedAdModal({
 
   const [timeLeft, setTimeLeft] = useState(effectiveDuration);
   const [isCompleted, setIsCompleted] = useState(false);
-  const [hasOpenedAd, setHasOpenedAd] = useState(!hasRealAd);
+  const [hasOpenedAd, setHasOpenedAd] = useState(true);
   const [sponsor] = useState(() => SPONSORS[Math.floor(Math.random() * SPONSORS.length)]);
 
   useEffect(() => {
     if (!isOpen) {
       setTimeLeft(effectiveDuration);
       setIsCompleted(false);
-      setHasOpenedAd(!hasRealAd);
+      setHasOpenedAd(true);
       return;
     }
 
     setTimeLeft(effectiveDuration);
     setIsCompleted(false);
-    setHasOpenedAd(!hasRealAd);
-  }, [isOpen, effectiveDuration, hasRealAd]);
+    setHasOpenedAd(true);
+  }, [isOpen, effectiveDuration]);
 
   useEffect(() => {
     if (!isOpen || !hasOpenedAd || isCompleted) return;
@@ -190,7 +190,7 @@ export default function RewardedAdModal({
 
           <p className="text-xs text-slate-300 font-tech mb-2 max-w-xs mx-auto leading-relaxed">
             {hasRealAd
-              ? 'Clique no botão abaixo para visualizar o anúncio oficial e aguarde 10 segundos para resgatar seu bônus.'
+              ? `Aguarde ${effectiveDuration} segundos no anúncio abaixo para resgatar seu bônus sem sair do jogo.`
               : sponsor.headline}
           </p>
 
