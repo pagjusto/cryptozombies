@@ -69,17 +69,13 @@ export function getStaffContract(staffId) {
   try {
     const raw = localStorage.getItem(`crypto_miners_staff_${staffId}`);
     if (!raw) {
-      // Se não houver registro para Dra. Íris, ela vem ativa como cortesia da base médica
-      if (staffId === 'iris') {
-        return { active: true, expiresAt: Date.now() + 365 * 24 * 60 * 60 * 1000, planId: 'permanent' };
-      }
       return { active: false, expiresAt: 0 };
     }
     const data = JSON.parse(raw);
     const active = Boolean(data.active && data.expiresAt > Date.now());
     return { ...data, active };
   } catch (e) {
-    return { active: staffId === 'iris', expiresAt: 0 };
+    return { active: false, expiresAt: 0 };
   }
 }
 

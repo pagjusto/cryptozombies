@@ -1285,20 +1285,38 @@ export default function App() {
           }
           setCloudStatus('synced');
         } else if (isMounted) {
-          // Primeira inicialização deste jogador no Supabase: migra os dados locais atuais
-          await syncProfileToSupabase(cloudAccountKey, {
-            mncBalance: bcoin,
-            usdtBalance: walletState.usdtBalance,
-            totalInvested,
-            studioRevenue,
-            currentHouseId
+          // Primeira inicialização deste jogador no Supabase: garante conta 100% zerada (sem herdar localStorage anterior)
+          setBcoin(0);
+          localStorage.setItem('crypto_miners_bcoin', '0');
+          setWalletState(prev => {
+            const next = { ...prev, usdtBalance: 0 };
+            saveWalletState(next);
+            return next;
           });
-          if (miners && miners.length > 0) {
-            await syncHeroesToSupabase(cloudAccountKey, miners);
-          }
+          setTotalInvested(0);
+          localStorage.setItem('crypto_miners_invested', '0');
+          setCurrentHouseId('none');
+          localStorage.setItem('crypto_miners_house', 'none');
+          setMiners([]);
+          localStorage.setItem('crypto_miners_team', '[]');
+          setPurchasedChests([]);
+          setGearStash([]);
+          const resetStaff = { active: false, expiresAt: 0 };
+          saveStaffContract('iris', resetStaff);
+          setIrisContract(resetStaff);
+          saveStaffContract('armeiro', resetStaff);
+          setArmorerContract(resetStaff);
+
+          await syncProfileToSupabase(cloudAccountKey, {
+            mncBalance: 0,
+            usdtBalance: 0,
+            totalInvested: 0,
+            studioRevenue: 0,
+            currentHouseId: 'none'
+          });
           await syncInventoryToSupabase(cloudAccountKey, {
-            purchasedChests,
-            gearStash
+            purchasedChests: [],
+            gearStash: []
           });
           setCloudStatus('synced');
         }

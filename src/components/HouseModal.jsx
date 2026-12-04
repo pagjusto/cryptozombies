@@ -14,7 +14,7 @@ export default function HouseModal({
   onUpgradeWithFragments,
   constructionFragments = 0,
   minerBalance = 0,
-  isIrisActive = true,
+  isIrisActive = false,
   irisContract = null,
   onToggleIrisActive = null,
   isArmorerActive = false,

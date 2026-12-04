@@ -763,7 +763,7 @@ export default function GameBoard({
   onOpenArmorerHire,
   onOpenHouseModal,
   onSelectHero,
-  isIrisActive = true,
+  isIrisActive = false,
   isArmorerActive = false,
   statsResetTrigger = 0,
   houseSlots = 5,

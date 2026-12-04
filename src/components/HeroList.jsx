@@ -26,7 +26,7 @@ export default function HeroList({
   onAllWork, 
   onRepairMiner,
   onDiversifyTeam,
-  isIrisActive = true,
+  isIrisActive = false,
   isArmorerActive = false,
   armorerContract = null,
   onOpenArmorerHire,
