@@ -1711,6 +1711,18 @@ export default function App() {
     });
   };
 
+  // Anúncio Patrocinado: Liberar Cálculo de ROI & Estatísticas Reais
+  const handleOpenRoiStatsWithAd = () => {
+    setAdModalConfig({
+      isOpen: true,
+      title: 'Cálculo de ROI & Estatísticas Reais da Conta',
+      icon: '📊',
+      onGranted: () => {
+        setIsStatisticsOpen(true);
+      }
+    });
+  };
+
   // Anúncio Patrocinado: Bênção da Sorte no MINT (2x chances de Lendário/Épico)
   const handleOpenLuckBoostAd = (onSuccess) => {
     setAdModalConfig({
@@ -2107,8 +2119,8 @@ export default function App() {
 
           {/* BOTÃO ROI EM TEMPO REAL (ESTATÍSTICAS REAIS DA CONTA) */}
           <button
-            onClick={() => setIsStatisticsOpen(true)}
-            title="Estatísticas e Cálculo de ROI em Tempo Real (baseado nos seus upgrades e investimentos)"
+            onClick={handleOpenRoiStatsWithAd}
+            title="Assistir anúncio (15s) para liberar Estatísticas e Cálculo de ROI em Tempo Real"
             className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-purple-950/70 hover:bg-purple-900/80 text-purple-300 border border-purple-500/50 font-tech text-xs font-bold transition cursor-pointer shadow-md shadow-purple-950/40 active:scale-95"
           >
             <img src="/assets/icons/roi_stats.webp" alt="ROI e Estatísticas" className="w-6 h-6 object-contain icon-white-border" />
@@ -2431,7 +2443,7 @@ export default function App() {
         minerBalance={bcoin}
         walletState={walletState}
         onOpenWalletModal={() => handleOpenUserProfile('wallet')}
-        onOpenRoiSimulator={() => setIsStatisticsOpen(true)}
+        onOpenRoiSimulator={handleOpenRoiStatsWithAd}
         onOpenLuckBoostAd={handleOpenLuckBoostAd}
         onBuyAndStoreChest={handleBuyAndStoreChest}
         onOpenInventory={() => {
