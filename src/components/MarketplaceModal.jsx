@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { X, ShoppingBag, Tag, Sparkles, Flame, Zap, Battery, ShieldCheck, ArrowRight, DollarSign, Check, AlertCircle, Clock } from 'lucide-react';
+import { X, ShoppingBag, Tag, Sparkles, Flame, Zap, Battery, ShieldCheck, ArrowRight, DollarSign, Check, AlertCircle, Clock, Tv } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { MARKETPLACE_FEE_PCT } from '../data/marketplaceData';
 import { sfx } from '../utils/sfx';
 import { getMinerActiveDays } from './HeroEvolutionModal';
 import { HERO_ROSTER, getRarityConfig } from '../data/heroRoster';
 import { getHeroBaseCoinsPerHour } from '../data/cryptoZombiesConfig';
+import RewardedAdModal from './RewardedAdModal';
 
 export default function MarketplaceModal({ 
   isOpen, 
@@ -24,6 +25,7 @@ export default function MarketplaceModal({
   // Estado para venda de minerador
   const [selectedMinerToSell, setSelectedMinerToSell] = useState(null);
   const [sellPriceInput, setSellPriceInput] = useState('25');
+  const [pendingListingAd, setPendingListingAd] = useState(null);
 
   if (!isOpen) return null;
 
@@ -50,8 +52,14 @@ export default function MarketplaceModal({
 
   const handleConfirmList = () => {
     if (!selectedMinerToSell || parsedPrice <= 0) return;
-    onListMiner(selectedMinerToSell, parsedPrice);
+    setPendingListingAd({ miner: selectedMinerToSell, price: parsedPrice });
+  };
+
+  const handleAdGrantedForListing = () => {
+    if (!pendingListingAd) return;
+    onListMiner(pendingListingAd.miner, pendingListingAd.price);
     sfx.playMineAction();
+    setPendingListingAd(null);
     setSelectedMinerToSell(null);
     setSellPriceInput('25');
     setActiveTab('browse');
@@ -439,7 +447,7 @@ export default function MarketplaceModal({
                         <span className="block text-slate-500">Regra Oficial do Marketplace:</span>
                         <span className="block text-emerald-300">• 95% do valor creditado ao vendedor (+{sellerNetAmount.toFixed(2)} Coins)</span>
                         <span className="block text-amber-300">• 5% de comissão retida pelo jogo (-{feeAmount.toFixed(2)} Coins)</span>
-                        <span className="block text-slate-400">• Sem taxas adicionais ou escondidas</span>
+                        <span className="block text-sky-300">• Requer assistir a 1 anúncio patrocinado (15s) para publicar</span>
                       </div>
                     </div>
                   ) : (
@@ -458,8 +466,8 @@ export default function MarketplaceModal({
                       : 'bg-slate-800 text-slate-600 cursor-not-allowed border border-slate-800'
                   }`}
                 >
-                  <Tag size={15} />
-                  <span>PUBLICAR NO MARKETPLACE</span>
+                  <Tv size={15} />
+                  <span>ASSISTIR ANÚNCIO &amp; PUBLICAR</span>
                 </button>
               </div>
 
@@ -469,6 +477,19 @@ export default function MarketplaceModal({
         )}
 
       </div>
+
+      {/* Anúncio Patrocinado obrigatório para anunciar no Marketplace */}
+      <RewardedAdModal
+        isOpen={Boolean(pendingListingAd)}
+        rewardTitle={
+          pendingListingAd
+            ? `Publicar ${pendingListingAd.miner?.name || 'Combatente'} no Marketplace (${pendingListingAd.price} Coins)`
+            : 'Publicar no Marketplace'
+        }
+        rewardIcon="🏷️"
+        onClose={() => setPendingListingAd(null)}
+        onRewardGranted={handleAdGrantedForListing}
+      />
     </div>
   );
 }
