@@ -160,7 +160,7 @@ export default function AdminAdsMonetizationTab({
             </div>
 
             <div>
-              <label className="text-slate-400 block mb-1">Limite Diário de Recuperação de Energia:</label>
+              <label className="text-slate-400 block mb-1">Limite Diário de Anúncios (Reparo / Bônus):</label>
               <input
                 type="number"
                 min="1"
@@ -170,7 +170,7 @@ export default function AdminAdsMonetizationTab({
                 className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-amber-300 font-mono font-bold"
               />
               <span className="text-[10px] text-slate-500 block mt-1">
-                Máximo de anúncios de recarga 100% que cada jogador pode assistir por dia.
+                Máximo de anúncios de reparo de arma/bônus por dia. Cura de vida (PV) é exclusiva das Bases/Hospital.
               </span>
             </div>
 

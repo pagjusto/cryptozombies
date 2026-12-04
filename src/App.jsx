@@ -933,7 +933,7 @@ export default function App() {
     return [];
   });
 
-  // Modais de Anúncios Recompensados: Abertura de Baús com Bônus & Recuperação 100% de Energia
+  // Modais de Anúncios Recompensados: Abertura de Baús com Bônus, Reparo de Arma e Bênção da Sorte
   const [isChestOpeningOpen, setIsChestOpeningOpen] = useState(false);
   const [activeChestToOpen, setActiveChestToOpen] = useState(null);
 
