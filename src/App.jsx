@@ -66,7 +66,7 @@ import UserProfileModal from './components/UserProfileModal';
 import LandingPage from './components/LandingPage';
 import AuthModal from './components/AuthModal';
 import SpawnZonesModal from './components/SpawnZonesModal';
-import { getCurrentAuthUser, subscribeAuthChanges, signOutUser } from './services/authService';
+import { getCurrentAuthUser, subscribeAuthChanges, signOutUser, updateUserPassword } from './services/authService';
 import {
   captureReferralFromUrl,
   syncPendingReferralToProfile,
@@ -542,10 +542,49 @@ export default function App() {
   const [showGameView, setShowGameView] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState('login');
+  const [authRedirectNotice, setAuthRedirectNotice] = useState(null);
+  const [recoveryNewPassword, setRecoveryNewPassword] = useState('');
+  const [recoverySaving, setRecoverySaving] = useState(false);
+  const [recoveryError, setRecoveryError] = useState('');
   const [isSpawnZonesOpen, setIsSpawnZonesOpen] = useState(false);
 
   useEffect(() => {
     captureReferralFromUrl();
+    // Detecta retorno de link de confirmação de e-mail ou redefinição de senha do Supabase
+    try {
+      const hashStr = window.location.hash || '';
+      const searchStr = window.location.search || '';
+      const hashParams = new URLSearchParams(hashStr.replace(/^#/, ''));
+      const queryParams = new URLSearchParams(searchStr);
+      const err = hashParams.get('error') || queryParams.get('error');
+      const errDesc = hashParams.get('error_description') || queryParams.get('error_description');
+      const authType = hashParams.get('type') || queryParams.get('type');
+      const hasToken = hashParams.has('access_token') || queryParams.has('code');
+
+      if (err) {
+        setAuthRedirectNotice({
+          type: 'error',
+          title: 'Link Expirado ou Inválido',
+          message: errDesc
+            ? 'Este link de confirmação expirou ou já foi utilizado. Faça login ou solicite um novo cadastro.'
+            : 'Não foi possível validar o link de confirmação.'
+        });
+        window.history.replaceState({}, document.title, window.location.pathname);
+      } else if (authType === 'recovery') {
+        setAuthRedirectNotice({
+          type: 'recovery',
+          title: 'Redefinir Senha',
+          message: 'Link validado! Digite sua nova senha abaixo para acessar sua conta.'
+        });
+      } else if (authType === 'signup' || authType === 'email' || hasToken) {
+        setAuthRedirectNotice({
+          type: 'success',
+          title: 'E-mail Confirmado com Sucesso!',
+          message: 'Sua conta foi verificada e ativada. Você já pode entrar no CryptoZombies!'
+        });
+      }
+    } catch (_) {}
+
     let mounted = true;
     getCurrentAuthUser().then((user) => {
       if (mounted) {
@@ -553,10 +592,17 @@ export default function App() {
         if (user) syncPendingReferralToProfile(user);
       }
     });
-    const unsubscribe = subscribeAuthChanges((user) => {
+    const unsubscribe = subscribeAuthChanges((user, event) => {
       if (mounted) {
         setAuthUser(user);
         if (user) syncPendingReferralToProfile(user);
+        if (event === 'PASSWORD_RECOVERY') {
+          setAuthRedirectNotice({
+            type: 'recovery',
+            title: 'Redefinir Senha',
+            message: 'Link validado! Digite sua nova senha abaixo para acessar sua conta.'
+          });
+        }
       }
     });
     return () => {
@@ -1992,6 +2038,104 @@ export default function App() {
           initialMode={authModalMode}
           onAuthSuccess={handleAuthSuccess}
         />
+
+        {/* MODAL DE CONFIRMAÇÃO DE E-MAIL / REDEFINIÇÃO DE SENHA */}
+        {authRedirectNotice && (
+          <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+            <div className="w-full max-w-md rounded-3xl p-6 bg-slate-900 border-2 border-emerald-500/50 text-slate-100 shadow-2xl space-y-4 text-center">
+              <div className="text-4xl">
+                {authRedirectNotice.type === 'success' ? '✅' : authRedirectNotice.type === 'recovery' ? '🔐' : '⚠️'}
+              </div>
+              <h3 className={`font-arcade text-sm ${
+                authRedirectNotice.type === 'error' ? 'text-rose-400' : 'text-emerald-400'
+              }`}>
+                {authRedirectNotice.title}
+              </h3>
+              <p className="text-xs text-slate-300 leading-relaxed font-tech">
+                {authRedirectNotice.message}
+              </p>
+
+              {authRedirectNotice.type === 'recovery' && (
+                <div className="space-y-2 text-left">
+                  <input
+                    type="password"
+                    value={recoveryNewPassword}
+                    onChange={(e) => setRecoveryNewPassword(e.target.value)}
+                    placeholder="Nova senha (mín. 6 caracteres)"
+                    className="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"
+                  />
+                  {recoveryError && (
+                    <p className="text-xs text-rose-400">{recoveryError}</p>
+                  )}
+                </div>
+              )}
+
+              <div className="flex flex-col sm:flex-row gap-2 pt-2">
+                {authRedirectNotice.type === 'success' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthRedirectNotice(null);
+                      if (authUser) setShowGameView(true);
+                      else handleOpenAuth('login');
+                    }}
+                    className="flex-1 py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-arcade text-xs font-bold cursor-pointer"
+                  >
+                    {authUser ? 'ENTRAR NO JOGO →' : 'FAZER LOGIN →'}
+                  </button>
+                )}
+
+                {authRedirectNotice.type === 'error' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthRedirectNotice(null);
+                      handleOpenAuth('login');
+                    }}
+                    className="flex-1 py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-arcade text-xs font-bold cursor-pointer"
+                  >
+                    ABRIR LOGIN / CADASTRO
+                  </button>
+                )}
+
+                {authRedirectNotice.type === 'recovery' && (
+                  <button
+                    type="button"
+                    disabled={recoverySaving}
+                    onClick={async () => {
+                      setRecoveryError('');
+                      setRecoverySaving(true);
+                      try {
+                        await updateUserPassword(recoveryNewPassword);
+                        setRecoveryNewPassword('');
+                        setAuthRedirectNotice({
+                          type: 'success',
+                          title: 'Senha Alterada com Sucesso!',
+                          message: 'Sua nova senha já está ativa. Você pode entrar no jogo agora.'
+                        });
+                      } catch (e) {
+                        setRecoveryError(e.message || 'Não foi possível alterar a senha.');
+                      } finally {
+                        setRecoverySaving(false);
+                      }
+                    }}
+                    className="flex-1 py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-arcade text-xs font-bold cursor-pointer"
+                  >
+                    {recoverySaving ? 'SALVANDO...' : 'SALVAR NOVA SENHA'}
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => setAuthRedirectNotice(null)}
+                  className="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer"
+                >
+                  Fechar
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </>
     );
   }

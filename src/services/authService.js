@@ -65,8 +65,8 @@ export function subscribeAuthChanges(callback) {
     return () => {};
   }
 
-  const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-    callback(session?.user || null);
+  const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+    callback(session?.user || null, event);
   });
 
   return () => subscription?.unsubscribe();
@@ -143,8 +143,8 @@ export async function signUpWithEmail(email, password, playerName) {
     throw new Error(translateAuthError(error.message));
   }
 
-  if (data?.user?.id) {
-    await syncProfileToSupabase(`user:${data.user.id}`, { playerName: cleanName });
+  if (data?.user?.id && data?.session) {
+    await syncProfileToSupabase(`auth_${data.user.id}`, { playerName: cleanName });
   }
 
   localStorage.setItem('cripto_myners_player_name', cleanName);
@@ -171,4 +171,18 @@ export async function signOutUser() {
       throw new Error(translateAuthError(error.message));
     }
   }
+}
+
+export async function updateUserPassword(newPassword) {
+  if (!newPassword || newPassword.length < 6) {
+    throw new Error('A nova senha precisa ter no mínimo 6 caracteres.');
+  }
+  if (!isSupabaseConfigured || !supabase) {
+    throw new Error('Autenticação em nuvem não configurada neste ambiente.');
+  }
+  const { error } = await supabase.auth.updateUser({ password: newPassword });
+  if (error) {
+    throw new Error(translateAuthError(error.message));
+  }
+  return true;
 }
