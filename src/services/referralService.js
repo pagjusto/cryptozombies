@@ -1,6 +1,6 @@
 import { supabase, isSupabaseConfigured } from '../lib/supabaseClient';
 
-export const REFERRAL_COMMISSION_PCT = 1;
+export const REFERRAL_COMMISSION_PCT = 5;
 const PENDING_REF_KEY = 'cryptozombies_pending_ref_code_v1';
 const LOCAL_REWARDS_KEY = 'cryptozombies_referral_rewards_v1';
 

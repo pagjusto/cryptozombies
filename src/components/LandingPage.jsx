@@ -1622,7 +1622,7 @@ export default function LandingPage({
                 </div>
                 <p className="text-sm text-slate-200">
                   Seu indicado compra um Baú de <b className="text-white">US$ 100,00</b> ➔ Você recebe{' '}
-                  <b className="text-amber-300">100 Coins</b> (equivalente a US$ 1,00 na cotação oficial de 1 Coin = US$ {minerRate.toFixed(2)}).
+                  <b className="text-amber-300">500 Coins</b> (equivalente a US$ 5,00 na cotação oficial de 1 Coin = US$ {minerRate.toFixed(2)}).
                 </p>
               </div>
 
