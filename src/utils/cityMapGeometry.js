@@ -516,8 +516,8 @@ export function getSafeHeroSpawn(index = 0) {
  * por Nível de Evolução da Base (1, 2 e 3):
  * 
  * - Nível 1 (Básico, 5 leitos): Mantém as posições originais consolidadas.
- * - Nível 2 (Reforçado, 10 leitos): Dra. Íris no ponto azul (pátio inferior), Armeiro no ponto vermelho (sala de armas).
- * - Nível 3 (Avançado, 15 leitos): Dra. Íris no ponto azul (entre os leitos inferiores), Armeiro no ponto vermelho (sala de armas).
+ * - Nível 2 (Reforçado, 10 leitos): Dra. Íris no piso livre em frente ao balcão médico, Armeiro na sala de armas.
+ * - Nível 3 (Avançado, 15 leitos): Dra. Íris no piso livre junto aos leitos inferiores, Armeiro na sala de armas.
  */
 export const SHELTER_SPECIALISTS_CONFIG = {
   1: {
@@ -525,11 +525,11 @@ export const SHELTER_SPECIALISTS_CONFIG = {
     armorer: { x: 666, y: 358 }
   },
   2: {
-    iris: { x: 538, y: 471 },
+    iris: { x: 590, y: 525 },
     armorer: { x: 678, y: 378 }
   },
   3: {
-    iris: { x: 462, y: 425 },
+    iris: { x: 480, y: 475 },
     armorer: { x: 681, y: 372 }
   }
 };
