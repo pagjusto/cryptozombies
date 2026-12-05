@@ -64,10 +64,13 @@ export const STAFF_MEMBERS = {
   }
 };
 
-export function getStaffContract(staffId) {
+export function getStaffContract(staffId, accountKey = '') {
   if (typeof window === 'undefined') return { active: false, expiresAt: 0 };
   try {
-    const raw = localStorage.getItem(`crypto_miners_staff_${staffId}`);
+    const storageKey = accountKey
+      ? `crypto_miners_staff_${staffId}_${accountKey}`
+      : `crypto_miners_staff_${staffId}`;
+    const raw = localStorage.getItem(storageKey);
     if (!raw) {
       return { active: false, expiresAt: 0 };
     }
@@ -79,10 +82,13 @@ export function getStaffContract(staffId) {
   }
 }
 
-export function saveStaffContract(staffId, contractData) {
+export function saveStaffContract(staffId, contractData, accountKey = '') {
   if (typeof window === 'undefined') return;
   try {
-    localStorage.setItem(`crypto_miners_staff_${staffId}`, JSON.stringify(contractData));
+    const storageKey = accountKey
+      ? `crypto_miners_staff_${staffId}_${accountKey}`
+      : `crypto_miners_staff_${staffId}`;
+    localStorage.setItem(storageKey, JSON.stringify(contractData));
   } catch (e) {
     console.warn('Erro ao salvar contrato do especialista:', e);
   }

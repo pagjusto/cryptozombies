@@ -417,12 +417,12 @@ export default function App() {
   const [isEvolutionModalOpen, setIsEvolutionModalOpen] = useState(false);
 
   // John Armeiro (Sala de Armas & Manutenção Automática de Armas)
-  const [armorerContract, setArmorerContract] = useState(() => getStaffContract('armeiro'));
+  const [armorerContract, setArmorerContract] = useState({ active: false, expiresAt: 0 });
   const [isArmorerHireOpen, setIsArmorerHireOpen] = useState(false);
   const isArmorerActive = Boolean(armorerContract?.active && armorerContract?.expiresAt > Date.now());
 
   // Médica Chefe do Abrigo: Dra. Íris (Hospital & Leitos - contratada à parte)
-  const [irisContract, setIrisContract] = useState(() => getStaffContract('iris'));
+  const [irisContract, setIrisContract] = useState({ active: false, expiresAt: 0 });
   const [isIrisHireOpen, setIsIrisHireOpen] = useState(false);
   const isIrisActive = Boolean(
     irisContract?.active &&
@@ -473,7 +473,7 @@ export default function App() {
     };
 
     setIrisContract(newContract);
-    saveStaffContract('iris', newContract);
+    saveStaffContract('iris', newContract, cloudAccountKey || '');
     return true;
   };
 
@@ -536,7 +536,7 @@ export default function App() {
     };
 
     setArmorerContract(newContract);
-    saveStaffContract('armeiro', newContract);
+    saveStaffContract('armeiro', newContract, cloudAccountKey || '');
 
     // Imediatamente restaura as armas de todos os heróis da equipe para 100% de durabilidade
     setMiners(prev => {
@@ -703,6 +703,17 @@ export default function App() {
 
   const cloudAccountKey = walletState?.address || (authUser?.id ? `auth_${authUser.id}` : null);
   const activePlayerId = cloudAccountKey || DEFAULT_PLAYER_ID;
+
+  // Carrega contratos de especialistas isolados por conta (nunca vaza de outra sessão no navegador)
+  useEffect(() => {
+    if (!cloudAccountKey) {
+      setIrisContract({ active: false, expiresAt: 0 });
+      setArmorerContract({ active: false, expiresAt: 0 });
+      return;
+    }
+    setIrisContract(getStaffContract('iris', cloudAccountKey));
+    setArmorerContract(getStaffContract('armeiro', cloudAccountKey));
+  }, [cloudAccountKey]);
 
   // Sincroniza o mapa individual se a conta do jogador for alterada
   useEffect(() => {
