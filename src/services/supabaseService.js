@@ -156,6 +156,16 @@ export async function isNicknameAvailable(nickname, currentAccountKey = null) {
   }
 
   try {
+    // 1. Tenta RPC SECURITY DEFINER (funciona mesmo antes do login com RLS ativo)
+    const { data: rpcData, error: rpcErr } = await supabase.rpc('rpc_is_nickname_available', {
+      p_nickname: clean,
+      p_current_wallet: currentAccountKey || null
+    });
+    if (!rpcErr && typeof rpcData?.available === 'boolean') {
+      return rpcData;
+    }
+
+    // 2. Fallback direto caso a RPC ainda não tenha sido aplicada
     const { data, error } = await supabase
       .from('profiles')
       .select('wallet_address, player_name')

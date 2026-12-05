@@ -1440,7 +1440,12 @@ export default function App() {
           saveStaffContract('armeiro', resetStaff);
           setArmorerContract(resetStaff);
 
+          const signupName =
+            authUser?.user_metadata?.player_name ||
+            localStorage.getItem('cripto_myners_player_name') ||
+            'Comandante das Minas';
           await syncProfileToSupabase(cloudAccountKey, {
+            playerName: signupName,
             mncBalance: 0,
             usdtBalance: 0,
             totalInvested: 0,
