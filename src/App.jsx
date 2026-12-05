@@ -1962,7 +1962,7 @@ export default function App() {
       });
       setTotalInvested(prev => parseFloat((prev + costUsdt).toFixed(3)));
       if (isSupabaseConfigured && cloudAccountKey) {
-        spendBalanceOnServer(cloudAccountKey, 'coins', costMiner, `Compra ${chest.name || chest.id}`, 'buy_chest', costUsdt);
+        await spendBalanceOnServer(cloudAccountKey, 'coins', costMiner, `Compra ${chest.name || chest.id}`, 'buy_chest', costUsdt);
       }
     } else {
       if (!walletState.isConnected) {
@@ -1988,6 +1988,8 @@ export default function App() {
             expectedUsdt: costUsdt,
             packageId: chest.id
           });
+        } else if (isSupabaseConfigured && cloudAccountKey) {
+          await spendBalanceOnServer(cloudAccountKey, 'usdt', costUsdt, `Compra ${chest.name || chest.id}`, 'buy_chest', costUsdt);
         }
       } catch (err) {
         alert(err?.message || 'Transação Web3 cancelada ou falhou.');
