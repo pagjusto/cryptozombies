@@ -32,6 +32,8 @@ export default function ChestOpeningModal({
   const [isOpening, setIsOpening] = useState(false);
   const [isAdModalOpen, setIsAdModalOpen] = useState(false);
   const [revealedHeroes, setRevealedHeroes] = useState(null);
+  const [revealIndex, setRevealIndex] = useState(0);
+  const [showSummary, setShowSummary] = useState(false);
   const [usedAdBonus, setUsedAdBonus] = useState(false);
 
   const config = getCryptoZombiesConfig();
@@ -113,6 +115,8 @@ export default function ChestOpeningModal({
       });
 
       setRevealedHeroes(mintedBatch);
+      setRevealIndex(0);
+      setShowSummary(false);
       setUsedAdBonus(isBonus);
       setIsOpening(false);
 
@@ -150,8 +154,30 @@ export default function ChestOpeningModal({
 
   const handleCloseAll = () => {
     setRevealedHeroes(null);
+    setRevealIndex(0);
+    setShowSummary(false);
     setIsOpening(false);
     onClose();
+  };
+
+  const handleNextReveal = () => {
+    if (!revealedHeroes) return;
+    if (revealIndex + 1 < revealedHeroes.length) {
+      const nextIdx = revealIndex + 1;
+      setRevealIndex(nextIdx);
+      sfx.playMineAction();
+      const nextHero = revealedHeroes[nextIdx];
+      if (nextHero && ['super_rare', 'epic', 'legendary', 'super_legend'].includes(nextHero.rarity)) {
+        confetti({
+          particleCount: 90,
+          spread: 70,
+          origin: { y: 0.55 },
+          colors: [nextHero.color || '#fbbf24', '#ffffff']
+        });
+      }
+    } else {
+      setShowSummary(true);
+    }
   };
 
   return (
@@ -171,6 +197,91 @@ export default function ChestOpeningModal({
 
           {/* TELA DE REVELAÇÃO DOS HERÓIS APÓS ABERTURA */}
           {revealedHeroes ? (
+            !showSummary && revealedHeroes.length > 1 ? (() => {
+              const currentHero = revealedHeroes[revealIndex] || revealedHeroes[0];
+              const isLast = revealIndex + 1 >= revealedHeroes.length;
+              return (
+                <div className="py-2 flex flex-col items-center justify-between h-full animate-scaleUp text-center space-y-4">
+                  <div>
+                    <span className={`inline-block px-3 py-1 rounded-full text-xs font-bold font-arcade uppercase tracking-wider mb-1.5 border shadow-md ${
+                      usedAdBonus
+                        ? 'bg-emerald-500/25 text-emerald-300 border-emerald-500/50'
+                        : 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                    }`}>
+                      {usedAdBonus ? '✦ BÔNUS PUBLICITÁRIO APLICADO! 🍀 ✦' : '✦ REVELANDO COMBATENTE ✦'}
+                    </span>
+                    <h3 className="font-arcade text-sm sm:text-base text-white">
+                      HERÓI {revealIndex + 1} DE {revealedHeroes.length}
+                    </h3>
+                  </div>
+
+                  {/* Card em Destaque 1 por 1 */}
+                  <div
+                    key={currentHero.id || revealIndex}
+                    className="w-full max-w-xs p-5 rounded-3xl border-2 bg-slate-950/90 shadow-2xl space-y-3 animate-scaleUp"
+                    style={{
+                      borderColor: currentHero.color || '#fbbf24',
+                      boxShadow: `0 0 30px ${currentHero.color || '#fbbf24'}35`
+                    }}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span
+                        className="text-[10px] font-bold font-mono px-2.5 py-0.5 rounded-full uppercase border"
+                        style={{
+                          backgroundColor: `${currentHero.color}20`,
+                          borderColor: `${currentHero.color}60`,
+                          color: currentHero.color
+                        }}
+                      >
+                        {currentHero.rarityName || currentHero.rarity}
+                      </span>
+                      <span className="text-base">{currentHero.avatar}</span>
+                    </div>
+
+                    <div
+                      className="w-28 h-28 mx-auto rounded-2xl border-2 flex items-center justify-center overflow-hidden shadow-inner"
+                      style={{ borderColor: currentHero.color, backgroundColor: `${currentHero.color}15` }}
+                    >
+                      <img
+                        src={currentHero.image || `/miners/${currentHero.classId}.png`}
+                        alt={currentHero.name}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+
+                    <div>
+                      <h4 className="font-arcade text-sm text-white truncate">{currentHero.name}</h4>
+                      <span className="text-xs text-slate-400 font-tech block mt-0.5">{currentHero.className}</span>
+                    </div>
+
+                    <div className="bg-slate-900/90 p-2.5 rounded-xl border border-slate-800 flex items-center justify-center gap-3 text-xs font-mono">
+                      <span className="text-emerald-400 font-bold">
+                        🪙 {Number(currentHero.coinsPerHour || 0).toFixed(2)} Coins/h
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row gap-2 w-full max-w-md mx-auto">
+                    <button
+                      onClick={handleNextReveal}
+                      className="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-arcade text-xs font-bold transition shadow-xl flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+                    >
+                      <span>
+                        {isLast
+                          ? `VER RESUMO (${revealedHeroes.length}/${revealedHeroes.length})`
+                          : `PRÓXIMO HERÓI (${revealIndex + 2}/${revealedHeroes.length}) →`}
+                      </span>
+                    </button>
+                    <button
+                      onClick={() => setShowSummary(true)}
+                      className="py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-tech text-xs font-bold transition cursor-pointer"
+                    >
+                      Pular para Resumo
+                    </button>
+                  </div>
+                </div>
+              );
+            })() : (
             <div className="py-2 flex flex-col h-full overflow-hidden animate-scaleUp text-left">
               <div className="mb-3 text-center">
                 <span className={`inline-block px-3 py-1 rounded-full text-xs font-bold font-arcade uppercase tracking-wider mb-1.5 border shadow-md ${
@@ -228,10 +339,8 @@ export default function ChestOpeningModal({
                         {m.name}
                       </h4>
 
-                      <div className="grid grid-cols-3 gap-1 bg-slate-900/90 p-1 rounded-lg text-center text-[9px] font-mono">
-                        <span className="text-rose-400" title="Poder">⚔️{m.power}</span>
-                        <span className="text-amber-400" title="Velocidade">⚡{m.speed.toFixed(1)}</span>
-                        <span className="text-sky-400" title="Estamina">🔋{m.maxStamina}</span>
+                      <div className="bg-slate-900/90 p-1.5 rounded-lg text-center text-[10px] font-mono text-emerald-400 font-bold">
+                        🪙 {Number(m.coinsPerHour || 0).toFixed(2)} Coins/h
                       </div>
                     </div>
                   ))}
@@ -244,7 +353,7 @@ export default function ChestOpeningModal({
                   className="flex-1 py-3 px-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-arcade text-xs font-bold transition shadow-xl flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
                 >
                   <CheckCircle2 size={16} />
-                  <span>INTEGRAR À MINA ({revealedHeroes.length})</span>
+                  <span>INTEGRAR À EQUIPE ({revealedHeroes.length})</span>
                 </button>
 
                 {remainingChestsCount > 0 && onOpenInventory && (
@@ -261,6 +370,7 @@ export default function ChestOpeningModal({
                 )}
               </div>
             </div>
+            )
           ) : (
             /* TELA DE ESCOLHA DA MODALIDADE DE ABERTURA */
             <div className="space-y-5 text-left">
