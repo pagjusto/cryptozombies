@@ -225,7 +225,7 @@ export default function HeroList({
             <div>
               <div className="flex items-center gap-2">
                 <span className="font-tech font-bold text-xs sm:text-sm text-emerald-300">
-                  John Armeiro • Sala de Armas
+                  John • Armeiro
                 </span>
                 <span className="text-[9px] bg-emerald-400/20 text-emerald-300 px-1.5 py-0.2 rounded-full border border-emerald-400/40 font-bold font-mono">
                   SALA DE ARMAS
