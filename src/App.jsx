@@ -474,6 +474,13 @@ export default function App() {
 
     setIrisContract(newContract);
     saveStaffContract('iris', newContract, cloudAccountKey || '');
+    if (isSupabaseConfigured && cloudAccountKey) {
+      syncInventoryToSupabase(cloudAccountKey, {
+        inventoryChests: { staffContracts: { iris: newContract, armeiro: armorerContract } },
+        purchasedChests,
+        gearStash
+      });
+    }
     return true;
   };
 
@@ -537,6 +544,13 @@ export default function App() {
 
     setArmorerContract(newContract);
     saveStaffContract('armeiro', newContract, cloudAccountKey || '');
+    if (isSupabaseConfigured && cloudAccountKey) {
+      syncInventoryToSupabase(cloudAccountKey, {
+        inventoryChests: { staffContracts: { iris: irisContract, armeiro: newContract } },
+        purchasedChests,
+        gearStash
+      });
+    }
 
     // Imediatamente restaura as armas de todos os heróis da equipe para 100% de durabilidade
     setMiners(prev => {
@@ -672,6 +686,25 @@ export default function App() {
 
   const handleSignOut = async () => {
     try {
+      // Garante envio imediato de heróis, saldo e contratos antes de sair
+      if (isSupabaseConfigured && cloudAccountKey) {
+        await Promise.all([
+          syncProfileToSupabase(cloudAccountKey, {
+            playerName: authUser?.user_metadata?.player_name || localStorage.getItem('cripto_myners_player_name') || 'Comandante das Minas',
+            mncBalance: bcoin,
+            usdtBalance: walletState.usdtBalance,
+            totalInvested,
+            studioRevenue,
+            currentHouseId
+          }),
+          miners && miners.length > 0 ? syncHeroesToSupabase(cloudAccountKey, miners) : Promise.resolve(),
+          syncInventoryToSupabase(cloudAccountKey, {
+            inventoryChests: { staffContracts: { iris: irisContract, armeiro: armorerContract } },
+            purchasedChests,
+            gearStash
+          })
+        ]);
+      }
       await signOutUser();
     } catch (err) {
       console.warn('[Auth] Erro ao sair:', err);
@@ -1416,6 +1449,21 @@ export default function App() {
           if (cloudData.inventory?.gearStash) {
             setGearStash(cloudData.inventory.gearStash);
           }
+          const cloudStaff = cloudData.inventory?.inventoryChests?.staffContracts;
+          if (cloudStaff) {
+            if (cloudStaff.iris) {
+              const activeIris = Boolean(cloudStaff.iris.active && cloudStaff.iris.expiresAt > Date.now());
+              const normalizedIris = { ...cloudStaff.iris, active: activeIris };
+              setIrisContract(normalizedIris);
+              saveStaffContract('iris', normalizedIris, cloudAccountKey);
+            }
+            if (cloudStaff.armeiro) {
+              const activeArm = Boolean(cloudStaff.armeiro.active && cloudStaff.armeiro.expiresAt > Date.now());
+              const normalizedArm = { ...cloudStaff.armeiro, active: activeArm };
+              setArmorerContract(normalizedArm);
+              saveStaffContract('armeiro', normalizedArm, cloudAccountKey);
+            }
+          }
           setCloudStatus('synced');
         } else if (isMounted) {
           // Primeira inicialização deste jogador no Supabase: garante conta 100% zerada (sem herdar localStorage anterior)
@@ -1485,6 +1533,7 @@ export default function App() {
           await syncHeroesToSupabase(cloudAccountKey, miners);
         }
         await syncInventoryToSupabase(cloudAccountKey, {
+          inventoryChests: { staffContracts: { iris: irisContract, armeiro: armorerContract } },
           purchasedChests,
           gearStash
         });
@@ -1492,10 +1541,10 @@ export default function App() {
       } catch (e) {
         console.warn('[Supabase] Erro no auto-sync:', e);
       }
-    }, 12000);
+    }, 4000);
 
     return () => clearTimeout(timer);
-  }, [bcoin, miners, totalInvested, studioRevenue, currentHouseId, purchasedChests, gearStash, cloudAccountKey]);
+  }, [bcoin, miners, totalInvested, studioRevenue, currentHouseId, purchasedChests, gearStash, irisContract, armorerContract, cloudAccountKey]);
 
   const toggleSound = () => {
     const nextState = !soundEnabled;
@@ -1833,6 +1882,9 @@ export default function App() {
     setMiners(prev => {
       const updated = [...prev, ...preparedBatch];
       localStorage.setItem('crypto_miners_team', JSON.stringify(updated));
+      if (isSupabaseConfigured && cloudAccountKey && updated.length > 0) {
+        syncHeroesToSupabase(cloudAccountKey, updated);
+      }
       return updated;
     });
   };
