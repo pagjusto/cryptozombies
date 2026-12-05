@@ -407,10 +407,11 @@ export default function App() {
     }
   }, [miners]);
 
-  // Casa dos mineradores (House System - sistema próprio de mineração e abrigos)
+  // Casa dos mineradores (House System - inicia gratuitamente com Base Básica de 5 leitos)
   const [currentHouseId, setCurrentHouseId] = useState(() => {
-    const savedHouseId = localStorage.getItem('crypto_miners_house') || 'none';
-    return resolveHouseTier(savedHouseId).id;
+    const savedHouseId = localStorage.getItem('crypto_miners_house') || 'basic';
+    const resolved = resolveHouseTier(savedHouseId).id;
+    return resolved === 'none' ? 'basic' : resolved;
   });
   const [isHouseOpen, setIsHouseOpen] = useState(false);
   const [isEvolutionModalOpen, setIsEvolutionModalOpen] = useState(false);
@@ -681,7 +682,7 @@ export default function App() {
       setBcoin(0);
       setMiners([]);
       setTotalInvested(0);
-      setCurrentHouseId('none');
+      setCurrentHouseId('basic');
       setPurchasedChests([]);
       setGearStash([]);
       const resetStaff = { active: false, expiresAt: 0 };
@@ -1355,7 +1356,10 @@ export default function App() {
             setStudioRevenue(cloudData.profile.studioRevenue);
           }
           if (cloudData.profile?.currentHouseId) {
-            setCurrentHouseId(resolveHouseTier(cloudData.profile.currentHouseId).id);
+            const resolvedHouseId = resolveHouseTier(cloudData.profile.currentHouseId).id;
+            setCurrentHouseId(resolvedHouseId === 'none' ? 'basic' : resolvedHouseId);
+          } else {
+            setCurrentHouseId('basic');
           }
           if (cloudData.heroes && cloudData.heroes.length > 0) {
             const resolvedHouse = cloudData.profile?.currentHouseId
@@ -1413,8 +1417,8 @@ export default function App() {
           });
           setTotalInvested(0);
           localStorage.setItem('crypto_miners_invested', '0');
-          setCurrentHouseId('none');
-          localStorage.setItem('crypto_miners_house', 'none');
+          setCurrentHouseId('basic');
+          localStorage.setItem('crypto_miners_house', 'basic');
           setMiners([]);
           localStorage.setItem('crypto_miners_team', '[]');
           setPurchasedChests([]);
@@ -1430,7 +1434,7 @@ export default function App() {
             usdtBalance: 0,
             totalInvested: 0,
             studioRevenue: 0,
-            currentHouseId: 'none'
+            currentHouseId: 'basic'
           });
           await syncInventoryToSupabase(cloudAccountKey, {
             purchasedChests: [],
