@@ -420,13 +420,61 @@ export default function App() {
   const [isArmorerHireOpen, setIsArmorerHireOpen] = useState(false);
   const isArmorerActive = Boolean(armorerContract?.active && armorerContract?.expiresAt > Date.now());
 
-  // Médica Chefe do Abrigo: Dra. Íris (Hospital & Leitos)
+  // Médica Chefe do Abrigo: Dra. Íris (Hospital & Leitos - contratada à parte)
   const [irisContract, setIrisContract] = useState(() => getStaffContract('iris'));
+  const [isIrisHireOpen, setIsIrisHireOpen] = useState(false);
   const isIrisActive = Boolean(
-    resolveHouseTier(currentHouseId).slots > 0 &&
     irisContract?.active &&
-    (irisContract?.expiresAt > Date.now() || irisContract?.planId === 'permanent')
+    irisContract?.expiresAt > Date.now()
   );
+
+  const handleHireIris = async (plan, currency) => {
+    if (currency === 'coins') {
+      if (bcoin < plan.costCoins) {
+        alert(`Saldo insuficiente de Coins. Você precisa de ${plan.costCoins.toLocaleString('pt-BR')} Coins.`);
+        return false;
+      }
+      setBcoin(prev => {
+        const next = parseFloat(Math.max(0, prev - plan.costCoins).toFixed(3));
+        localStorage.setItem('crypto_miners_bcoin', next.toString());
+        return next;
+      });
+    } else {
+      if ((walletState?.usdtBalance || 0) < plan.costUsdt) {
+        alert(`Saldo insuficiente de USDT. Você precisa de $${plan.costUsdt.toFixed(2)} USDT.`);
+        return false;
+      }
+      try {
+        const payment = await executeRealUsdtPayment({
+          amountUsdt: plan.costUsdt,
+          memo: `Contrato Dra. Íris ${plan.durationDays}d`
+        });
+        if (payment?.updatedState) setWalletState(payment.updatedState);
+      } catch (err) {
+        alert(err?.message || 'Transação Web3 cancelada ou falhou.');
+        return false;
+      }
+    }
+
+    const durationMs = plan.durationDays * 24 * 60 * 60 * 1000;
+    const currentExpiry = (irisContract?.active && irisContract?.expiresAt > Date.now())
+      ? irisContract.expiresAt
+      : Date.now();
+    const nextExpiry = currentExpiry + durationMs;
+
+    const newContract = {
+      active: true,
+      planId: plan.id,
+      hiredAt: Date.now(),
+      expiresAt: nextExpiry,
+      durationDays: plan.durationDays,
+      paidWith: currency
+    };
+
+    setIrisContract(newContract);
+    saveStaffContract('iris', newContract);
+    return true;
+  };
 
   const handleToggleIrisActive = () => {
     setIrisContract(prev => {
@@ -938,15 +986,6 @@ export default function App() {
     localStorage.setItem('crypto_miners_bcoin', nextMnc.toString());
     setCurrentHouseId(targetTier.id);
     localStorage.setItem('crypto_miners_house', targetTier.id);
-    if (targetTier.slots > 0) {
-      const activeIris = {
-        active: true,
-        expiresAt: Date.now() + 365 * 24 * 60 * 60 * 1000,
-        planId: 'permanent'
-      };
-      saveStaffContract('iris', activeIris);
-      setIrisContract(activeIris);
-    }
     if (isSupabaseConfigured && cloudAccountKey) {
       upgradeBaseOnServer(cloudAccountKey, targetTier.id);
     }
@@ -2484,6 +2523,8 @@ export default function App() {
                 recoverySpeedPct={currentHouse.recoverySpeedPct || 100}
                 houseVisualTier={currentHouse}
                 isIrisActive={isIrisActive}
+                irisContract={irisContract}
+                onOpenIrisHire={() => setIsIrisHireOpen(true)}
                 isArmorerActive={isArmorerActive}
                 onOpenArmorerHire={() => setIsArmorerHireOpen(true)}
                 onOpenHouseModal={() => setIsHouseOpen(true)}
@@ -2612,6 +2653,10 @@ export default function App() {
         isIrisActive={isIrisActive}
         irisContract={irisContract}
         onToggleIrisActive={handleToggleIrisActive}
+        onOpenIrisHire={() => {
+          setIsHouseOpen(false);
+          setIsIrisHireOpen(true);
+        }}
         isArmorerActive={isArmorerActive}
         armorerContract={armorerContract}
         onOpenArmorerHire={() => {
@@ -2624,10 +2669,22 @@ export default function App() {
       <ArmorerHireModal
         isOpen={isArmorerHireOpen}
         onClose={() => setIsArmorerHireOpen(false)}
+        staffId="armeiro"
         coinsBalance={bcoin}
         usdtBalance={walletState?.usdtBalance || 0}
         currentContract={armorerContract}
         onHireArmorer={handleHireArmorer}
+      />
+
+      {/* MODAL OFICIAL DE CONTRATAÇÃO DA DRA. ÍRIS (ENFERMARIA) */}
+      <ArmorerHireModal
+        isOpen={isIrisHireOpen}
+        onClose={() => setIsIrisHireOpen(false)}
+        staffId="iris"
+        coinsBalance={bcoin}
+        usdtBalance={walletState?.usdtBalance || 0}
+        currentContract={irisContract}
+        onHireArmorer={handleHireIris}
       />
 
       {/* MODAL MINT COM BÊNÇÃO DA SORTE PATROCINADA */}
@@ -2882,6 +2939,8 @@ export default function App() {
                 onRepairMiner={handleRepairMiner}
                 onDiversifyTeam={handleDiversifyTeam}
                 isIrisActive={isIrisActive}
+                irisContract={irisContract}
+                onOpenIrisHire={() => setIsIrisHireOpen(true)}
                 isArmorerActive={isArmorerActive}
                 armorerContract={armorerContract}
                 onOpenArmorerHire={() => setIsArmorerHireOpen(true)}

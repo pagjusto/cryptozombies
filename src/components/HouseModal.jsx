@@ -17,6 +17,7 @@ export default function HouseModal({
   isIrisActive = false,
   irisContract = null,
   onToggleIrisActive = null,
+  onOpenIrisHire,
   isArmorerActive = false,
   armorerContract = null,
   onOpenArmorerHire
@@ -166,16 +167,12 @@ export default function HouseModal({
                 </div>
               </div>
 
-              {onToggleIrisActive && (
+              {!isIrisActive && onOpenIrisHire && (
                 <button
-                  onClick={onToggleIrisActive}
-                  className={`px-3 py-1.5 rounded-xl font-tech text-xs font-bold transition border cursor-pointer active:scale-95 ${
-                    isIrisActive
-                      ? 'bg-emerald-950/80 text-emerald-300 border-emerald-500/50 hover:bg-emerald-900/80'
-                      : 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700 hover:text-white'
-                  }`}
+                  onClick={onOpenIrisHire}
+                  className="px-3 py-1.5 rounded-xl font-tech text-xs font-bold transition border cursor-pointer active:scale-95 bg-emerald-500 hover:bg-emerald-400 text-slate-950 border-emerald-300"
                 >
-                  {isIrisActive ? 'DESATIVAR' : 'ATIVAR MÉDICA'}
+                  CONTRATAR DRA. ÍRIS
                 </button>
               )}
             </div>

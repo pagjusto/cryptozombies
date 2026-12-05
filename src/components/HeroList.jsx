@@ -27,6 +27,8 @@ export default function HeroList({
   onRepairMiner,
   onDiversifyTeam,
   isIrisActive = false,
+  irisContract = null,
+  onOpenIrisHire,
   isArmorerActive = false,
   armorerContract = null,
   onOpenArmorerHire,
@@ -51,6 +53,9 @@ export default function HeroList({
     return () => clearTimeout(timer);
   }, [highlightedHero]);
   const workingCount = miners.filter(m => m.status === 'work').length;
+  const irisDaysLeft = isIrisActive && irisContract?.expiresAt
+    ? Math.max(0, Math.ceil((irisContract.expiresAt - Date.now()) / (24 * 60 * 60 * 1000)))
+    : 0;
   const injuredCount = miners.filter(m => m.status === 'injured' || m.injuredAwaitingRescue).length;
   const houseCount = miners.filter(m => m.status === 'house').length;
   const reserveCount = miners.filter(m => m.status === 'reserve' || m.status === 'sleep').length;
@@ -148,7 +153,7 @@ export default function HeroList({
       <div className="grid grid-cols-1 gap-2 mb-3.5 shrink-0">
         {/* DRA. ÍRIS: TRATAMENTO E RECUPERAÇÃO DO ABRIGO */}
         <div 
-          onClick={onOpenHouseModal}
+          onClick={onOpenIrisHire || onOpenHouseModal}
           className="p-2.5 sm:p-3 rounded-2xl bg-gradient-to-r from-emerald-500/15 via-teal-500/15 to-emerald-500/15 border border-emerald-500/40 hover:border-emerald-400 transition flex items-center justify-between group shadow-sm cursor-pointer"
         >
           <div className="flex items-center gap-3">
@@ -184,15 +189,15 @@ export default function HeroList({
             type="button"
             onClick={(e) => {
               e.stopPropagation();
-              onOpenHouseModal?.();
+              (onOpenIrisHire || onOpenHouseModal)?.();
             }}
             className={`px-2.5 py-1.5 rounded-xl font-mono font-bold text-[10px] shrink-0 transition cursor-pointer flex items-center gap-1 shadow-md border ${
               isIrisActive
                 ? 'bg-emerald-950/90 text-emerald-300 border-emerald-500/50 hover:bg-emerald-900/90'
-                : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 border-emerald-300 font-tech'
+                : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 border-emerald-300 font-tech animate-pulse'
             }`}
           >
-            <span>{isIrisActive ? 'HOSPITAL ATIVO' : 'ATIVAR BASE'}</span>
+            <span>{isIrisActive ? `ENFERMARIA (${irisDaysLeft}d)` : 'CONTRATAR'}</span>
           </button>
         </div>
 

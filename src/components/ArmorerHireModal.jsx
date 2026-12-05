@@ -7,6 +7,7 @@ import { sfx } from '../utils/sfx';
 export default function ArmorerHireModal({
   isOpen,
   onClose,
+  staffId = 'armeiro',
   coinsBalance = 0,
   usdtBalance = 0,
   currentContract = null,
@@ -17,7 +18,8 @@ export default function ArmorerHireModal({
 
   if (!isOpen) return null;
 
-  const armorer = STAFF_MEMBERS.armeiro;
+  const isIris = staffId === 'iris';
+  const armorer = STAFF_MEMBERS[staffId] || STAFF_MEMBERS.armeiro;
   const selectedPlan = STAFF_PLANS.find(p => p.id === selectedPlanId) || STAFF_PLANS[1];
   const isCurrentlyActive = Boolean(currentContract?.active && currentContract?.expiresAt > Date.now());
 
@@ -70,7 +72,7 @@ export default function ArmorerHireModal({
                 />
               </div>
               <div className="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center text-xs shadow-md border border-amber-300 font-bold">
-                🔧
+                {armorer.icon || '🔧'}
               </div>
             </div>
 
@@ -113,11 +115,13 @@ export default function ArmorerHireModal({
               <ShieldCheck size={18} className={isCurrentlyActive ? 'text-emerald-400' : 'text-amber-400'} />
               <div>
                 <span className="font-bold block">
-                  {isCurrentlyActive ? 'Oficina do John Armeiro Ativa' : 'John Armeiro em Standby (Disponível para Contratação)'}
+                  {isCurrentlyActive
+                    ? (isIris ? 'Enfermaria da Dra. Íris Ativa' : 'Oficina do John Armeiro Ativa')
+                    : `${armorer.name} em Standby (Disponível para Contratação)`}
                 </span>
                 <span className="text-[11px] opacity-80 block">
                   {isCurrentlyActive 
-                    ? `Contrato ativo com ${daysRemaining} dia(s) restantes de reparos automáticos.`
+                    ? `Contrato ativo com ${daysRemaining} dia(s) restantes de ${isIris ? 'atendimento médico.' : 'reparos automáticos.'}`
                     : 'Contrate o Armeiro para manter as armas dos 15 heróis 100% operantes sem interrupções.'}
                 </span>
               </div>
