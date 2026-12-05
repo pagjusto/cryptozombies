@@ -1202,6 +1202,9 @@ export default function App() {
     localStorage.setItem('crypto_miners_house', targetTier.id);
     if (isSupabaseConfigured && cloudAccountKey) {
       upgradeBaseOnServer(cloudAccountKey, targetTier.id);
+      if (mncCost > 0) {
+        spendBalanceOnServer(cloudAccountKey, 'coins', mncCost, `Evolução ${targetTier.name}`, 'upgrade_base', 0);
+      }
     }
     return true;
   };
