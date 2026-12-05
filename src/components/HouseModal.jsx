@@ -158,7 +158,7 @@ export default function HouseModal({
                     <span className={`text-[9px] px-2 py-0.5 rounded-full border font-bold font-mono ${
                       isIrisActive ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-slate-800 text-slate-400 border-slate-700'
                     }`}>
-                      {isIrisActive ? '● ATIVA NO ABRIGO' : '○ INATIVA (NÃO APARECE)'}
+                      {isIrisActive ? '● ATIVA NO ABRIGO' : '○ INATIVA'}
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-300 mt-0.5 font-medium">
@@ -367,7 +367,7 @@ export default function HouseModal({
                     ? 'bg-emerald-950/80 text-emerald-300 border-emerald-500/50 shadow-[0_0_10px_rgba(16,185,129,0.25)]' 
                     : 'bg-amber-950/60 text-amber-300 border-amber-500/40'
                 }`}>
-                  {isArmorerActive ? '● OFICINA EM OPERAÇÃO' : '○ INATIVO (NÃO APARECE)'}
+                  {isArmorerActive ? '● OFICINA EM OPERAÇÃO' : '○ INATIVO'}
                 </span>
 
                 <button
