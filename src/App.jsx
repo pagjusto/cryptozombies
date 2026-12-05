@@ -55,7 +55,10 @@ import {
   cancelMarketplaceListingOnServer,
   buyMarketplaceHeroOnServer,
   verifyOnchainDepositOnServer,
-  spendBalanceOnServer
+  spendBalanceOnServer,
+  claimActiveSessionOnServer,
+  heartbeatActiveSessionOnServer,
+  releaseActiveSessionOnServer
 } from './services/supabaseService';
 import GameBoard from './components/GameBoard';
 import ZombieSurvivalBoard from './components/ZombieSurvivalBoard';
@@ -622,6 +625,18 @@ export default function App() {
   const [recoveryNewPassword, setRecoveryNewPassword] = useState('');
   const [recoverySaving, setRecoverySaving] = useState(false);
   const [recoveryError, setRecoveryError] = useState('');
+  const [sessionConflict, setSessionConflict] = useState(null);
+  const tabSessionIdRef = useRef(null);
+  if (!tabSessionIdRef.current && typeof window !== 'undefined') {
+    let tid = sessionStorage.getItem('cz_tab_session_id');
+    if (!tid) {
+      tid = (typeof crypto !== 'undefined' && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : `tab_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+      sessionStorage.setItem('cz_tab_session_id', tid);
+    }
+    tabSessionIdRef.current = tid;
+  }
   const [isSpawnZonesOpen, setIsSpawnZonesOpen] = useState(false);
 
   useEffect(() => {
@@ -699,6 +714,16 @@ export default function App() {
 
   const handleSignOut = async () => {
     try {
+      const myTabId = tabSessionIdRef.current;
+      try {
+        const rawLock = localStorage.getItem('cryptozombies_active_tab_lock');
+        if (rawLock) {
+          const parsedLock = JSON.parse(rawLock);
+          if (parsedLock?.tabId === myTabId) {
+            localStorage.removeItem('cryptozombies_active_tab_lock');
+          }
+        }
+      } catch (_) {}
       // Garante envio imediato de heróis, saldo e contratos antes de sair
       if (isSupabaseConfigured && cloudAccountKey) {
         await Promise.all([
@@ -715,7 +740,8 @@ export default function App() {
             inventoryChests: { staffContracts: { iris: irisContract, armeiro: armorerContract } },
             purchasedChests,
             gearStash
-          })
+          }),
+          releaseActiveSessionOnServer(cloudAccountKey, myTabId)
         ]);
       }
       await signOutUser();
@@ -760,6 +786,137 @@ export default function App() {
     setIrisContract(getStaffContract('iris', cloudAccountKey));
     setArmorerContract(getStaffContract('armeiro', cloudAccountKey));
   }, [cloudAccountKey]);
+
+  // Validador Anti-Fraude de Sessão Única (bloqueia 2 abas ou 2 logins minerando simultaneamente)
+  useEffect(() => {
+    if (!authUser || !showGameView || !cloudAccountKey) return;
+    const myTabId = tabSessionIdRef.current;
+    const LOCK_KEY = 'cryptozombies_active_tab_lock';
+    let bc = null;
+    let cancelled = false;
+
+    const writeLocalLock = () => {
+      try {
+        localStorage.setItem(LOCK_KEY, JSON.stringify({
+          tabId: myTabId,
+          account: cloudAccountKey,
+          updatedAt: Date.now()
+        }));
+      } catch (_) {}
+    };
+
+    const checkLocalConflict = () => {
+      try {
+        const raw = localStorage.getItem(LOCK_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (parsed?.tabId && parsed.tabId !== myTabId && (Date.now() - Number(parsed.updatedAt || 0)) < 6500) {
+          return true;
+        }
+      } catch (_) {}
+      return false;
+    };
+
+    if (checkLocalConflict()) {
+      setSessionConflict({
+        reason: 'multi_tab',
+        message: 'Já existe outra aba ativa conectada neste navegador. Desconecte ou feche a outra aba antes de continuar para evitar mineração simultânea.'
+      });
+      return;
+    }
+
+    writeLocalLock();
+    claimActiveSessionOnServer(cloudAccountKey, myTabId, false).then((res) => {
+      if (!cancelled && res?.ok === false && res?.error === 'session_already_active') {
+        setSessionConflict({
+          reason: 'other_device',
+          message: 'Esta conta já está conectada e minerando em outro dispositivo ou aba. Desconecte a sessão anterior para continuar aqui.'
+        });
+      }
+    });
+
+    if (typeof BroadcastChannel !== 'undefined') {
+      bc = new BroadcastChannel('cryptozombies_active_tab_v1');
+      bc.onmessage = (ev) => {
+        if (ev?.data?.type === 'FORCE_TAKEOVER' && ev?.data?.newTabId !== myTabId) {
+          setSessionConflict({
+            reason: 'replaced',
+            message: 'Outra aba assumiu a sessão ativa. Esta aba foi pausada.'
+          });
+        }
+      };
+    }
+
+    const onStorage = (e) => {
+      if (e.key === LOCK_KEY && e.newValue) {
+        try {
+          const parsed = JSON.parse(e.newValue);
+          if (parsed?.tabId && parsed.tabId !== myTabId && (Date.now() - Number(parsed.updatedAt || 0)) < 6500) {
+            setSessionConflict({
+              reason: 'multi_tab',
+              message: 'Outra aba assumiu a sessão ativa. Esta aba foi pausada para evitar mineração dupla.'
+            });
+          }
+        } catch (_) {}
+      }
+    };
+    window.addEventListener('storage', onStorage);
+
+    const localHeartbeat = setInterval(() => {
+      if (!cancelled && !sessionConflict) writeLocalLock();
+    }, 2000);
+
+    const serverHeartbeat = setInterval(async () => {
+      if (cancelled || sessionConflict) return;
+      const res = await heartbeatActiveSessionOnServer(cloudAccountKey, myTabId);
+      if (!cancelled && res?.ok === false && res?.error === 'session_replaced') {
+        setSessionConflict({
+          reason: 'other_device',
+          message: 'Sua conta foi conectada em outro dispositivo ou aba. Esta sessão foi pausada.'
+        });
+      }
+    }, 15000);
+
+    const handleUnload = () => {
+      try {
+        const raw = localStorage.getItem(LOCK_KEY);
+        if (raw && JSON.parse(raw)?.tabId === myTabId) {
+          localStorage.removeItem(LOCK_KEY);
+        }
+      } catch (_) {}
+      releaseActiveSessionOnServer(cloudAccountKey, myTabId);
+    };
+    window.addEventListener('beforeunload', handleUnload);
+
+    return () => {
+      cancelled = true;
+      clearInterval(localHeartbeat);
+      clearInterval(serverHeartbeat);
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('beforeunload', handleUnload);
+      if (bc) bc.close();
+    };
+  }, [authUser, showGameView, cloudAccountKey, sessionConflict]);
+
+  const handleForceTakeoverSession = async () => {
+    const myTabId = tabSessionIdRef.current;
+    try {
+      localStorage.setItem('cryptozombies_active_tab_lock', JSON.stringify({
+        tabId: myTabId,
+        account: cloudAccountKey,
+        updatedAt: Date.now()
+      }));
+      if (typeof BroadcastChannel !== 'undefined') {
+        const bc = new BroadcastChannel('cryptozombies_active_tab_v1');
+        bc.postMessage({ type: 'FORCE_TAKEOVER', newTabId: myTabId });
+        bc.close();
+      }
+    } catch (_) {}
+    if (cloudAccountKey) {
+      await claimActiveSessionOnServer(cloudAccountKey, myTabId, true);
+    }
+    setSessionConflict(null);
+  };
 
   // Sincroniza o mapa individual se a conta do jogador for alterada
   useEffect(() => {
@@ -2939,6 +3096,40 @@ export default function App() {
       />
 
 
+
+      {/* BLOQUEIO DE SESSÃO DUPLICADA (ANTI-FRAUDE MULTI-ABA / MULTI-LOGIN) */}
+      {sessionConflict && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/90 backdrop-blur-md">
+          <div className="w-full max-w-md rounded-3xl p-6 bg-slate-900 border-2 border-rose-500/60 text-slate-100 shadow-2xl space-y-4 text-center">
+            <div className="text-4xl">🚫</div>
+            <h3 className="font-arcade text-sm text-rose-400">
+              SESSÃO ATIVA EM OUTRA ABA / DISPOSITIVO
+            </h3>
+            <p className="text-xs text-slate-300 leading-relaxed font-tech">
+              {sessionConflict.message}
+            </p>
+            <div className="flex flex-col sm:flex-row gap-2 pt-2">
+              <button
+                type="button"
+                onClick={handleForceTakeoverSession}
+                className="flex-1 py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-arcade text-xs font-bold cursor-pointer"
+              >
+                DESCONECTAR OUTRA ABA E USAR ESTA
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSessionConflict(null);
+                  handleSignOut();
+                }}
+                className="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer"
+              >
+                Sair
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* MODAL DE INTELIGÊNCIA & DASHBOARD DE CoinsAÇÃO */}
       <MiningStatsModal

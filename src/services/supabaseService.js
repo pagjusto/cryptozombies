@@ -701,3 +701,45 @@ export async function spendBalanceOnServer(
     return { ok: false, error: String(err) };
   }
 }
+
+/**
+ * Reivindica sessão única ativa no servidor para impedir login/mineração simultânea
+ */
+export async function claimActiveSessionOnServer(walletAddress, sessionToken, force = false) {
+  if (!isSupabaseConfigured || !supabase || !walletAddress || !sessionToken) return { ok: true };
+  try {
+    const { data, error } = await supabase.rpc('rpc_claim_active_session', {
+      p_wallet: walletAddress,
+      p_session_token: sessionToken,
+      p_force: Boolean(force)
+    });
+    if (error) return { ok: true }; // fallback silencioso se SQL ainda não foi aplicado
+    return data || { ok: true };
+  } catch {
+    return { ok: true };
+  }
+}
+
+export async function heartbeatActiveSessionOnServer(walletAddress, sessionToken) {
+  if (!isSupabaseConfigured || !supabase || !walletAddress || !sessionToken) return { ok: true };
+  try {
+    const { data, error } = await supabase.rpc('rpc_heartbeat_active_session', {
+      p_wallet: walletAddress,
+      p_session_token: sessionToken
+    });
+    if (error) return { ok: true };
+    return data || { ok: true };
+  } catch {
+    return { ok: true };
+  }
+}
+
+export async function releaseActiveSessionOnServer(walletAddress, sessionToken) {
+  if (!isSupabaseConfigured || !supabase || !walletAddress || !sessionToken) return;
+  try {
+    await supabase.rpc('rpc_release_active_session', {
+      p_wallet: walletAddress,
+      p_session_token: sessionToken
+    });
+  } catch {}
+}
