@@ -103,7 +103,7 @@ export default function ArmorerHireModal({
         </div>
 
         {/* CORPO DO MODAL */}
-        <div className="flex-1 overflow-y-auto no-scrollbar py-4 space-y-4">
+        <div className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar py-4 px-1 space-y-4">
           
           {/* Status do Contrato Atual */}
           <div className={`p-3 rounded-2xl border text-xs flex items-center justify-between gap-3 ${
@@ -207,7 +207,7 @@ export default function ArmorerHireModal({
               Escolha o Período de Atuação:
             </span>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 pr-1">
               {STAFF_PLANS.map(plan => {
                 const isSelected = selectedPlanId === plan.id;
                 const planCost = paymentCurrency === 'coins' ? `${plan.costCoins.toLocaleString('pt-BR')} Coins` : `$${plan.costUsdt.toFixed(2)} USDT`;
