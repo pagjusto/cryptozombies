@@ -529,8 +529,8 @@ export const SHELTER_SPECIALISTS_CONFIG = {
     armorer: { x: 678, y: 378 }
   },
   3: {
-    iris: { x: 480, y: 475 },
-    armorer: { x: 681, y: 372 }
+    iris: { x: 665, y: 430 },
+    armorer: { x: 740, y: 395 }
   }
 };
 
