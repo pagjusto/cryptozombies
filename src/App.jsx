@@ -1618,6 +1618,10 @@ export default function App() {
           if (cloudData.inventory?.gearStash) {
             setGearStash(cloudData.inventory.gearStash);
           }
+          if (cloudData.inventory?.constructionFragments !== undefined) {
+            const cf = Number(cloudData.inventory.constructionFragments) || 0;
+            setConstructionFragments(cf);
+          }
           const cloudStaff = cloudData.inventory?.inventoryChests?.staffContracts;
           if (cloudStaff) {
             if (cloudStaff.iris) {
@@ -1704,7 +1708,8 @@ export default function App() {
         await syncInventoryToSupabase(cloudAccountKey, {
           inventoryChests: { staffContracts: { iris: irisContract, armeiro: armorerContract } },
           purchasedChests,
-          gearStash
+          gearStash,
+          constructionFragments
         });
         setCloudStatus('synced');
       } catch (e) {
@@ -1713,7 +1718,7 @@ export default function App() {
     }, 4000);
 
     return () => clearTimeout(timer);
-  }, [bcoin, miners, totalInvested, studioRevenue, currentHouseId, purchasedChests, gearStash, irisContract, armorerContract, cloudAccountKey]);
+  }, [bcoin, miners, totalInvested, studioRevenue, currentHouseId, purchasedChests, gearStash, constructionFragments, irisContract, armorerContract, cloudAccountKey]);
 
   const toggleSound = () => {
     const nextState = !soundEnabled;
