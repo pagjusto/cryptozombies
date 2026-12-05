@@ -669,3 +669,35 @@ export async function fetchTreasuryOnChainBalance(
     return { ok: false, error: String(err), usdtBsc: 0, bnbBsc: 0, treasuryAddress };
   }
 }
+
+/**
+ * Debita saldo (Coins ou USDT) de forma atômica no servidor via RPC autorizada
+ */
+export async function spendBalanceOnServer(
+  walletAddress,
+  currency,
+  amount,
+  reason = 'Compra no jogo',
+  txType = 'buy_chest',
+  addInvestedUsdt = 0
+) {
+  if (!isSupabaseConfigured || !supabase || !walletAddress || !(Number(amount) > 0)) return null;
+  try {
+    const { data, error } = await supabase.rpc('rpc_spend_player_balance', {
+      p_wallet: walletAddress,
+      p_currency: currency,
+      p_amount: Number(amount),
+      p_reason: reason,
+      p_tx_type: txType,
+      p_add_invested_usdt: Number(addInvestedUsdt || 0)
+    });
+    if (error) {
+      console.warn('[Supabase] Erro em rpc_spend_player_balance:', error.message);
+      return { ok: false, error: error.message };
+    }
+    return data;
+  } catch (err) {
+    console.warn('[Supabase] Falha em spendBalanceOnServer:', err);
+    return { ok: false, error: String(err) };
+  }
+}

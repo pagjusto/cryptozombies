@@ -54,7 +54,8 @@ import {
   listHeroInMarketplaceOnServer,
   cancelMarketplaceListingOnServer,
   buyMarketplaceHeroOnServer,
-  verifyOnchainDepositOnServer
+  verifyOnchainDepositOnServer,
+  spendBalanceOnServer
 } from './services/supabaseService';
 import GameBoard from './components/GameBoard';
 import ZombieSurvivalBoard from './components/ZombieSurvivalBoard';
@@ -440,6 +441,9 @@ export default function App() {
         localStorage.setItem('crypto_miners_bcoin', next.toString());
         return next;
       });
+      if (isSupabaseConfigured && cloudAccountKey) {
+        spendBalanceOnServer(cloudAccountKey, 'coins', plan.costCoins, `Contrato Dra. Íris ${plan.durationDays}d`, 'hire_staff', 0);
+      }
     } else {
       if ((walletState?.usdtBalance || 0) < plan.costUsdt) {
         alert(`Saldo insuficiente de USDT. Você precisa de $${plan.costUsdt.toFixed(2)} USDT.`);
@@ -451,6 +455,9 @@ export default function App() {
           memo: `Contrato Dra. Íris ${plan.durationDays}d`
         });
         if (payment?.updatedState) setWalletState(payment.updatedState);
+        if (isSupabaseConfigured && cloudAccountKey) {
+          spendBalanceOnServer(cloudAccountKey, 'usdt', plan.costUsdt, `Contrato Dra. Íris ${plan.durationDays}d`, 'hire_staff', plan.costUsdt);
+        }
       } catch (err) {
         alert(err?.message || 'Transação Web3 cancelada ou falhou.');
         return false;
@@ -510,6 +517,9 @@ export default function App() {
         localStorage.setItem('crypto_miners_bcoin', next.toString());
         return next;
       });
+      if (isSupabaseConfigured && cloudAccountKey) {
+        spendBalanceOnServer(cloudAccountKey, 'coins', plan.costCoins, `Contrato Armeiro ${plan.durationDays}d`, 'hire_staff', 0);
+      }
     } else {
       if ((walletState?.usdtBalance || 0) < plan.costUsdt) {
         alert(`Saldo insuficiente de USDT. Você precisa de $${plan.costUsdt.toFixed(2)} USDT.`);
@@ -521,6 +531,9 @@ export default function App() {
           memo: `Contrato Armeiro ${plan.durationDays}d`
         });
         if (payment?.updatedState) setWalletState(payment.updatedState);
+        if (isSupabaseConfigured && cloudAccountKey) {
+          spendBalanceOnServer(cloudAccountKey, 'usdt', plan.costUsdt, `Contrato Armeiro ${plan.durationDays}d`, 'hire_staff', plan.costUsdt);
+        }
       } catch (err) {
         alert(err?.message || 'Transação Web3 cancelada ou falhou.');
         return false;
@@ -1763,6 +1776,9 @@ export default function App() {
       saveWalletState(next);
       return next;
     });
+    if (isSupabaseConfigured && cloudAccountKey) {
+      spendBalanceOnServer(cloudAccountKey, 'usdt', cost, `Compra ${chest.name || chest.id}`, 'buy_chest', cost);
+    }
 
     setIsSummonOpen(false);
     setActiveChestToOpen(chest);
@@ -1788,6 +1804,9 @@ export default function App() {
         return nextBalance;
       });
       setTotalInvested(prev => parseFloat((prev + costUsdt).toFixed(3)));
+      if (isSupabaseConfigured && cloudAccountKey) {
+        spendBalanceOnServer(cloudAccountKey, 'coins', costMiner, `Compra ${chest.name || chest.id}`, 'buy_chest', costUsdt);
+      }
     } else {
       if (!walletState.isConnected) {
         setIsWalletModalOpen(true);
