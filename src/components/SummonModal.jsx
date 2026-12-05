@@ -62,7 +62,7 @@ export default function SummonModal({
   };
 
   // 1. COMPRAR BAÚ E ENVIAR AO INVENTÁRIO (USDT OU Coins)
-  const handleBuyChest = () => {
+  const handleBuyChest = async () => {
     if (paymentCurrency === 'usdt' && !walletState.isConnected) {
       if (onOpenWalletModal) onOpenWalletModal();
       return;
@@ -73,7 +73,7 @@ export default function SummonModal({
     setIsProcessing(true);
 
     if (onBuyAndStoreChest) {
-      const result = onBuyAndStoreChest(currentChest, paymentCurrency);
+      const result = await onBuyAndStoreChest(currentChest, paymentCurrency);
       if (result) {
         setJustPurchasedChest(typeof result === 'object' ? result : {
           ...currentChest,

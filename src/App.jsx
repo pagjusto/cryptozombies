@@ -1934,7 +1934,17 @@ export default function App() {
       return next;
     });
     if (isSupabaseConfigured && cloudAccountKey) {
-      spendBalanceOnServer(cloudAccountKey, 'usdt', cost, `Compra ${chest.name || chest.id}`, 'buy_chest', cost);
+      spendBalanceOnServer(cloudAccountKey, 'usdt', cost, `Compra ${chest.name || chest.id}`, 'buy_chest', cost).then((spendRes) => {
+        if (spendRes && spendRes.ok === false) {
+          console.error('[Compra Baú USDT] Falha no servidor:', spendRes);
+        } else if (spendRes?.ok && spendRes.usdt_balance !== undefined) {
+          setWalletState(prev => {
+            const next = { ...prev, usdtBalance: Number(spendRes.usdt_balance) };
+            saveWalletState(next);
+            return next;
+          });
+        }
+      });
     }
 
     setIsSummonOpen(false);
@@ -1962,7 +1972,16 @@ export default function App() {
       });
       setTotalInvested(prev => parseFloat((prev + costUsdt).toFixed(3)));
       if (isSupabaseConfigured && cloudAccountKey) {
-        await spendBalanceOnServer(cloudAccountKey, 'coins', costMiner, `Compra ${chest.name || chest.id}`, 'buy_chest', costUsdt);
+        const spendRes = await spendBalanceOnServer(cloudAccountKey, 'coins', costMiner, `Compra ${chest.name || chest.id}`, 'buy_chest', costUsdt);
+        if (spendRes && spendRes.ok === false) {
+          console.error('[Compra Baú Coins] Falha no servidor:', spendRes);
+          alert(`Não foi possível debitar no servidor (${spendRes.error}). Dê F5 para sincronizar seu saldo real.`);
+          return false;
+        }
+        if (spendRes?.ok && spendRes.mnc_balance !== undefined) {
+          setBcoin(Number(spendRes.mnc_balance));
+          localStorage.setItem('crypto_miners_bcoin', String(spendRes.mnc_balance));
+        }
       }
     } else {
       if (!walletState.isConnected) {
