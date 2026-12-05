@@ -2654,6 +2654,8 @@ export default function App() {
               onRepairMiner={handleRepairMiner}
               onDiversifyTeam={handleDiversifyTeam}
               isIrisActive={isIrisActive}
+              irisContract={irisContract}
+              onOpenIrisHire={() => setIsIrisHireOpen(true)}
               isArmorerActive={isArmorerActive}
               armorerContract={armorerContract}
               onOpenArmorerHire={() => setIsArmorerHireOpen(true)}
