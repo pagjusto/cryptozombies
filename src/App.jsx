@@ -626,6 +626,10 @@ export default function App() {
   const [recoverySaving, setRecoverySaving] = useState(false);
   const [recoveryError, setRecoveryError] = useState('');
   const [sessionConflict, setSessionConflict] = useState(null);
+  const sessionConflictRef = useRef(null);
+  useEffect(() => {
+    sessionConflictRef.current = sessionConflict;
+  }, [sessionConflict]);
   const tabSessionIdRef = useRef(null);
   if (!tabSessionIdRef.current && typeof window !== 'undefined') {
     let tid = sessionStorage.getItem('cz_tab_session_id');
@@ -794,6 +798,7 @@ export default function App() {
     const LOCK_KEY = 'cryptozombies_active_tab_lock';
     let bc = null;
     let cancelled = false;
+    let pingTimer = null;
 
     const writeLocalLock = () => {
       try {
@@ -805,69 +810,63 @@ export default function App() {
       } catch (_) {}
     };
 
-    const checkLocalConflict = () => {
-      try {
-        const raw = localStorage.getItem(LOCK_KEY);
-        if (!raw) return false;
-        const parsed = JSON.parse(raw);
-        if (parsed?.tabId && parsed.tabId !== myTabId && (Date.now() - Number(parsed.updatedAt || 0)) < 6500) {
-          return true;
+    const startServerSession = () => {
+      if (cancelled) return;
+      writeLocalLock();
+      claimActiveSessionOnServer(cloudAccountKey, myTabId, false).then((res) => {
+        if (!cancelled && res?.ok === false && res?.error === 'session_already_active') {
+          setSessionConflict({
+            reason: 'other_device',
+            message: 'Esta conta já está conectada e minerando em outro dispositivo ou aba. Desconecte a sessão anterior para continuar aqui.'
+          });
         }
-      } catch (_) {}
-      return false;
-    };
-
-    if (checkLocalConflict()) {
-      setSessionConflict({
-        reason: 'multi_tab',
-        message: 'Já existe outra aba ativa conectada neste navegador. Desconecte ou feche a outra aba antes de continuar para evitar mineração simultânea.'
       });
-      return;
-    }
-
-    writeLocalLock();
-    claimActiveSessionOnServer(cloudAccountKey, myTabId, false).then((res) => {
-      if (!cancelled && res?.ok === false && res?.error === 'session_already_active') {
-        setSessionConflict({
-          reason: 'other_device',
-          message: 'Esta conta já está conectada e minerando em outro dispositivo ou aba. Desconecte a sessão anterior para continuar aqui.'
-        });
-      }
-    });
+    };
 
     if (typeof BroadcastChannel !== 'undefined') {
       bc = new BroadcastChannel('cryptozombies_active_tab_v1');
+      let pongReceived = false;
+
       bc.onmessage = (ev) => {
-        if (ev?.data?.type === 'FORCE_TAKEOVER' && ev?.data?.newTabId !== myTabId) {
+        const msg = ev?.data;
+        if (!msg || msg.senderTabId === myTabId) return;
+
+        if (msg.type === 'PING_ACTIVE_TAB') {
+          // Só responde PONG se esta aba estiver ativa e sem conflito
+          if (!sessionConflictRef.current) {
+            bc.postMessage({ type: 'PONG_ACTIVE_TAB', senderTabId: myTabId, targetTabId: msg.senderTabId });
+          }
+        } else if (msg.type === 'PONG_ACTIVE_TAB' && msg.targetTabId === myTabId) {
+          pongReceived = true;
+          setSessionConflict({
+            reason: 'multi_tab',
+            message: 'Já existe outra aba ativa conectada neste navegador. Desconecte ou feche a outra aba antes de continuar.'
+          });
+        } else if (msg.type === 'FORCE_TAKEOVER' && msg.newTabId !== myTabId) {
           setSessionConflict({
             reason: 'replaced',
             message: 'Outra aba assumiu a sessão ativa. Esta aba foi pausada.'
           });
         }
       };
+
+      // Pergunta se existe alguma aba realmente aberta agora (evita falso positivo de aba fechada)
+      bc.postMessage({ type: 'PING_ACTIVE_TAB', senderTabId: myTabId });
+      pingTimer = setTimeout(() => {
+        if (!cancelled && !pongReceived) {
+          startServerSession();
+        }
+      }, 250);
+    } else {
+      startServerSession();
     }
 
-    const onStorage = (e) => {
-      if (e.key === LOCK_KEY && e.newValue) {
-        try {
-          const parsed = JSON.parse(e.newValue);
-          if (parsed?.tabId && parsed.tabId !== myTabId && (Date.now() - Number(parsed.updatedAt || 0)) < 6500) {
-            setSessionConflict({
-              reason: 'multi_tab',
-              message: 'Outra aba assumiu a sessão ativa. Esta aba foi pausada para evitar mineração dupla.'
-            });
-          }
-        } catch (_) {}
-      }
-    };
-    window.addEventListener('storage', onStorage);
-
     const localHeartbeat = setInterval(() => {
-      if (!cancelled && !sessionConflict) writeLocalLock();
-    }, 2000);
+      if (!cancelled && !sessionConflictRef.current) writeLocalLock();
+    }, 3000);
 
     const serverHeartbeat = setInterval(async () => {
-      if (cancelled || sessionConflict) return;
+      if (cancelled || sessionConflictRef.current) return;
       const res = await heartbeatActiveSessionOnServer(cloudAccountKey, myTabId);
       if (!cancelled && res?.ok === false && res?.error === 'session_replaced') {
         setSessionConflict({
@@ -890,13 +889,13 @@ export default function App() {
 
     return () => {
       cancelled = true;
+      if (pingTimer) clearTimeout(pingTimer);
       clearInterval(localHeartbeat);
       clearInterval(serverHeartbeat);
-      window.removeEventListener('storage', onStorage);
       window.removeEventListener('beforeunload', handleUnload);
       if (bc) bc.close();
     };
-  }, [authUser, showGameView, cloudAccountKey, sessionConflict]);
+  }, [authUser, showGameView, cloudAccountKey]);
 
   const handleForceTakeoverSession = async () => {
     const myTabId = tabSessionIdRef.current;
