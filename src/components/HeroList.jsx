@@ -180,13 +180,20 @@ export default function HeroList({
             </div>
           </div>
 
-          <span className={`px-2.5 py-1 rounded-xl font-mono font-bold text-[10px] shrink-0 border ${
-            isIrisActive
-              ? 'bg-emerald-950/80 text-emerald-300 border-emerald-500/40'
-              : 'bg-slate-800 text-slate-400 border-slate-700'
-          }`}>
-            {isIrisActive ? 'HOSPITAL ATIVO' : 'MÉDICA INATIVA'}
-          </span>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onOpenHouseModal?.();
+            }}
+            className={`px-2.5 py-1.5 rounded-xl font-mono font-bold text-[10px] shrink-0 transition cursor-pointer flex items-center gap-1 shadow-md border ${
+              isIrisActive
+                ? 'bg-emerald-950/90 text-emerald-300 border-emerald-500/50 hover:bg-emerald-900/90'
+                : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 border-emerald-300 font-tech'
+            }`}
+          >
+            <span>{isIrisActive ? 'HOSPITAL ATIVO' : 'ATIVAR BASE'}</span>
+          </button>
         </div>
 
         {/* JOHN ARMEIRO: SALA DE ARMAS & REPARO AUTOMÁTICO */}

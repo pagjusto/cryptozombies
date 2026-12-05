@@ -938,6 +938,15 @@ export default function App() {
     localStorage.setItem('crypto_miners_bcoin', nextMnc.toString());
     setCurrentHouseId(targetTier.id);
     localStorage.setItem('crypto_miners_house', targetTier.id);
+    if (targetTier.slots > 0) {
+      const activeIris = {
+        active: true,
+        expiresAt: Date.now() + 365 * 24 * 60 * 60 * 1000,
+        planId: 'permanent'
+      };
+      saveStaffContract('iris', activeIris);
+      setIrisContract(activeIris);
+    }
     if (isSupabaseConfigured && cloudAccountKey) {
       upgradeBaseOnServer(cloudAccountKey, targetTier.id);
     }
