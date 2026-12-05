@@ -191,12 +191,13 @@ export default function HeroList({
               e.stopPropagation();
               (onOpenIrisHire || onOpenHouseModal)?.();
             }}
-            className={`px-2.5 py-1.5 rounded-xl font-mono font-bold text-[10px] shrink-0 transition cursor-pointer flex items-center gap-1 shadow-md border ${
+            className={`px-2.5 py-1.5 rounded-xl font-mono font-bold text-[10px] shrink-0 transition cursor-pointer flex items-center gap-1.5 shadow-md border ${
               isIrisActive
                 ? 'bg-emerald-950/90 text-emerald-300 border-emerald-500/50 hover:bg-emerald-900/90'
                 : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 border-emerald-300 font-tech animate-pulse'
             }`}
           >
+            <HeartPulse size={11} className={isIrisActive ? 'text-emerald-400' : 'text-slate-950'} />
             <span>{isIrisActive ? `ENFERMARIA (${irisDaysLeft}d)` : 'CONTRATAR'}</span>
           </button>
         </div>
