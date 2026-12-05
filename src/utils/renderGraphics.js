@@ -127,7 +127,7 @@ export function initBillboard(onLoaded) {
     billboardImg = img;
     billboardLoaded = true;
 
-    // Pré-renderiza a silhueta retangular oficial do outdoor para projeção fiel da sombra no gramado
+    // Pré-renderiza a silhueta retangular oficial do outdoor (com blur já pré-assado uma única vez)
     try {
       const sCanvas = document.createElement('canvas');
       const w = img.naturalWidth || 633;
@@ -140,7 +140,19 @@ export function initBillboard(onLoaded) {
         sCtx.globalCompositeOperation = 'source-in';
         sCtx.fillStyle = 'rgba(6, 20, 8, 0.72)';
         sCtx.fillRect(0, 0, w, h);
-        billboardShadowCanvas = sCanvas;
+
+        // Pré-aplica o blur suave no offscreen canvas uma única vez (evita ctx.filter a 60fps)
+        const blurCanvas = document.createElement('canvas');
+        blurCanvas.width = w;
+        blurCanvas.height = h;
+        const bCtx = blurCanvas.getContext('2d');
+        if (bCtx) {
+          if (bCtx.filter !== undefined) bCtx.filter = 'blur(2px)';
+          bCtx.drawImage(sCanvas, 0, 0);
+          billboardShadowCanvas = blurCanvas;
+        } else {
+          billboardShadowCanvas = sCanvas;
+        }
       }
     } catch (e) {}
 
@@ -377,12 +389,16 @@ export function drawContinuousCaveFloor(ctx, width, height, mine, now, isBossAli
     // 1.2 TORRE DE VIGIA E ALARME DE SIRENE ("exatamente nesse local coloque essa torre , sem que ela fique sobre o muro")
     drawSirenTower(ctx, now, isBossAlive);
 
-    // Efeito suave de luz solar e calor na cidade
-    const sunPulse = Math.sin((now || 0) * 0.002) * 0.03 + 0.97;
-    const sunGlow = ctx.createRadialGradient(width * 0.5, height * 0.3, 80, width * 0.5, height * 0.3, width * 0.85);
-    sunGlow.addColorStop(0, `rgba(255, 255, 230, ${0.05 * sunPulse})`);
-    sunGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = sunGlow;
+    // Efeito suave de luz solar (gradiente cacheado para evitar alocação por frame)
+    if (!drawContinuousCaveFloor._sunGlow || drawContinuousCaveFloor._sunW !== width || drawContinuousCaveFloor._sunH !== height) {
+      const g = ctx.createRadialGradient(width * 0.5, height * 0.3, 80, width * 0.5, height * 0.3, width * 0.85);
+      g.addColorStop(0, 'rgba(255, 255, 230, 0.05)');
+      g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      drawContinuousCaveFloor._sunGlow = g;
+      drawContinuousCaveFloor._sunW = width;
+      drawContinuousCaveFloor._sunH = height;
+    }
+    ctx.fillStyle = drawContinuousCaveFloor._sunGlow;
     ctx.fillRect(0, 0, width, height);
     return;
   }
@@ -993,10 +1009,6 @@ export function drawBillboard(ctx, now) {
   ctx.translate(sX, sY);
   ctx.rotate(sRotRad);
   ctx.transform(sScaleX, sSkewY, sSkewX, sScaleY, 0, 0);
-
-  if (sBlur > 0 && ctx.filter !== undefined) {
-    ctx.filter = `blur(${sBlur}px)`;
-  }
   ctx.globalAlpha = sOpacity;
 
   if (billboardShadowCanvas) {

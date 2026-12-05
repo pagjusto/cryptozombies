@@ -297,9 +297,9 @@ function drawBaseInfirmaryAndPatients(ctx, state, now) {
 
     ctx.save();
     ctx.font = 'bold 9px monospace';
+    ctx.fillStyle = `rgba(3, 105, 161, ${zAlpha * 0.8})`;
+    ctx.fillText('zZ', headCanvasX - 3, headCanvasY + 1);
     ctx.fillStyle = `rgba(186, 230, 253, ${zAlpha})`;
-    ctx.shadowColor = '#0369a1';
-    ctx.shadowBlur = 3;
     ctx.fillText('zZ', headCanvasX - 4, headCanvasY);
     ctx.restore();
 
@@ -1071,9 +1071,16 @@ export default function GameBoard({
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
 
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const logicalWidth = CITY_GRID_COLS * CITY_TILE_SIZE; // 19 * 76 = 1444 (cobre 100% do mapa)
     const logicalHeight = CITY_GRID_ROWS * CITY_TILE_SIZE; // 14 * 76 = 1064 (cobre 100% do mapa)
+
+    const cachedVignette = ctx.createRadialGradient(
+      logicalWidth / 2, logicalHeight / 2, logicalWidth * 0.40,
+      logicalWidth / 2, logicalHeight / 2, logicalWidth * 0.75
+    );
+    cachedVignette.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    cachedVignette.addColorStop(1, 'rgba(15, 23, 42, 0.22)');
 
     canvas.width = logicalWidth * dpr;
     canvas.height = logicalHeight * dpr;
@@ -2549,14 +2556,8 @@ export default function GameBoard({
         drawMinerCharacter(ctx, mx, my, miner, classInfo, now, swingProgress, faceDir, minerIndex);
       });
 
-      // Vinheta suave atmosférica para exaltar o visual da cidade
-      const vignette = ctx.createRadialGradient(
-        logicalWidth / 2, logicalHeight / 2, logicalWidth * 0.40,
-        logicalWidth / 2, logicalHeight / 2, logicalWidth * 0.75
-      );
-      vignette.addColorStop(0, 'rgba(0, 0, 0, 0)');
-      vignette.addColorStop(1, 'rgba(15, 23, 42, 0.22)');
-      ctx.fillStyle = vignette;
+      // Vinheta suave atmosférica para exaltar o visual da cidade (gradiente pré-alocado)
+      ctx.fillStyle = cachedVignette;
       ctx.fillRect(0, 0, logicalWidth, logicalHeight);
 
       // Gestão suave da névoa verde atmosférica enquanto o Boss estiver vivo no mapa
@@ -2577,17 +2578,20 @@ export default function GameBoard({
         drawBossGreenFog(ctx, logicalWidth, logicalHeight, state.bossFogAlpha, now, bossEnemy);
       }
 
-      state.floatTexts.forEach(ft => {
+      if (state.floatTexts.length > 0) {
         ctx.save();
         ctx.font = 'bold 13px monospace';
-        ctx.fillStyle = ft.color;
-        ctx.globalAlpha = Math.max(0, ft.opacity);
         ctx.textAlign = 'center';
-        ctx.shadowColor = '#000000';
-        ctx.shadowBlur = 6;
-        ctx.fillText(ft.text, ft.x, ft.y);
+        for (let i = 0; i < state.floatTexts.length; i++) {
+          const ft = state.floatTexts[i];
+          ctx.globalAlpha = Math.max(0, ft.opacity);
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.85)';
+          ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+        }
         ctx.restore();
-      });
+      }
 
       // MÁSCARA INTERATIVA DE DESENHO E EDIÇÃO DE BLOQUEIOS NO MAPA
       if (editorPropsRef.current.isCollisionEditorOpen) {
