@@ -409,7 +409,7 @@ export default function App() {
 
   // Casa dos mineradores (House System - sistema próprio de mineração e abrigos)
   const [currentHouseId, setCurrentHouseId] = useState(() => {
-    const savedHouseId = localStorage.getItem('crypto_miners_house') || 'basic';
+    const savedHouseId = localStorage.getItem('crypto_miners_house') || 'none';
     return resolveHouseTier(savedHouseId).id;
   });
   const [isHouseOpen, setIsHouseOpen] = useState(false);
@@ -629,6 +629,26 @@ export default function App() {
     } finally {
       setAuthUser(null);
       setShowGameView(false);
+      // Limpa estado local da conta anterior para não vazar heróis/saldos ao trocar de conta
+      setBcoin(0);
+      setMiners([]);
+      setTotalInvested(0);
+      setCurrentHouseId('none');
+      setPurchasedChests([]);
+      setGearStash([]);
+      const resetStaff = { active: false, expiresAt: 0 };
+      setIrisContract(resetStaff);
+      setArmorerContract(resetStaff);
+      [
+        'crypto_miners_bcoin',
+        'crypto_miners_team',
+        'crypto_miners_invested',
+        'crypto_miners_house',
+        'crypto_miners_staff_iris',
+        'crypto_miners_staff_armeiro',
+        'crypto_miners_chests',
+        'crypto_miners_gear_stash'
+      ].forEach((k) => localStorage.removeItem(k));
     }
   };
 
@@ -1322,6 +1342,10 @@ export default function App() {
               return sanitized;
             });
             setMiners(mergedCloudHeroes);
+          } else {
+            // Conta sem heróis no banco não deve herdar equipe residual do localStorage
+            setMiners([]);
+            localStorage.setItem('crypto_miners_team', '[]');
           }
           if (cloudData.inventory?.purchasedChests) {
             setPurchasedChests(cloudData.inventory.purchasedChests);
