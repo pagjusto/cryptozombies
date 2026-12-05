@@ -60,75 +60,98 @@ export default function ChestOpeningModal({
     return names[Math.floor(Math.random() * names.length)];
   };
 
+  const buildSingleHero = (indexOffset = 0, isBonus = false) => {
+    const selectedRarity = rollHeroRarity(chest.id, isBonus, config);
+    let matchingClasses = MINER_ROSTER.filter(m => m.rarity === selectedRarity);
+    if (matchingClasses.length === 0) matchingClasses = MINER_ROSTER;
+    const pickedRoster = matchingClasses[Math.floor(Math.random() * matchingClasses.length)];
+
+    const attr = config.rarityAttributes[selectedRarity] || config.rarityAttributes.common;
+    const rolledPower = parseFloat((attr.basePowerMin + Math.random() * (attr.basePowerMax - attr.basePowerMin)).toFixed(1));
+    const rolledCoins = parseFloat((attr.coinsPerHourMin + Math.random() * (attr.coinsPerHourMax - attr.coinsPerHourMin)).toFixed(3));
+
+    return {
+      id: `miner-${Date.now()}-${indexOffset}-${Math.floor(Math.random() * 1000)}`,
+      name: `${pickedRoster.name} #${Math.floor(Math.random() * 900 + 100)}`,
+      heroId: pickedRoster.heroId || pickedRoster.id.replace('class_', ''),
+      classId: pickedRoster.classId || pickedRoster.id.replace('class_', ''),
+      className: pickedRoster.title || pickedRoster.role,
+      weaponId: pickedRoster.weaponId || 'assault-rifle',
+      spriteIndex: pickedRoster.spriteIndex ?? 0,
+      rarity: selectedRarity,
+      rarityName: pickedRoster.badge,
+      power: rolledPower,
+      speed: pickedRoster.baseSpeed || 1.2,
+      coinsPerHour: rolledCoins,
+      maxStamina: attr.maxEnergy || 100,
+      currentStamina: attr.maxEnergy || 100,
+      energyDrainRate: attr.energyDrainPerMinute || 1.0,
+      durability: 100,
+      status: 'reserve',
+      firstCombatAt: null,
+      x: Math.floor(Math.random() * 3 + 1),
+      y: Math.floor(Math.random() * 3 + 1),
+      avatar: pickedRoster.avatar,
+      image: pickedRoster.image || `/assets/heroes/${pickedRoster.heroId}.png`,
+      color: pickedRoster.color,
+      passiveTrait: pickedRoster.passiveTrait
+    };
+  };
+
   const executeRollAndReveal = (isBonus = false) => {
     setIsOpening(true);
 
     setTimeout(() => {
       sfx.playLevelUp();
-      const mintedBatch = [];
-
-      for (let i = 0; i < heroesToMint; i++) {
-        // Sorteio individual e independente de raridade por herói
-        const selectedRarity = rollHeroRarity(chest.id, isBonus, config);
-
-        let matchingClasses = MINER_ROSTER.filter(m => m.rarity === selectedRarity);
-        if (matchingClasses.length === 0) matchingClasses = MINER_ROSTER;
-        const pickedRoster = matchingClasses[Math.floor(Math.random() * matchingClasses.length)];
-
-        const attr = config.rarityAttributes[selectedRarity] || config.rarityAttributes.common;
-        const rolledPower = parseFloat((attr.basePowerMin + Math.random() * (attr.basePowerMax - attr.basePowerMin)).toFixed(1));
-        const rolledCoins = parseFloat((attr.coinsPerHourMin + Math.random() * (attr.coinsPerHourMax - attr.coinsPerHourMin)).toFixed(3));
-
-        mintedBatch.push({
-          id: 'miner-' + Date.now() + '-' + i,
-          name: `${pickedRoster.name} #${Math.floor(Math.random() * 900 + 100)}`,
-          heroId: pickedRoster.heroId || pickedRoster.id.replace('class_', ''),
-          classId: pickedRoster.classId || pickedRoster.id.replace('class_', ''),
-          className: pickedRoster.title || pickedRoster.role,
-          weaponId: pickedRoster.weaponId || 'assault-rifle',
-          spriteIndex: pickedRoster.spriteIndex ?? 0,
-          rarity: selectedRarity,
-          rarityName: pickedRoster.badge,
-          power: rolledPower,
-          speed: pickedRoster.baseSpeed || 1.2,
-          coinsPerHour: rolledCoins,
-          maxStamina: attr.maxEnergy || 100,
-          currentStamina: attr.maxEnergy || 100,
-          energyDrainRate: attr.energyDrainPerMinute || 1.0,
-          durability: 100,
-          status: 'reserve',
-          firstCombatAt: null,
-          x: Math.floor(Math.random() * 3 + 1),
-          y: Math.floor(Math.random() * 3 + 1),
-          avatar: pickedRoster.avatar,
-          image: pickedRoster.image || `/assets/heroes/${pickedRoster.heroId}.png`,
-          color: pickedRoster.color,
-          passiveTrait: pickedRoster.passiveTrait
-        });
-      }
+      const prevList = Array.isArray(revealedHeroes) ? revealedHeroes : [];
+      const newHero = buildSingleHero(prevList.length, isBonus);
+      const updatedList = [...prevList, newHero];
 
       confetti({
-        particleCount: isBonus ? 160 : (heroesToMint >= 10 ? 140 : 80),
+        particleCount: isBonus ? 140 : 80,
         spread: 80,
         origin: { y: 0.55 },
         colors: isBonus ? ['#22c55e', '#fbbf24', '#a855f7', '#ffffff'] : ['#f59e0b', '#38bdf8', '#ffffff']
       });
 
-      setRevealedHeroes(mintedBatch);
-      setRevealIndex(0);
+      setRevealedHeroes(updatedList);
+      setRevealIndex(updatedList.length - 1);
       setShowSummary(false);
       setUsedAdBonus(isBonus);
       setIsOpening(false);
 
       if (onHeroesMinted) {
-        onHeroesMinted(mintedBatch, isBonus, chest);
+        // Consome o baú do inventário somente no 1º herói da sequência
+        onHeroesMinted([newHero], isBonus, prevList.length === 0 ? chest : null);
       }
-    }, 1000);
+    }, 650);
+  };
+
+  const handleOpenRemainingWithoutAd = () => {
+    const prevList = Array.isArray(revealedHeroes) ? revealedHeroes : [];
+    const remaining = Math.max(0, heroesToMint - prevList.length);
+    if (remaining === 0) {
+      setShowSummary(true);
+      return;
+    }
+    const batch = [];
+    for (let i = 0; i < remaining; i++) {
+      batch.push(buildSingleHero(prevList.length + i, false));
+    }
+    const updatedList = [...prevList, ...batch];
+    setRevealedHeroes(updatedList);
+    setShowSummary(true);
+    setUsedAdBonus(false);
+    sfx.playLevelUp();
+    if (onHeroesMinted) {
+      onHeroesMinted(batch, false, prevList.length === 0 ? chest : null);
+    }
   };
 
   // 1. OPÇÃO A — ABERTURA NORMAL (Sem Anúncio)
   const handleNormalOpen = () => {
     if (isOpening) return;
+    setAwaitingNextChoice(false);
     executeRollAndReveal(false);
   };
 
@@ -140,10 +163,11 @@ export default function ChestOpeningModal({
 
   const handleAdRewardCompleted = () => {
     setIsAdModalOpen(false);
+    setAwaitingNextChoice(false);
     // Registra transação de anúncio concluída no Fundo de Sustentabilidade
     recordAdTransaction({
       type: 'chest_bonus',
-      benefitDescription: `Bônus de Probabilidades no Baú ${chestConfig.name} (${heroesToMint} heróis)`,
+      benefitDescription: `Bônus de Probabilidades no Baú ${chestConfig.name} (${(revealedHeroes?.length || 0) + 1}/${heroesToMint})`,
       chestType: chest.id,
       status: 'completed',
       estimatedRevenueUsd: 0.025
@@ -152,29 +176,34 @@ export default function ChestOpeningModal({
     executeRollAndReveal(true);
   };
 
+  const [awaitingNextChoice, setAwaitingNextChoice] = useState(false);
+
   const handleCloseAll = () => {
+    // Se já começou a abrir e fechar antes do fim, garante que os restantes não sejam perdidos
+    const prevList = Array.isArray(revealedHeroes) ? revealedHeroes : [];
+    if (prevList.length > 0 && prevList.length < heroesToMint) {
+      const remaining = heroesToMint - prevList.length;
+      const restBatch = [];
+      for (let i = 0; i < remaining; i++) {
+        restBatch.push(buildSingleHero(prevList.length + i, false));
+      }
+      if (onHeroesMinted) {
+        onHeroesMinted(restBatch, false, null);
+      }
+    }
     setRevealedHeroes(null);
     setRevealIndex(0);
     setShowSummary(false);
+    setAwaitingNextChoice(false);
     setIsOpening(false);
     onClose();
   };
 
   const handleNextReveal = () => {
     if (!revealedHeroes) return;
-    if (revealIndex + 1 < revealedHeroes.length) {
-      const nextIdx = revealIndex + 1;
-      setRevealIndex(nextIdx);
-      sfx.playMineAction();
-      const nextHero = revealedHeroes[nextIdx];
-      if (nextHero && ['super_rare', 'epic', 'legendary', 'super_legend'].includes(nextHero.rarity)) {
-        confetti({
-          particleCount: 90,
-          spread: 70,
-          origin: { y: 0.55 },
-          colors: [nextHero.color || '#fbbf24', '#ffffff']
-        });
-      }
+    if (revealedHeroes.length < heroesToMint) {
+      // Volta para a tela de escolha (Normal vs Anúncio) para o próximo herói
+      setAwaitingNextChoice(true);
     } else {
       setShowSummary(true);
     }
@@ -196,10 +225,10 @@ export default function ChestOpeningModal({
           </button>
 
           {/* TELA DE REVELAÇÃO DOS HERÓIS APÓS ABERTURA */}
-          {revealedHeroes ? (
-            !showSummary && revealedHeroes.length > 1 ? (() => {
-              const currentHero = revealedHeroes[revealIndex] || revealedHeroes[0];
-              const isLast = revealIndex + 1 >= revealedHeroes.length;
+          {revealedHeroes && !awaitingNextChoice ? (
+            !showSummary && heroesToMint > 1 ? (() => {
+              const currentHero = revealedHeroes[revealIndex] || revealedHeroes[revealedHeroes.length - 1];
+              const isLast = revealedHeroes.length >= heroesToMint;
               return (
                 <div className="py-2 flex flex-col items-center justify-between h-full animate-scaleUp text-center space-y-4">
                   <div>
@@ -211,7 +240,7 @@ export default function ChestOpeningModal({
                       {usedAdBonus ? '✦ BÔNUS PUBLICITÁRIO APLICADO! 🍀 ✦' : '✦ REVELANDO COMBATENTE ✦'}
                     </span>
                     <h3 className="font-arcade text-sm sm:text-base text-white">
-                      HERÓI {revealIndex + 1} DE {revealedHeroes.length}
+                      HERÓI {revealedHeroes.length} DE {heroesToMint}
                     </h3>
                   </div>
 
@@ -268,16 +297,18 @@ export default function ChestOpeningModal({
                     >
                       <span>
                         {isLast
-                          ? `VER RESUMO (${revealedHeroes.length}/${revealedHeroes.length})`
-                          : `PRÓXIMO HERÓI (${revealIndex + 2}/${revealedHeroes.length}) →`}
+                          ? `VER RESUMO (${revealedHeroes.length}/${heroesToMint})`
+                          : `ABRIR PRÓXIMO (${revealedHeroes.length + 1}/${heroesToMint}) →`}
                       </span>
                     </button>
-                    <button
-                      onClick={() => setShowSummary(true)}
-                      className="py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-tech text-xs font-bold transition cursor-pointer"
-                    >
-                      Pular para Resumo
-                    </button>
+                    {!isLast && (
+                      <button
+                        onClick={handleOpenRemainingWithoutAd}
+                        className="py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-tech text-xs font-bold transition cursor-pointer"
+                      >
+                        Abrir Restantes (Sem Ad)
+                      </button>
+                    )}
                   </div>
                 </div>
               );
@@ -389,7 +420,9 @@ export default function ChestOpeningModal({
                       {chest.name || chestConfig.name}
                     </h3>
                     <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold font-mono text-[10px] border border-amber-500/40">
-                      {heroesToMint} {heroesToMint === 1 ? 'HERÓI' : 'HERÓIS'}
+                      {heroesToMint > 1
+                        ? `HERÓI ${(revealedHeroes?.length || 0) + 1} DE ${heroesToMint}`
+                        : '1 HERÓI'}
                     </span>
                     {chest.currency && (
                       <span className="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-bold font-mono text-[10px] border border-slate-700">
