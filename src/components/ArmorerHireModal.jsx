@@ -122,7 +122,9 @@ export default function ArmorerHireModal({
                 <span className="text-[11px] opacity-80 block">
                   {isCurrentlyActive 
                     ? `Contrato ativo com ${daysRemaining} dia(s) restantes de ${isIris ? 'atendimento médico.' : 'reparos automáticos.'}`
-                    : 'Contrate o Armeiro para manter as armas dos 15 heróis 100% operantes sem interrupções.'}
+                    : (isIris
+                        ? 'Contrate a Dra. Íris para resgatar feridos automaticamente e gerenciar a recuperação nos leitos.'
+                        : 'Contrate o Armeiro para manter as armas dos 15 heróis 100% operantes sem interrupções.')}
                 </span>
               </div>
             </div>
@@ -133,20 +135,39 @@ export default function ArmorerHireModal({
             )}
           </div>
 
-          {/* Benefícios Oficiais da Sala de Armas */}
+          {/* Benefícios Oficiais */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-left">
-            <div className="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 text-[11px]">
-              <span className="text-amber-400 font-bold block mb-0.5">⚡ Reparo 100% Automático</span>
-              <span className="text-slate-400">Quando a arma atinge 0%, o Armeiro restaura para 100% no mesmo segundo.</span>
-            </div>
-            <div className="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 text-[11px]">
-              <span className="text-amber-400 font-bold block mb-0.5">🚫 Sem Anúncios de Reparo</span>
-              <span className="text-slate-400">Dispensa pausas manuais e cliques em anúncios para afiação de armas.</span>
-            </div>
-            <div className="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 text-[11px]">
-              <span className="text-amber-400 font-bold block mb-0.5">📈 Mineração 24/7 sem Queda</span>
-              <span className="text-slate-400">Garante taxa ininterrupta da equipe mesmo se você estiver dormindo.</span>
-            </div>
+            {isIris ? (
+              <>
+                <div className="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 text-[11px]">
+                  <span className="text-emerald-400 font-bold block mb-0.5">💉 Resgate Automático</span>
+                  <span className="text-slate-400">Quando um combatente fica ferido, a Dra. Íris recolhe e interna nos leitos na hora.</span>
+                </div>
+                <div className="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 text-[11px]">
+                  <span className="text-emerald-400 font-bold block mb-0.5">🛏️ Gestão da Enfermaria</span>
+                  <span className="text-slate-400">Utiliza os leitos da sua Base para restaurar 100% da vida (PV) da equipe.</span>
+                </div>
+                <div className="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 text-[11px]">
+                  <span className="text-emerald-400 font-bold block mb-0.5">🔄 Revezamento Contínuo</span>
+                  <span className="text-slate-400">Sobreviventes curados voltam para a reserva prontos para voltar ao combate.</span>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 text-[11px]">
+                  <span className="text-amber-400 font-bold block mb-0.5">⚡ Reparo 100% Automático</span>
+                  <span className="text-slate-400">Quando a arma atinge 0%, o Armeiro restaura para 100% no mesmo segundo.</span>
+                </div>
+                <div className="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 text-[11px]">
+                  <span className="text-amber-400 font-bold block mb-0.5">🚫 Sem Anúncios de Reparo</span>
+                  <span className="text-slate-400">Dispensa pausas manuais e cliques em anúncios para afiação de armas.</span>
+                </div>
+                <div className="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 text-[11px]">
+                  <span className="text-amber-400 font-bold block mb-0.5">📈 Mineração 24/7 sem Queda</span>
+                  <span className="text-slate-400">Garante taxa ininterrupta da equipe mesmo se você estiver dormindo.</span>
+                </div>
+              </>
+            )}
           </div>
 
           {/* Seleção de Moeda de Pagamento */}
@@ -174,7 +195,7 @@ export default function ArmorerHireModal({
                       : 'text-slate-400 hover:text-white'
                   }`}
                 >
-                  💵 USDT (1 MNC = $0,01)
+                  💵 USDT (1 Coin = $0,01)
                 </button>
               </div>
             </div>
@@ -263,7 +284,11 @@ export default function ArmorerHireModal({
               }`}
             >
               <Sparkles size={13} className="fill-slate-950" />
-              <span>{isCurrentlyActive ? 'RENOVAR JOHN ARMEIRO' : 'CONTRATAR JOHN ARMEIRO'}</span>
+              <span>
+                {isCurrentlyActive
+                  ? (isIris ? 'RENOVAR DRA. ÍRIS' : 'RENOVAR JOHN ARMEIRO')
+                  : (isIris ? 'CONTRATAR DRA. ÍRIS' : 'CONTRATAR JOHN ARMEIRO')}
+              </span>
             </button>
           </div>
         </div>
