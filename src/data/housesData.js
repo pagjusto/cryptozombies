@@ -44,7 +44,7 @@ export const HOUSE_TIERS = [
     level: 3,
     name: 'Base Avançada',
     icon: '🏠',
-    image: '/assets/bases/base_advanced.png',
+    image: '/assets/bases/base_advanced.png?v=2',
     slots: 15,
     recoverySpeedPct: 150,
     fragmentCost: 40,
