@@ -731,39 +731,55 @@ export function drawMinerCharacter(ctx, mx, my, miner, classInfo, now, swingProg
     ctx.stroke();
   }
 
-  // Aura Radiante Oficial da Raridade no Solo e no Tronco (apenas para heróis com raridade colorida)
+  // Aura Radiante Oficial da Raridade no Solo e no Tronco (cacheada em offscreen canvas para 60fps liso)
   if (rarityConfig.hasBorderColor !== false && rarityConfig.auraColor && rarityConfig.auraColor !== 'transparent') {
     const pulse = 0.88 + Math.sin(now * 0.005 + minerIndex * 1.3) * 0.12;
     const auraColor = rarityConfig.color;
+    const auraCache = (drawMinerCharacter._auraCache = drawMinerCharacter._auraCache || new Map());
+    let auraPair = auraCache.get(auraColor);
+    if (!auraPair && typeof document !== 'undefined') {
+      const gCanvas = document.createElement('canvas');
+      gCanvas.width = 48; gCanvas.height = 48;
+      const gCtx = gCanvas.getContext('2d');
+      if (gCtx) {
+        const gg = gCtx.createRadialGradient(24, 24, 2, 24, 24, 22);
+        gg.addColorStop(0, rarityConfig.auraColor || `${auraColor}88`);
+        gg.addColorStop(0.5, `${auraColor}40`);
+        gg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        gCtx.fillStyle = gg;
+        gCtx.fillRect(0, 0, 48, 48);
+      }
+      const bCanvas = document.createElement('canvas');
+      bCanvas.width = 48; bCanvas.height = 48;
+      const bCtx = bCanvas.getContext('2d');
+      if (bCtx) {
+        const bg = bCtx.createRadialGradient(24, 24, 3, 24, 24, 22);
+        bg.addColorStop(0, `${auraColor}38`);
+        bg.addColorStop(0.6, `${auraColor}15`);
+        bg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        bCtx.fillStyle = bg;
+        bCtx.fillRect(0, 0, 48, 48);
+      }
+      auraPair = { gCanvas, bCanvas };
+      auraCache.set(auraColor, auraPair);
+    }
 
-    // Halo no piso sob os pés do herói
-    const groundGrad = ctx.createRadialGradient(0, 13, 2, 0, 13, 19 * pulse);
-    groundGrad.addColorStop(0, rarityConfig.auraColor || `${auraColor}88`);
-    groundGrad.addColorStop(0.5, `${auraColor}40`);
-    groundGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = groundGrad;
-    ctx.beginPath();
-    ctx.ellipse(0, 13, 19 * pulse, 7.5 * pulse, 0, 0, Math.PI * 2);
-    ctx.fill();
+    if (auraPair) {
+      // Halo no piso sob os pés do herói
+      ctx.drawImage(auraPair.gCanvas, -19 * pulse, 13 - 7.5 * pulse, 38 * pulse, 15 * pulse);
 
-    // Anel sutil de energia cintilante no chão
-    ctx.strokeStyle = auraColor;
-    ctx.lineWidth = 1.2;
-    ctx.globalAlpha = 0.45 * pulse;
-    ctx.beginPath();
-    ctx.ellipse(0, 13, 15 * pulse, 5.8 * pulse, 0, 0, Math.PI * 2);
-    ctx.stroke();
+      // Anel sutil de energia cintilante no chão
+      ctx.strokeStyle = auraColor;
+      ctx.lineWidth = 1.2;
+      ctx.globalAlpha = 0.45 * pulse;
+      ctx.beginPath();
+      ctx.ellipse(0, 13, 15 * pulse, 5.8 * pulse, 0, 0, Math.PI * 2);
+      ctx.stroke();
 
-    // Halo esférico ambiente ao redor do corpo
-    ctx.globalAlpha = 1.0;
-    const bodyGrad = ctx.createRadialGradient(0, -2, 3, 0, -2, 22 * pulse);
-    bodyGrad.addColorStop(0, `${auraColor}38`);
-    bodyGrad.addColorStop(0.6, `${auraColor}15`);
-    bodyGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = bodyGrad;
-    ctx.beginPath();
-    ctx.arc(0, -2, 22 * pulse, 0, Math.PI * 2);
-    ctx.fill();
+      // Halo esférico ambiente ao redor do corpo
+      ctx.globalAlpha = 1.0;
+      ctx.drawImage(auraPair.bCanvas, -22 * pulse, -2 - 22 * pulse, 44 * pulse, 44 * pulse);
+    }
   }
 
   ctx.restore();
@@ -834,11 +850,10 @@ export function drawMinerCharacter(ctx, mx, my, miner, classInfo, now, swingProg
   if (miner.status === 'sleep') {
     const floatY = Math.sin(now * 0.005) * 3;
     ctx.font = 'bold 12px var(--font-arcade, monospace)';
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.85)';
+    ctx.fillText('Zzz', 17, -33 + floatY);
     ctx.fillStyle = '#38bdf8';
-    ctx.shadowColor = '#000000';
-    ctx.shadowBlur = 4;
     ctx.fillText('Zzz', 16, -34 + floatY);
-    ctx.shadowColor = 'transparent';
   }
 
   // 5. Barra de Estamina Nítida com Contorno Escuro (oculta para especialistas estacionados e heróis nos leitos)
@@ -863,13 +878,12 @@ export function drawMinerCharacter(ctx, mx, my, miner, classInfo, now, swingProg
   const stars = miner.stars || 1;
   if (stars > 1) {
     ctx.font = 'bold 9px var(--font-arcade, monospace)';
-    ctx.fillStyle = '#fbbf24';
     ctx.textAlign = 'center';
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
-    ctx.shadowBlur = 3;
     const starStr = '★'.repeat(stars);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.85)';
+    ctx.fillText(starStr, 1, -46);
+    ctx.fillStyle = '#fbbf24';
     ctx.fillText(starStr, 0, -47);
-    ctx.shadowColor = 'transparent';
   }
 
   // 7. Cruz vermelha piscando sobre heróis feridos aguardando resgate

@@ -673,16 +673,24 @@ export function drawEnemyCharacter(ctx, enemy, now) {
     const auraRx = 92 * auraPulse;
     const auraRy = 72 * auraPulse;
 
-    // Centrada no torso (y = -3), emanando estritamente por TRÁS do sprite opaco do Boss
-    const bodyAura = ctx.createRadialGradient(0, -3, 4, 0, -3, auraRx);
-    bodyAura.addColorStop(0, 'rgba(126, 34, 206, 0.55)');
-    bodyAura.addColorStop(0.38, 'rgba(147, 51, 234, 0.38)');
-    bodyAura.addColorStop(0.72, 'rgba(34, 197, 94, 0.25)');
-    bodyAura.addColorStop(1, 'rgba(21, 128, 61, 0)');
-    ctx.fillStyle = bodyAura;
-    ctx.beginPath();
-    ctx.ellipse(0, -3, auraRx, auraRy, 0, 0, Math.PI * 2);
-    ctx.fill();
+    if (!drawEnemyCharacter._bossAuraCanvas && typeof document !== 'undefined') {
+      const bc = document.createElement('canvas');
+      bc.width = 192; bc.height = 192;
+      const bCtx = bc.getContext('2d');
+      if (bCtx) {
+        const g = bCtx.createRadialGradient(96, 96, 4, 96, 96, 92);
+        g.addColorStop(0, 'rgba(126, 34, 206, 0.55)');
+        g.addColorStop(0.38, 'rgba(147, 51, 234, 0.38)');
+        g.addColorStop(0.72, 'rgba(34, 197, 94, 0.25)');
+        g.addColorStop(1, 'rgba(21, 128, 61, 0)');
+        bCtx.fillStyle = g;
+        bCtx.fillRect(0, 0, 192, 192);
+      }
+      drawEnemyCharacter._bossAuraCanvas = bc;
+    }
+    if (drawEnemyCharacter._bossAuraCanvas) {
+      ctx.drawImage(drawEnemyCharacter._bossAuraCanvas, -auraRx, -3 - auraRy, auraRx * 2, auraRy * 2);
+    }
     ctx.restore();
   }
 
@@ -800,19 +808,16 @@ export function drawEnemyCharacter(ctx, enemy, now) {
     ctx.fillStyle = 'rgba(0, 0, 0, 0.85)';
     ctx.fillRect(barX - 1, barY - 1, barW + 2, barH + 2);
 
-    // Gradiente de vida do Boss (Vermelho a Dourado)
-    const grad = ctx.createLinearGradient(barX, 0, barX + barW, 0);
-    grad.addColorStop(0, '#ef4444');
-    grad.addColorStop(1, '#f59e0b');
-    ctx.fillStyle = grad;
+    // Barra de vida do Boss
+    ctx.fillStyle = hpRatio > 0.35 ? '#ef4444' : '#f59e0b';
     ctx.fillRect(barX, barY, barW * hpRatio, barH);
 
     // Tag '💀 BOSS' (REGRA OFICIAL DO USUÁRIO: "remova a descrição de 30/30 do boss")
     ctx.font = 'bold 8.5px var(--font-arcade, sans-serif)';
-    ctx.fillStyle = '#fca5a5';
     ctx.textAlign = 'center';
-    ctx.shadowColor = '#000000';
-    ctx.shadowBlur = 4;
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.9)';
+    ctx.fillText('💀 BOSS', px + 1, barY - 2);
+    ctx.fillStyle = '#fca5a5';
     ctx.fillText('💀 BOSS', px, barY - 3);
     ctx.restore();
   } else if (hpRatio < 1.0) {

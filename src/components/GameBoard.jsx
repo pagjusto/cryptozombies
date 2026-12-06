@@ -242,10 +242,7 @@ function drawBaseInfirmaryAndPatients(ctx, state, now) {
     ctx.stroke();
 
     ctx.fillStyle = '#e0f2fe';
-    ctx.shadowColor = 'rgba(56, 189, 248, 0.6)';
-    ctx.shadowBlur = 4;
     ctx.fillText(badgeText, ix, badgeY + badgeH / 2);
-    ctx.shadowBlur = 0;
     ctx.restore();
   }
 
