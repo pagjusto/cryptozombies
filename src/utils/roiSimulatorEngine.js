@@ -145,8 +145,8 @@ export function calculateRoiScenario({
   const activeBasePerHour = totalTeamBasePerHour * activeHeroesRatio;
   
   const effectiveCoinsPerHour = activeBasePerHour * effectiveUptime;
-  // Regra Oficial 9.0: A projeção de ROI deve considerar 12 horas diárias como cenário médio de referência (não 24 horas obrigatórias)
-  const referenceHoursPerDay = 12;
+  // Cálculo em ciclo contínuo de 24 horas diárias (considerando o uptime real de trabalho/descanso)
+  const referenceHoursPerDay = 24;
   const effectiveCoinsPerDay = effectiveCoinsPerHour * referenceHoursPerDay;
   const effectiveCoinsPerMonth = effectiveCoinsPerDay * 30;
 
