@@ -1,8 +1,8 @@
 // CRYPTOZOMBIES — CONFIGURAÇÃO OFICIAL DE ECONOMIA, BAÚS, CASAS E ATRIBUTOS
 // Permite edição administrativa e sincronização em tempo real entre o jogo real e o Simulador de ROI.
 
-const CONFIG_STORAGE_KEY = 'crypto_zombies_admin_config_v5';
-const LEGACY_CONFIG_STORAGE_KEY = 'crypto_zombies_admin_config_v1';
+const CONFIG_STORAGE_KEY = 'crypto_zombies_admin_config_v6';
+const LEGACY_CONFIG_STORAGE_KEY = 'crypto_zombies_admin_config_v5';
 
 export const DEFAULT_CRYPTO_ZOMBIES_CONFIG = {
   // Cotação da Coins (Coins) em USDT: 1 Coins = US$ 0,01 oficial
@@ -18,7 +18,7 @@ export const DEFAULT_CRYPTO_ZOMBIES_CONFIG = {
       name: 'Baú de Herói',
       tagline: 'Recrutamento Individual',
       heroesCount: 1,
-      costUsdt: 31.31,
+      costUsdt: 15.66,
       icon: '⛏️',
       image: '/items/hero_chest.png',
       color: '#38bdf8',
@@ -53,7 +53,7 @@ export const DEFAULT_CRYPTO_ZOMBIES_CONFIG = {
       name: 'Baú de Herói 5x',
       tagline: 'Esquadrão de Heróis',
       heroesCount: 5,
-      costUsdt: 156.57,
+      costUsdt: 78.29,
       icon: '🗺️',
       image: '/items/hero_chest.png',
       color: '#22c55e',
@@ -89,7 +89,7 @@ export const DEFAULT_CRYPTO_ZOMBIES_CONFIG = {
       name: 'Baú de Herói 10x',
       tagline: 'Companhia de Elite',
       heroesCount: 10,
-      costUsdt: 300.61,
+      costUsdt: 150.31,
       icon: '🛡️',
       image: '/items/hero_chest.png',
       color: '#a855f7',
@@ -124,7 +124,7 @@ export const DEFAULT_CRYPTO_ZOMBIES_CONFIG = {
       name: 'Baú de Herói 15x',
       tagline: 'Full Team (Mina Completa 15/15)',
       heroesCount: 15,
-      costUsdt: 432.13,
+      costUsdt: 216.07,
       icon: '👑',
       image: '/items/hero_chest.png',
       color: '#f59e0b',
@@ -212,8 +212,8 @@ export const DEFAULT_CRYPTO_ZOMBIES_CONFIG = {
       color: '#94a3b8',
       basePowerMin: 1.5,
       basePowerMax: 3.0,
-      coinsPerHourMin: 1.79,
-      coinsPerHourMax: 2.21, // média 2.00 Coins/h (calibrado para payback ~90 dias)
+      coinsPerHourMin: 0.90,
+      coinsPerHourMax: 1.11, // média 1.00 Coins/h (reduzido em 50% junto ao preço dos baús)
       maxEnergy: 100, // Regra Oficial: 100
       energyDrainPerHour: 12, // Regra Oficial: 12/h (0.2/min)
       energyDrainPerMinute: 0.20,
@@ -226,8 +226,8 @@ export const DEFAULT_CRYPTO_ZOMBIES_CONFIG = {
       color: '#38bdf8',
       basePowerMin: 3.5,
       basePowerMax: 6.5,
-      coinsPerHourMin: 3.22,
-      coinsPerHourMax: 3.93, // média 3.57 Coins/h
+      coinsPerHourMin: 1.61,
+      coinsPerHourMax: 1.97, // média 1.79 Coins/h
       maxEnergy: 120, // Regra Oficial: 120
       energyDrainPerHour: 12, // Regra Oficial: 12/h (0.2/min)
       energyDrainPerMinute: 0.20,
@@ -240,8 +240,8 @@ export const DEFAULT_CRYPTO_ZOMBIES_CONFIG = {
       color: '#38bdf8',
       basePowerMin: 5.5,
       basePowerMax: 9.5,
-      coinsPerHourMin: 4.14,
-      coinsPerHourMax: 4.85, // média 4.50 Coins/h
+      coinsPerHourMin: 2.07,
+      coinsPerHourMax: 2.43, // média 2.25 Coins/h
       maxEnergy: 130,
       energyDrainPerHour: 12,
       energyDrainPerMinute: 0.20,
@@ -254,8 +254,8 @@ export const DEFAULT_CRYPTO_ZOMBIES_CONFIG = {
       color: '#a855f7',
       basePowerMin: 7.0,
       basePowerMax: 13.0,
-      coinsPerHourMin: 5.00,
-      coinsPerHourMax: 5.86, // média 5.43 Coins/h
+      coinsPerHourMin: 2.50,
+      coinsPerHourMax: 2.93, // média 2.72 Coins/h
       maxEnergy: 140, // Regra Oficial: 140
       energyDrainPerHour: 12, // Regra Oficial: 12/h (0.2/min)
       energyDrainPerMinute: 0.20,
@@ -268,8 +268,8 @@ export const DEFAULT_CRYPTO_ZOMBIES_CONFIG = {
       color: '#f59e0b',
       basePowerMin: 14.0,
       basePowerMax: 24.0,
-      coinsPerHourMin: 8.57,
-      coinsPerHourMax: 9.77, // média 9.17 Coins/h
+      coinsPerHourMin: 4.29,
+      coinsPerHourMax: 4.89, // média 4.59 Coins/h
       maxEnergy: 160, // Regra Oficial: 160
       energyDrainPerHour: 12, // Regra Oficial: 12/h (0.2/min)
       energyDrainPerMinute: 0.20,
@@ -282,8 +282,8 @@ export const DEFAULT_CRYPTO_ZOMBIES_CONFIG = {
       color: '#ef4444',
       basePowerMin: 22.0,
       basePowerMax: 32.0,
-      coinsPerHourMin: 11.14,
-      coinsPerHourMax: 13.14, // média 12.14 Coins/h
+      coinsPerHourMin: 5.57,
+      coinsPerHourMax: 6.57, // média 6.07 Coins/h
       maxEnergy: 180,
       energyDrainPerHour: 12,
       energyDrainPerMinute: 0.20,
@@ -353,8 +353,7 @@ export const DEFAULT_CRYPTO_ZOMBIES_CONFIG = {
 export function getCryptoZombiesConfig() {
   if (typeof window === 'undefined') return DEFAULT_CRYPTO_ZOMBIES_CONFIG;
   try {
-    const saved = localStorage.getItem(CONFIG_STORAGE_KEY) || localStorage.getItem(LEGACY_CONFIG_STORAGE_KEY);
-    if (saved && !localStorage.getItem(CONFIG_STORAGE_KEY)) localStorage.setItem(CONFIG_STORAGE_KEY, saved);
+    const saved = localStorage.getItem(CONFIG_STORAGE_KEY);
     if (!saved) return DEFAULT_CRYPTO_ZOMBIES_CONFIG;
     const parsed = JSON.parse(saved);
     // Migração automática da antiga taxa 1.0 (da época 1:1) para a taxa oficial de 1 Coins = US$ 0,01
@@ -456,8 +455,8 @@ export function sanitizeMinerCoinsPerHour(miner) {
   const config = getCryptoZombiesConfig();
   const rawRarity = (miner.rarity || 'common').toLowerCase().replace(/[\s-]/g, '_');
   const attr = config.rarityAttributes[rawRarity] || config.rarityAttributes.common;
-  const minExpected = attr.coinsPerHourMin || 1.79;
-  const maxExpected = attr.coinsPerHourMax || 2.21;
+  const minExpected = attr.coinsPerHourMin || 0.90;
+  const maxExpected = attr.coinsPerHourMax || 1.11;
 
   if (
     typeof miner.coinsPerHour !== 'number' || 

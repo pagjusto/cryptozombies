@@ -1323,7 +1323,7 @@ export default function GameBoard({
             } else {
               // Abate do zumbi concluído: recompensa e texto flutuante
               state.floatTexts.push({
-                text: '🧟 +ZUMBI (+0.05 MNC)',
+                text: '🧟 +ZUMBI (+0.025 MNC)',
                 x: bx * TILE_SIZE + TILE_SIZE / 2,
                 y: by * TILE_SIZE - 8,
                 color: '#a3e635',
@@ -1332,7 +1332,7 @@ export default function GameBoard({
               });
 
               // Concede recompensa econômica direta de MNC pelo abate do zumbi
-              callbacksRef.current.onCollectBcoin?.(0.05);
+              callbacksRef.current.onCollectBcoin?.(0.025);
             }
           }
         }
