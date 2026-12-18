@@ -26,12 +26,12 @@ import { getHeroBaseHP } from '../utils/heroHealth';
 const MINING_PRODUCTION_MULTIPLIER = 1.0;
 
 const RARITY_AVG_COINS_HOUR = {
-  common: 2.00,
-  rare: 3.57,
-  super_rare: 4.50,
-  epic: 5.43,
-  legendary: 9.17,
-  super_legend: 12.14
+  common: 1.21,
+  rare: 2.15,
+  super_rare: 2.70,
+  epic: 3.26,
+  legendary: 5.51,
+  super_legend: 7.28
 };
 
 const RARITY_ORDER = {
@@ -171,8 +171,8 @@ export default function RoiSimulatorTab({ lang = 'pt' }) {
     const baseFragCost = Number(selectedBase?.fragmentCost || 0);
     const baseCostUsdt = baseCoinsCost * minerRate;
 
-    const irisCostUsdt = includeIris ? Number(selectedStaffPlan?.costUsdt || 5.2) : 0;
-    const armorerCostUsdt = includeArmorer ? Number(selectedStaffPlan?.costUsdt || 5.2) : 0;
+    const irisCostUsdt = includeIris ? Number(selectedStaffPlan?.costUsdt || 2.6) : 0;
+    const armorerCostUsdt = includeArmorer ? Number(selectedStaffPlan?.costUsdt || 2.6) : 0;
     const staffCostUsdt = irisCostUsdt + armorerCostUsdt;
     const staffCostUsdt2x = staffCostUsdt * 2;
     const staffCoins2x = Math.round(staffCostUsdt2x / minerRate);
@@ -227,7 +227,7 @@ export default function RoiSimulatorTab({ lang = 'pt' }) {
 
     // Simulação progressiva do ciclo real de jogo (180 dias):
     // - Todo jogador inicia na Base Básica e evolui conforme dropa Fragmentos de Boss + Coins
-    // - Acumula fragmentos de Boss e evolui organicamente para Base Reforçada (20 frags + 1.500 Coins) e Avançada (60 frags + 4.000 Coins)
+    // - Acumula fragmentos de Boss e evolui organicamente para Base Reforçada (20 frags + 750 Coins) e Avançada (40 frags + 2.000 Coins)
     // - Renova Dra. Íris e John Armeiro a cada ciclo (Dia 1, Dia 31, Dia 61, etc.)
     // - Aplica desgaste natural por envelhecimento (aos 90 dias chega aos 60 anos com -15%)
     let simCoinsEarned = 0;
@@ -242,12 +242,12 @@ export default function RoiSimulatorTab({ lang = 'pt' }) {
         simFrags += fragsPerDay;
 
         // Evolução orgânica da base
-        if (simCurrentBase === 'basic' && simFrags >= 20 && (simCoinsEarned - simCoinsSpent) >= 1500) {
+        if (simCurrentBase === 'basic' && simFrags >= 20 && (simCoinsEarned - simCoinsSpent) >= 750) {
           simCurrentBase = 'reinforced';
-          simCoinsSpent += 1500;
-        } else if (currentBaseId === 'advanced' && simCurrentBase === 'reinforced' && simFrags >= 40 && (simCoinsEarned - simCoinsSpent) >= 4000) {
+          simCoinsSpent += 750;
+        } else if (currentBaseId === 'advanced' && simCurrentBase === 'reinforced' && simFrags >= 40 && (simCoinsEarned - simCoinsSpent) >= 2000) {
           simCurrentBase = 'advanced';
-          simCoinsSpent += 4000;
+          simCoinsSpent += 2000;
         }
 
         // Renovação periódica de equipe (Íris + Armeiro)
