@@ -1,8 +1,8 @@
 // CRYPTOZOMBIES — CONFIGURAÇÃO OFICIAL DE ECONOMIA, BAÚS, CASAS E ATRIBUTOS
 // Permite edição administrativa e sincronização em tempo real entre o jogo real e o Simulador de ROI.
 
-const CONFIG_STORAGE_KEY = 'crypto_zombies_admin_config_v6';
-const LEGACY_CONFIG_STORAGE_KEY = 'crypto_zombies_admin_config_v5';
+const CONFIG_STORAGE_KEY = 'crypto_zombies_admin_config_v7';
+const LEGACY_CONFIG_STORAGE_KEY = 'crypto_zombies_admin_config_v6';
 
 export const DEFAULT_CRYPTO_ZOMBIES_CONFIG = {
   // Cotação da Coins (Coins) em USDT: 1 Coins = US$ 0,01 oficial
@@ -174,7 +174,7 @@ export const DEFAULT_CRYPTO_ZOMBIES_CONFIG = {
       name: 'Base Básica',
       slots: 5,
       recoverySpeedMultiplier: 1.0, // 100% de velocidade base
-      costUsdt: 25,
+      costUsdt: 12.5,
       icon: '🛖',
       image: '/assets/bases/base_basic.png',
       color: '#38bdf8',
@@ -185,7 +185,7 @@ export const DEFAULT_CRYPTO_ZOMBIES_CONFIG = {
       name: 'Base Reforçada',
       slots: 10,
       recoverySpeedMultiplier: 1.25, // 125%
-      costUsdt: 50,
+      costUsdt: 25,
       icon: '🏡',
       image: '/assets/bases/base_reinforced.png',
       color: '#22c55e',
@@ -196,7 +196,7 @@ export const DEFAULT_CRYPTO_ZOMBIES_CONFIG = {
       name: 'Base Avançada',
       slots: 15,
       recoverySpeedMultiplier: 1.50, // 150%
-      costUsdt: 85,
+      costUsdt: 42.5,
       icon: '🏠',
       image: '/assets/bases/base_advanced.png',
       color: '#f59e0b',
@@ -297,21 +297,21 @@ export const DEFAULT_CRYPTO_ZOMBIES_CONFIG = {
   upgradesConfig: {
     energyMaxTiers: [
       { id: 'none', label: 'Padrão (+0%)', bonusPct: 0, costMiner: 0 },
-      { id: 'tier1', label: '+10% Energia Máx', bonusPct: 10, costMiner: 15 },
-      { id: 'tier2', label: '+20% Energia Máx', bonusPct: 20, costMiner: 35 },
-      { id: 'tier3', label: '+30% Energia Máx', bonusPct: 30, costMiner: 60 }
+      { id: 'tier1', label: '+10% Energia Máx', bonusPct: 10, costMiner: 7.5 },
+      { id: 'tier2', label: '+20% Energia Máx', bonusPct: 20, costMiner: 17.5 },
+      { id: 'tier3', label: '+30% Energia Máx', bonusPct: 30, costMiner: 30 }
     ],
     drainDiscountTiers: [
       { id: 'none', label: 'Padrão (100% consumo)', discountPct: 0, costMiner: 0 },
-      { id: 'tier1', label: '-10% Consumo', discountPct: 10, costMiner: 20 },
-      { id: 'tier2', label: '-20% Consumo', discountPct: 20, costMiner: 45 },
-      { id: 'tier3', label: '-30% Consumo', discountPct: 30, costMiner: 75 }
+      { id: 'tier1', label: '-10% Consumo', discountPct: 10, costMiner: 10 },
+      { id: 'tier2', label: '-20% Consumo', discountPct: 20, costMiner: 22.5 },
+      { id: 'tier3', label: '-30% Consumo', discountPct: 30, costMiner: 37.5 }
     ],
     recoverySpeedTiers: [
       { id: 'none', label: 'Padrão (+0%)', bonusPct: 0, costMiner: 0 },
-      { id: 'tier1', label: '+15% Vel. Recuperação', bonusPct: 15, costMiner: 15 },
-      { id: 'tier2', label: '+30% Vel. Recuperação', bonusPct: 30, costMiner: 35 },
-      { id: 'tier3', label: '+50% Vel. Recuperação', bonusPct: 50, costMiner: 65 }
+      { id: 'tier1', label: '+15% Vel. Recuperação', bonusPct: 15, costMiner: 7.5 },
+      { id: 'tier2', label: '+30% Vel. Recuperação', bonusPct: 30, costMiner: 17.5 },
+      { id: 'tier3', label: '+50% Vel. Recuperação', bonusPct: 50, costMiner: 32.5 }
     ],
     heroProductionBonusByStarPct: { 1: 5, 2: 10, 3: 15 }
   },

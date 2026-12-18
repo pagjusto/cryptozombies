@@ -6,8 +6,8 @@ export const STAFF_PLANS = [
     id: 'monthly',
     name: 'Plano Mensal',
     durationDays: 30,
-    costCoins: 520,
-    costUsdt: 5.20,
+    costCoins: 260,
+    costUsdt: 2.60,
     discount: null,
     tagline: 'Ideal para experimentação'
   },
@@ -15,8 +15,8 @@ export const STAFF_PLANS = [
     id: 'quarterly',
     name: 'Plano Trimestral',
     durationDays: 90,
-    costCoins: 1380,
-    costUsdt: 13.80,
+    costCoins: 690,
+    costUsdt: 6.90,
     discount: '12% OFF',
     popular: true,
     tagline: 'Mais equilibrado para rotina'
@@ -25,8 +25,8 @@ export const STAFF_PLANS = [
     id: 'semiannual',
     name: 'Plano Semestral',
     durationDays: 180,
-    costCoins: 2500,
-    costUsdt: 25.00,
+    costCoins: 1250,
+    costUsdt: 12.50,
     discount: '20% OFF',
     tagline: 'Melhor custo-benefício'
   }

@@ -35,7 +35,7 @@ export const HOUSE_TIERS = [
     slots: 10,
     recoverySpeedPct: 125,
     fragmentCost: 20,
-    mncCost: 1500,
+    mncCost: 750,
     color: '#22c55e',
     description: 'Evolução permanente: amplia a enfermaria para 10 leitos e acelera o tratamento.'
   },
@@ -48,7 +48,7 @@ export const HOUSE_TIERS = [
     slots: 15,
     recoverySpeedPct: 150,
     fragmentCost: 40,
-    mncCost: 4000,
+    mncCost: 2000,
     color: '#f59e0b',
     popular: true,
     description: 'Evolução permanente: amplia a enfermaria para 15 leitos e aumenta a velocidade de tratamento.'
