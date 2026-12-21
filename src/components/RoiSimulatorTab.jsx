@@ -26,12 +26,12 @@ import { getHeroBaseHP } from '../utils/heroHealth';
 const MINING_PRODUCTION_MULTIPLIER = 1.0;
 
 const RARITY_AVG_COINS_HOUR = {
-  common: 1.06,
-  rare: 1.89,
-  super_rare: 2.38,
-  epic: 2.87,
-  legendary: 4.85,
-  super_legend: 6.41
+  common: 1.34,
+  rare: 2.38,
+  super_rare: 3.00,
+  epic: 3.62,
+  legendary: 6.11,
+  super_legend: 8.07
 };
 
 const RARITY_ORDER = {
@@ -203,11 +203,11 @@ export default function RoiSimulatorTab({ lang = 'pt' }) {
     // Dra. Íris transporta combatentes feridos imediatamente aos leitos; John Armeiro mantém armas calibradas.
     const staffEfficiency = (includeIris && includeArmorer) ? 1.0 : (includeIris || includeArmorer) ? 0.80 : 0.65;
 
-    // Uptime efetivo por nível de base com revezamento contínuo
+    // Uptime efetivo por nível de base considerando fila de espera real no chão
     const uptimeByBase = {
-      basic: 0.52 * staffEfficiency,       // 5 leitos (revezamento de grupos de 5)
-      reinforced: 0.72 * staffEfficiency,  // 10 leitos (+125% velocidade de recuperação)
-      advanced: 0.88 * staffEfficiency     // 15 leitos (+150% velocidade de recuperação)
+      basic: 0.44 * staffEfficiency,       // 5 leitos + 10 na fila de espera
+      reinforced: 0.52 * staffEfficiency,  // 10 leitos + 5 na fila de espera (+125% vel.)
+      advanced: 0.66 * staffEfficiency     // 15 leitos sem fila de espera (+150% vel.)
     };
 
     const currentBaseId = selectedBase?.id || 'basic';
