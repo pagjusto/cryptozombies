@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { 
   BarChart3,
   Pickaxe, 
@@ -1454,7 +1454,12 @@ export default function App() {
   // Mineração 100% ativa no navegador: quando fechado ou desligado, o jogo não minera offline
 
   useEffect(() => {
-    localStorage.setItem('crypto_miners_bcoin', bcoin.toString());
+    const t = setTimeout(() => {
+      try {
+        localStorage.setItem('crypto_miners_bcoin', bcoin.toString());
+      } catch (e) {}
+    }, 1500);
+    return () => clearTimeout(t);
   }, [bcoin]);
 
   useEffect(() => {
@@ -1734,18 +1739,39 @@ export default function App() {
   };
 
   const pendingServerCoinsRef = useRef(0);
-  const handleCollectBcoin = (amount) => {
-    setBcoin(prev => parseFloat((prev + amount).toFixed(3)));
-    setTotalMinedSession(prev => parseFloat((prev + amount).toFixed(3)));
-    if (isSupabaseConfigured && cloudAccountKey && amount > 0) {
-      pendingServerCoinsRef.current += Number(amount);
+  const pendingUiCoinsRef = useRef(0);
+  const uiCoinsFlushTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (uiCoinsFlushTimerRef.current) clearTimeout(uiCoinsFlushTimerRef.current);
+    };
+  }, []);
+
+  const handleCollectBcoin = useCallback((amount) => {
+    const num = Number(amount) || 0;
+    if (num <= 0) return;
+    pendingUiCoinsRef.current += num;
+    if (!uiCoinsFlushTimerRef.current) {
+      uiCoinsFlushTimerRef.current = setTimeout(() => {
+        uiCoinsFlushTimerRef.current = null;
+        const delta = pendingUiCoinsRef.current;
+        if (delta > 0) {
+          pendingUiCoinsRef.current = 0;
+          setBcoin(prev => parseFloat((prev + delta).toFixed(3)));
+          setTotalMinedSession(prev => parseFloat((prev + delta).toFixed(3)));
+        }
+      }, 500);
+    }
+    if (isSupabaseConfigured && cloudAccountKey) {
+      pendingServerCoinsRef.current += num;
       if (pendingServerCoinsRef.current >= 0.5) {
         const chunk = parseFloat(pendingServerCoinsRef.current.toFixed(4));
         pendingServerCoinsRef.current = 0;
         creditMiningOnServer(cloudAccountKey, chunk);
       }
     }
-  };
+  }, [cloudAccountKey]);
 
   // MECÂNICA DE RENOVAÇÃO DO MAPA INDIVIDUAL: AO ELIMINAR AS 20 JAZIDAS, RENOVA O CICLO!
   // Regra 7.0: A renovação do mapa visual NÃO concede bônus financeiro aleatório de Coins.

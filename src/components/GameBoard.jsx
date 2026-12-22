@@ -743,7 +743,7 @@ function drawCollisionEditorOverlay(ctx, logicalWidth, logicalHeight, showGrid, 
   ctx.restore();
 }
 
-export default function GameBoard({ 
+function GameBoard({ 
   mine, 
   mapData, 
   miners, 
@@ -2470,19 +2470,18 @@ export default function GameBoard({
 
       // 1.8. POÇAS ÁCIDAS BORBULHANTES NO CHÃO (DEIXADAS PELO BOSS)
       if (state.slimePuddles && state.slimePuddles.length > 0) {
-        state.slimePuddles.forEach(p => {
+        for (let i = 0; i < state.slimePuddles.length; i++) {
+          const p = state.slimePuddles[i];
           const alpha = Math.min(1, p.life / 0.6) * 0.42;
-          ctx.save();
-          const pGrad = ctx.createRadialGradient(p.x, p.y, 2, p.x, p.y, p.radius);
-          pGrad.addColorStop(0, `rgba(132, 204, 22, ${alpha})`);
-          pGrad.addColorStop(0.5, `rgba(34, 197, 94, ${alpha * 0.7})`);
-          pGrad.addColorStop(1, 'rgba(21, 128, 61, 0)');
-          ctx.fillStyle = pGrad;
+          ctx.fillStyle = `rgba(34, 197, 94, ${alpha * 0.7})`;
           ctx.beginPath();
           ctx.ellipse(p.x, p.y, p.radius, p.radius * 0.42, 0, 0, Math.PI * 2);
           ctx.fill();
-          ctx.restore();
-        });
+          ctx.fillStyle = `rgba(132, 204, 22, ${alpha})`;
+          ctx.beginPath();
+          ctx.ellipse(p.x, p.y, p.radius * 0.55, p.radius * 0.23, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
 
       // 2. RENDERIZAÇÃO DOS ZUMBIS E DO BOSS COM CAMINHADA E ATAQUE
@@ -2508,27 +2507,22 @@ export default function GameBoard({
 
       // 2.5. PROJÉTEIS DE GOSMA VERDE (VOANDO EM ARCO PARABÓLICO)
       if (state.slimes && state.slimes.length > 0) {
-        state.slimes.forEach(s => {
-          ctx.save();
+        for (let i = 0; i < state.slimes.length; i++) {
+          const s = state.slimes[i];
           const r = s.radius || 5;
-
-          // Orbe de gosma luminescente
-          const sGrad = ctx.createRadialGradient(s.currentX, s.currentY, 1, s.currentX, s.currentY, r);
-          sGrad.addColorStop(0, '#fef08a');
-          sGrad.addColorStop(0.35, '#84cc16');
-          sGrad.addColorStop(0.85, '#15803d');
-          sGrad.addColorStop(1, '#052e16');
-          ctx.fillStyle = sGrad;
+          ctx.fillStyle = '#15803d';
           ctx.beginPath();
           ctx.arc(s.currentX, s.currentY, r, 0, Math.PI * 2);
           ctx.fill();
-
-          // Contorno de brilho tóxico
-          ctx.strokeStyle = 'rgba(250, 204, 21, 0.7)';
-          ctx.lineWidth = 1.2;
-          ctx.stroke();
-          ctx.restore();
-        });
+          ctx.fillStyle = '#84cc16';
+          ctx.beginPath();
+          ctx.arc(s.currentX, s.currentY, r * 0.65, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath();
+          ctx.arc(s.currentX - r * 0.2, s.currentY - r * 0.2, r * 0.28, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
 
       // REGRA OFICIAL DO USUÁRIO: "nao estou vendo a dra na base, jogadores em recuperação devem aparecer deitados no leito, um em cada leito"
@@ -3030,3 +3024,5 @@ export default function GameBoard({
     </div>
   );
 }
+
+export default React.memo(GameBoard);

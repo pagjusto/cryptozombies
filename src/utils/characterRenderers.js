@@ -4606,7 +4606,7 @@ export function drawArmorerCharacter(ctx, ax, ay, now, isActive = true) {
   if (armorerLoaded && armorerImg) {
     ctx.save();
     ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
+    ctx.imageSmoothingQuality = 'low';
     ctx.translate(0, bobY);
     // Renderiza John Armeiro virado levemente para o pátio central (virado para a esquerda)
     ctx.scale(-1, 1);
@@ -4727,7 +4727,7 @@ export function drawRosterHero(ctx, hero, weapon, now, swingAngle, legAngle, swi
     if (hasParts) {
       ctx.save();
       ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
+      ctx.imageSmoothingQuality = 'low';
 
       // 1. Perna Direita (trás / fundo)
       ctx.save();
@@ -4775,7 +4775,7 @@ export function drawRosterHero(ctx, hero, weapon, now, swingAngle, legAngle, swi
     } else if (heroRosterLoaded && heroRosterImg) {
       ctx.save();
       ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
+      ctx.imageSmoothingQuality = 'low';
       ctx.drawImage(heroRosterImg, sx, sy, sw, sh, dx, dy, pw, ph);
       if (weaponRosterLoaded && weaponRosterImg) {
         ctx.save();
@@ -4836,7 +4836,7 @@ export function drawRosterHero(ctx, hero, weapon, now, swingAngle, legAngle, swi
   ctx.translate(bodyShift, 0);
   ctx.rotate(bodyRock);
   ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'high';
+  ctx.imageSmoothingQuality = 'low';
 
   if (hasParts) {
     ctx.drawImage(heroRosterLegRightImg, sx, sy, sw, sh, dx, dy, pw, ph);
