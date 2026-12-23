@@ -784,7 +784,13 @@ function GameBoard({
 }) {
   const canvasRef = useRef(null);
   const mapDataRef = useRef(mapData);
-  mapDataRef.current = mapData;
+  const lastPropMapDataRef = useRef(mapData);
+  // Só sobrescreve mapDataRef quando a prop mapData realmente mudar (novo mapa/Boss),
+  // nunca revertendo para o mapData antigo em re-renders de bcoin/HUD (o que fazia os 20 zumbis alternarem/piscarem entre 2 conjuntos!)
+  if (mapData !== lastPropMapDataRef.current) {
+    lastPropMapDataRef.current = mapData;
+    mapDataRef.current = mapData;
+  }
   const [spritesReady, setSpritesReady] = useState(false);
   const [toolbarDock, setToolbarDock] = useState('top');
 
