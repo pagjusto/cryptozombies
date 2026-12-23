@@ -461,28 +461,29 @@ export function updateEnemies(enemies, state, dt, now, isCanyon = true) {
       enemy.attackProgress = 0;
     }
 
-    // 2. Caminhada e patrulha autônoma pelos túneis
+    // 2. Caminhada e patrulha autônoma pelos túneis (cadência realista de zumbi, sem vibrar/piscar)
     if (enemy.isWalking) {
-      const speed = enemy.type === 'boss' ? 0.42 : 0.65;
+      const speed = enemy.type === 'boss' ? 0.40 : 0.55;
       const dx = enemy.targetGx - enemy.visualX;
       const dy = enemy.targetGy - enemy.visualY;
       const dist = Math.hypot(dx, dy);
 
-      enemy.walkTimer += dt * (enemy.type === 'boss' ? 5.5 : 8.0);
+      // Cadência natural de passo (~4.8 rad/s = ~0.75 passo/s; antes era 8*8=64 rad/s que fazia piscar!)
+      enemy.walkTimer += dt * (enemy.type === 'boss' ? 3.2 : 4.8);
 
-      if (dist < 0.06) {
+      if (dist < 0.04) {
         // Chegou à célula de destino
         enemy.visualX = enemy.targetGx;
         enemy.visualY = enemy.targetGy;
         enemy.gx = enemy.targetGx;
         enemy.gy = enemy.targetGy;
         enemy.isWalking = false;
-        enemy.moveCooldown = Math.random() * (enemy.type === 'boss' ? 4.0 : 2.2) + 1.2;
+        enemy.moveCooldown = Math.random() * (enemy.type === 'boss' ? 3.5 : 2.6) + 2.2;
       } else {
         const step = Math.min(dist, speed * dt);
         enemy.visualX += (dx / dist) * step;
         enemy.visualY += (dy / dist) * step;
-        if (Math.abs(dx) > 0.05) {
+        if (Math.abs(dx) > 0.08) {
           enemy.facingDir = dx < 0 ? -1 : 1;
         }
 
@@ -552,8 +553,8 @@ export function updateEnemies(enemies, state, dt, now, isCanyon = true) {
 
           if (targetX !== undefined && targetY !== undefined) {
             const currentDist = Math.abs(enemy.gx - targetX) + Math.abs(enemy.gy - targetY);
-            if (currentDist > 1) {
-              // Se ainda não chegou na zona definida, caminha em direção a ela
+            if (currentDist > 2) {
+              // Se ainda está longe da zona definida, caminha organizadamente em direção a ela
               candidates.sort((a, b) => {
                 const distA = Math.abs(a.x - targetX) + Math.abs(a.y - targetY);
                 const distB = Math.abs(b.x - targetX) + Math.abs(b.y - targetY);
@@ -564,7 +565,10 @@ export function updateEnemies(enemies, state, dt, now, isCanyon = true) {
           }
 
           if (!chosen) {
-            chosen = candidates[Math.floor(Math.random() * candidates.length)];
+            // Evita ficar indo e voltando (ping-pong) na célula anterior
+            const forwardCandidates = candidates.filter(c => c.x !== enemy.lastGx || c.y !== enemy.lastGy);
+            const pool = forwardCandidates.length > 0 ? forwardCandidates : candidates;
+            chosen = pool[Math.floor(Math.random() * pool.length)];
           }
 
           const oldKey = `${enemy.gx},${enemy.gy}`;
@@ -578,14 +582,18 @@ export function updateEnemies(enemies, state, dt, now, isCanyon = true) {
           state.grid[chosen.y][chosen.x] = enemy.blockId;
           state.hpMap[newKey] = curHp;
 
-          const dir = chosen.x < enemy.gx ? -1 : 1;
+          // Só altera facingDir se houver movimento horizontal (evita virar bruscamente ao subir/descer)
+          if (chosen.x !== enemy.gx) {
+            enemy.facingDir = chosen.x < enemy.gx ? -1 : 1;
+          }
+          enemy.lastGx = enemy.gx;
+          enemy.lastGy = enemy.gy;
           enemy.targetGx = chosen.x;
           enemy.targetGy = chosen.y;
           enemy.gx = chosen.x;
           enemy.gy = chosen.y;
           enemy.isWalking = true;
-          enemy.facingDir = dir;
-          enemy.moveCooldown = Math.random() * 1.5 + 1.2;
+          enemy.moveCooldown = Math.random() * 2.4 + 2.4;
         } else {
           // Tenta novamente em 2 segundos se cercado
           enemy.moveCooldown = 2.0;
@@ -642,12 +650,10 @@ export function drawEnemyCharacter(ctx, enemy, now) {
   const px = enemy.visualX * TILE_SIZE + TILE_SIZE / 2;
   const py = enemy.visualY * TILE_SIZE + TILE_SIZE / 2;
 
-  // 1. Animação de Caminhada
-  // Para o Boss: passadas pesadas e estremecimento do solo
-  // Para os Zumbis: caminham movimentando as pernas de verdade (sem balançar o corpo feito pêndulo)
-  const bobbing = isBoss 
-    ? (enemy.isWalking ? Math.sin(enemy.walkTimer) * 3.8 : Math.sin(now * 0.003 + enemy.index) * 1.2)
-    : (enemy.isWalking ? Math.sin(enemy.walkTimer * 5.0) * 1.2 : Math.sin(now * 0.003 + enemy.index) * 0.8);
+  // 1. Animação de Caminhada suave (sem vibração de alta frequência)
+  const bobbing = isBoss
+    ? (enemy.isWalking ? Math.sin(enemy.walkTimer) * 2.4 : Math.sin(now * 0.002 + enemy.index) * 0.8)
+    : (enemy.isWalking ? Math.abs(Math.sin(enemy.walkTimer)) * 1.0 : Math.sin(now * 0.002 + enemy.index) * 0.4);
 
   // O Boss ainda tem uma leve inclinação de peso, mas o Zumbi NÃO balança mais de um lado pro outro!
   const walkTilt = isBoss && enemy.isWalking ? Math.cos(enemy.walkTimer) * 0.06 : 0;
@@ -775,12 +781,12 @@ export function drawEnemyCharacter(ctx, enemy, now) {
 
   if (hasZombieParts) {
     const isWalking = enemy.isWalking;
-    // Frequência dinâmica dos passos ao caminhar
-    const stepCadence = (enemy.walkTimer || 0) * 8.0;
-    // Movimentação real das pernas alternando para frente e para trás
-    const legAngle = isWalking ? Math.sin(stepCadence) * 0.44 : 0; // ~25 graus de passada
-    const stepBob = isWalking ? Math.abs(Math.sin(stepCadence)) * 2.0 : 0;
-    const torsoSway = isWalking ? Math.sin(stepCadence) * 0.035 : 0;
+    // Frequência natural de passos (walkTimer já avança a ~4.8 rad/s — sem multiplicar por 8!)
+    const stepCadence = enemy.walkTimer || 0;
+    // Movimentação suave das pernas alternando para frente e para trás
+    const legAngle = isWalking ? Math.sin(stepCadence) * 0.36 : 0;
+    const stepBob = isWalking ? Math.abs(Math.sin(stepCadence)) * 1.4 : 0;
+    const torsoSway = isWalking ? Math.sin(stepCadence) * 0.025 : 0;
 
     const legRightSrc = enemySpriteManager.zombieLegRightSmall || enemySpriteManager.zombieLegRightImg;
     const legLeftSrc = enemySpriteManager.zombieLegLeftSmall || enemySpriteManager.zombieLegLeftImg;
