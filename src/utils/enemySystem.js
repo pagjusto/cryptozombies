@@ -880,3 +880,75 @@ export function drawEnemyCharacter(ctx, enemy, now) {
     ctx.restore();
   }
 }
+
+/**
+ * Renderiza a animação leve de abate do Zumbi/Boss: cai deitado no chão e desaparece lentamente (fade out)
+ */
+export function drawDyingEnemy(ctx, d) {
+  const isBoss = d.type === 'boss';
+  const px = d.visualX * TILE_SIZE + TILE_SIZE / 2;
+  const py = d.visualY * TILE_SIZE + TILE_SIZE / 2;
+
+  const fallP = Math.min(1, d.elapsed / d.fallDuration);
+  const easeFall = 1 - Math.pow(1 - fallP, 2); // desacelera suavemente ao tocar o chão
+
+  let alpha = 1;
+  const fadeStart = d.fallDuration + d.holdDuration;
+  if (d.elapsed > fadeStart) {
+    alpha = Math.max(0, 1 - (d.elapsed - fadeStart) / d.fadeDuration);
+  }
+  if (alpha <= 0.01) return;
+
+  const drawW = isBoss ? Math.floor(TILE_SIZE * 0.82 * 3) : 52;
+  const drawH = isBoss ? Math.floor(TILE_SIZE * 0.75 * 3) : 52;
+  const groundY = isBoss ? 18 : 12;
+  const dy = isBoss
+    ? groundY - Math.round(drawH * (948 / 1024))
+    : groundY - Math.round(drawH * (536 / 640));
+  const dx = -drawW / 2;
+
+  ctx.save();
+  ctx.globalAlpha = alpha;
+
+  // Sombra achatada acompanhando o corpo deitado no solo
+  ctx.fillStyle = `rgba(0, 0, 0, ${0.32 * alpha})`;
+  ctx.beginPath();
+  ctx.ellipse(
+    px + d.fallDir * easeFall * (isBoss ? 22 : 8),
+    py + groundY,
+    isBoss ? (48 + easeFall * 22) : (12 + easeFall * 8),
+    isBoss ? 13 : 4.2,
+    0,
+    0,
+    Math.PI * 2
+  );
+  ctx.fill();
+
+  // Pivô nos pés: tomba suavemente de 0° até 90° (deitado no chão)
+  ctx.translate(px, py + groundY);
+  ctx.rotate(d.fallDir * easeFall * (Math.PI / 2));
+  ctx.translate(0, -groundY);
+
+  const flipFactor = isBoss
+    ? (d.facingDir === 1 ? -1 : 1)
+    : (d.facingDir === -1 ? -1 : 1);
+  ctx.scale(flipFactor, 1);
+
+  const hasZombieParts = !isBoss &&
+    (enemySpriteManager.zombieUpperSmall || enemySpriteManager.zombieUpperImg?.complete) &&
+    (enemySpriteManager.zombieLegLeftSmall || enemySpriteManager.zombieLegLeftImg?.complete) &&
+    (enemySpriteManager.zombieLegRightSmall || enemySpriteManager.zombieLegRightImg?.complete);
+
+  if (hasZombieParts) {
+    ctx.drawImage(enemySpriteManager.zombieLegRightSmall || enemySpriteManager.zombieLegRightImg, dx, dy, drawW, drawH);
+    ctx.drawImage(enemySpriteManager.zombieLegLeftSmall || enemySpriteManager.zombieLegLeftImg, dx, dy, drawW, drawH);
+    ctx.drawImage(enemySpriteManager.zombieUpperSmall || enemySpriteManager.zombieUpperImg, dx, dy, drawW, drawH);
+  } else {
+    const img = isBoss ? (enemySpriteManager.bossSmall || enemySpriteManager.bossImg) : enemySpriteManager.zombieImg;
+    if (img && (img.width > 0 || img.complete)) {
+      ctx.drawImage(img, dx, dy, drawW, drawH);
+    }
+  }
+
+  ctx.restore();
+}

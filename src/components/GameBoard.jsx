@@ -17,7 +17,7 @@ import {
   MINER_CLASSES 
 } from '../data/minersData';
 import { recordDepositDamage, getValidDepositCells } from '../utils/individualMapEngine';
-import { syncEnemiesWithMap, updateEnemies, drawEnemyCharacter } from '../utils/enemySystem';
+import { syncEnemiesWithMap, updateEnemies, drawEnemyCharacter, drawDyingEnemy } from '../utils/enemySystem';
 import { CRYPTO_ZOMBIES_REWARDS } from '../data/cryptoZombiesEconomy';
 import { 
   drawContinuousCaveFloor, 
@@ -1277,11 +1277,28 @@ function GameBoard({
 
         // Notifica e remove o inimigo (Zumbi ou Boss) correspondente
         if (state.enemies) {
-          const eIdx = state.enemies.findIndex(e => e.gx === bx && e.gy === by);
+          const eIdx = defeatedEnemy
+            ? state.enemies.findIndex(e => e.id === defeatedEnemy.id)
+            : state.enemies.findIndex(e => Math.round(e.gx) === bx && Math.round(e.gy) === by);
           if (eIdx !== -1) {
             const defeated = state.enemies[eIdx];
             state.enemies.splice(eIdx, 1);
             const isBoss = defeated.type === 'boss';
+
+            // Registra animação de abate: zumbi/boss cai deitado no chão e desaparece lentamente
+            state.dyingEnemies = state.dyingEnemies || [];
+            state.dyingEnemies.push({
+              type: defeated.type,
+              visualX: defeated.visualX ?? defeated.gx,
+              visualY: defeated.visualY ?? defeated.gy,
+              facingDir: defeated.facingDir || 1,
+              elapsed: 0,
+              fallDuration: isBoss ? 0.45 : 0.28,
+              holdDuration: isBoss ? 1.1 : 0.65,
+              fadeDuration: isBoss ? 1.0 : 0.75,
+              fallDir: (defeated.facingDir === -1 ? 1 : -1)
+            });
+            if (state.dyingEnemies.length > 24) state.dyingEnemies.shift();
 
             // Efeito limpo de abate (removidas as partículas verdes artificiais antigas)
             if (isBoss) {
@@ -2425,6 +2442,24 @@ function GameBoard({
           ctx.beginPath();
           ctx.ellipse(p.x, p.y, p.radius * 0.55, p.radius * 0.23, 0, 0, Math.PI * 2);
           ctx.fill();
+        }
+      }
+
+      // Atualiza animações de zumbis abatidos (caindo e sumindo lentamente)
+      if (state.dyingEnemies && state.dyingEnemies.length > 0) {
+        for (let i = state.dyingEnemies.length - 1; i >= 0; i--) {
+          const d = state.dyingEnemies[i];
+          d.elapsed += dt;
+          if (d.elapsed >= d.fallDuration + d.holdDuration + d.fadeDuration) {
+            state.dyingEnemies.splice(i, 1);
+          }
+        }
+      }
+
+      // 1.9. ZUMBIS ABATIDOS NO CHÃO (CAINDO E DESAPARECENDO LENTAMENTE, SOB OS VIVOS)
+      if (state.dyingEnemies && state.dyingEnemies.length > 0) {
+        for (let i = 0; i < state.dyingEnemies.length; i++) {
+          drawDyingEnemy(ctx, state.dyingEnemies[i]);
         }
       }
 
