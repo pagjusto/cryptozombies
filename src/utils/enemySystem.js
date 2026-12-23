@@ -18,8 +18,27 @@ class EnemySpriteManager {
     this.zombieLegLeftImg = null;
     this.zombieLegRightImg = null;
     this.bossImg = null;
+    // Sprites pré-reduzidos em offscreen canvas (evita downscale 640x640 -> 52x52 60x por frame)
+    this.zombieUpperSmall = null;
+    this.zombieLegLeftSmall = null;
+    this.zombieLegRightSmall = null;
+    this.bossSmall = null;
     this.loaded = false;
     this.init();
+  }
+
+  _prescale(img, size) {
+    if (typeof document === 'undefined' || !img || !img.naturalWidth) return null;
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const cctx = c.getContext('2d');
+    if (cctx) {
+      cctx.imageSmoothingEnabled = true;
+      cctx.imageSmoothingQuality = 'medium';
+      cctx.drawImage(img, 0, 0, size, size);
+    }
+    return c;
   }
 
   init() {
@@ -54,10 +73,22 @@ class EnemySpriteManager {
     };
 
     this.zombieImg.onload = checkReady;
-    this.zombieUpperImg.onload = checkReady;
-    this.zombieLegLeftImg.onload = checkReady;
-    this.zombieLegRightImg.onload = checkReady;
-    this.bossImg.onload = checkReady;
+    this.zombieUpperImg.onload = () => {
+      this.zombieUpperSmall = this._prescale(this.zombieUpperImg, 104);
+      checkReady();
+    };
+    this.zombieLegLeftImg.onload = () => {
+      this.zombieLegLeftSmall = this._prescale(this.zombieLegLeftImg, 104);
+      checkReady();
+    };
+    this.zombieLegRightImg.onload = () => {
+      this.zombieLegRightSmall = this._prescale(this.zombieLegRightImg, 104);
+      checkReady();
+    };
+    this.bossImg.onload = () => {
+      this.bossSmall = this._prescale(this.bossImg, 256);
+      checkReady();
+    };
 
     // Fallbacks para garantir que nunca falhe caso demore o carregamento
     this.zombieImg.onerror = () => {
@@ -729,10 +760,6 @@ export function drawEnemyCharacter(ctx, enemy, now) {
     enemySpriteManager.zombieLegRightImg?.complete;
 
   if (hasZombieParts) {
-    if (enemy.hitFlash > 0) {
-      ctx.filter = `brightness(1.5) drop-shadow(0 0 6px #ef4444)`;
-    }
-
     const isWalking = enemy.isWalking;
     // Frequência dinâmica dos passos ao caminhar
     const stepCadence = (enemy.walkTimer || 0) * 8.0;
@@ -741,12 +768,16 @@ export function drawEnemyCharacter(ctx, enemy, now) {
     const stepBob = isWalking ? Math.abs(Math.sin(stepCadence)) * 2.0 : 0;
     const torsoSway = isWalking ? Math.sin(stepCadence) * 0.035 : 0;
 
+    const legRightSrc = enemySpriteManager.zombieLegRightSmall || enemySpriteManager.zombieLegRightImg;
+    const legLeftSrc = enemySpriteManager.zombieLegLeftSmall || enemySpriteManager.zombieLegLeftImg;
+    const upperSrc = enemySpriteManager.zombieUpperSmall || enemySpriteManager.zombieUpperImg;
+
     // 1. Perna Direita (fundo / trás)
     ctx.save();
     ctx.translate(hipRightX, hipRightY);
     ctx.rotate(-legAngle);
     ctx.translate(-hipRightX, -hipRightY);
-    ctx.drawImage(enemySpriteManager.zombieLegRightImg, dx, dy, drawW, drawH);
+    ctx.drawImage(legRightSrc, dx, dy, drawW, drawH);
     ctx.restore();
 
     // 2. Perna Esquerda (frente)
@@ -754,25 +785,32 @@ export function drawEnemyCharacter(ctx, enemy, now) {
     ctx.translate(hipLeftX, hipLeftY);
     ctx.rotate(legAngle);
     ctx.translate(-hipLeftX, -hipLeftY);
-    ctx.drawImage(enemySpriteManager.zombieLegLeftImg, dx, dy, drawW, drawH);
+    ctx.drawImage(legLeftSrc, dx, dy, drawW, drawH);
     ctx.restore();
 
     // 3. Tronco Superior (Cabeça, Jaqueta, Braços e Mãos com bobbing e respiração)
     ctx.save();
     ctx.translate(0, -stepBob + bobbing);
     ctx.rotate(torsoSway);
-    ctx.drawImage(enemySpriteManager.zombieUpperImg, dx, dy, drawW, drawH);
+    ctx.drawImage(upperSrc, dx, dy, drawW, drawH);
     ctx.restore();
 
-    ctx.filter = 'none';
-  } else if (img && img.complete && img.naturalWidth > 0) {
-    // Efeito de flash vermelho ao receber golpe do herói
+    // Flash leve de dano sem ctx.filter (zero stall de GPU/blur)
     if (enemy.hitFlash > 0) {
-      ctx.filter = `brightness(1.5) drop-shadow(0 0 6px #ef4444)`;
+      ctx.fillStyle = 'rgba(239, 68, 68, 0.32)';
+      ctx.beginPath();
+      ctx.ellipse(0, -4, 14, 18, 0, 0, Math.PI * 2);
+      ctx.fill();
     }
-
-    ctx.drawImage(img, dx, dy, drawW, drawH);
-    ctx.filter = 'none';
+  } else if (img && img.complete && img.naturalWidth > 0) {
+    const srcImg = isBoss ? (enemySpriteManager.bossSmall || img) : img;
+    ctx.drawImage(srcImg, dx, dy, drawW, drawH);
+    if (enemy.hitFlash > 0) {
+      ctx.fillStyle = 'rgba(239, 68, 68, 0.28)';
+      ctx.beginPath();
+      ctx.ellipse(0, isBoss ? -38 : -4, isBoss ? 48 : 14, isBoss ? 58 : 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
   } else {
     // Fallback vetorial retrô caso a imagem esteja carregando
     ctx.fillStyle = isBoss ? '#991b1b' : '#3f6212';

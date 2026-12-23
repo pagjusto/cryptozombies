@@ -381,25 +381,47 @@ export function drawContinuousCaveFloor(ctx, width, height, mine, now, isBossAli
 
   // 1. Prioridade Oficial: Mapa da Cidade de Sobrevivência Zumbi no Nível Correspondente
   if (targetMapImg) {
-    ctx.drawImage(targetMapImg, 0, 0, width, height);
+    // Pré-renderiza o mapa de fundo + brilho solar em um offscreen canvas 1:1 (elimina downscale + fillRect gradiente a 60fps)
+    const cacheKey = `${targetMapImg.src}_${width}x${height}`;
+    if (!drawContinuousCaveFloor._bgCache || drawContinuousCaveFloor._bgCacheKey !== cacheKey) {
+      if (typeof document !== 'undefined') {
+        const bgCanvas = document.createElement('canvas');
+        bgCanvas.width = width;
+        bgCanvas.height = height;
+        const bCtx = bgCanvas.getContext('2d');
+        if (bCtx) {
+          bCtx.drawImage(targetMapImg, 0, 0, width, height);
+          const g = bCtx.createRadialGradient(width * 0.5, height * 0.3, 80, width * 0.5, height * 0.3, width * 0.85);
+          g.addColorStop(0, 'rgba(255, 255, 230, 0.05)');
+          g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          bCtx.fillStyle = g;
+          bCtx.fillRect(0, 0, width, height);
+          // Vinheta suave pré-aplicada no fundo (elimina segundo fillRect de tela cheia no GameBoard)
+          const vig = bCtx.createRadialGradient(
+            width / 2, height / 2, width * 0.40,
+            width / 2, height / 2, width * 0.75
+          );
+          vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+          vig.addColorStop(1, 'rgba(15, 23, 42, 0.22)');
+          bCtx.fillStyle = vig;
+          bCtx.fillRect(0, 0, width, height);
+          drawContinuousCaveFloor._bgCache = bgCanvas;
+          drawContinuousCaveFloor._bgCacheKey = cacheKey;
+        }
+      }
+    }
+
+    if (drawContinuousCaveFloor._bgCache) {
+      ctx.drawImage(drawContinuousCaveFloor._bgCache, 0, 0);
+    } else {
+      ctx.drawImage(targetMapImg, 0, 0, width, height);
+    }
 
     // 1.1 OUTDOOR / BILLBOARD VETORIZADO "CRYPTOZOMBIES" & SOMBRA RETANGULAR PROJETADA
     drawBillboard(ctx, now);
 
     // 1.2 TORRE DE VIGIA E ALARME DE SIRENE ("exatamente nesse local coloque essa torre , sem que ela fique sobre o muro")
     drawSirenTower(ctx, now, isBossAlive);
-
-    // Efeito suave de luz solar (gradiente cacheado para evitar alocação por frame)
-    if (!drawContinuousCaveFloor._sunGlow || drawContinuousCaveFloor._sunW !== width || drawContinuousCaveFloor._sunH !== height) {
-      const g = ctx.createRadialGradient(width * 0.5, height * 0.3, 80, width * 0.5, height * 0.3, width * 0.85);
-      g.addColorStop(0, 'rgba(255, 255, 230, 0.05)');
-      g.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      drawContinuousCaveFloor._sunGlow = g;
-      drawContinuousCaveFloor._sunW = width;
-      drawContinuousCaveFloor._sunH = height;
-    }
-    ctx.fillStyle = drawContinuousCaveFloor._sunGlow;
-    ctx.fillRect(0, 0, width, height);
     return;
   }
 

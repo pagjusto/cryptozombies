@@ -1047,12 +1047,7 @@ export default function App() {
     const updateSchedule = () => {
       const state = evaluateBossSchedule();
       setBossScheduleState(prev => {
-        if (
-          prev &&
-          prev.isBossActiveNow === state.isBossActiveNow &&
-          prev.countdownText === state.countdownText &&
-          prev.remainingSeconds === state.remainingSeconds
-        ) {
+        if (prev && prev.isBossActiveNow === state.isBossActiveNow) {
           return prev;
         }
         return state;
@@ -2526,7 +2521,7 @@ export default function App() {
       <div 
         onClick={() => setIsNavHovered(true)}
         onMouseEnter={() => setIsNavHovered(true)}
-        className={`fixed top-0 left-1/2 -translate-x-1/2 z-40 px-4 py-0.5 rounded-b-xl bg-[#03120b]/95 hover:bg-[#062417] border-b border-x border-emerald-500/40 text-amber-300 text-[11px] font-bold flex items-center gap-2 shadow-2xl cursor-pointer backdrop-blur-md transition-all duration-300 ${
+        className={`fixed top-0 left-1/2 -translate-x-1/2 z-40 px-4 py-0.5 rounded-b-xl bg-[#03120b]/95 hover:bg-[#062417] border-b border-x border-emerald-500/40 text-amber-300 text-[11px] font-bold flex items-center gap-2 shadow-2xl cursor-pointer transition-all duration-300 ${
           showNavbar ? 'opacity-0 pointer-events-none -translate-y-full' : 'opacity-100 translate-y-0'
         }`}
         title="Passe o mouse ou clique no topo para abrir o Menu"
@@ -2553,7 +2548,7 @@ export default function App() {
       <header 
         onMouseEnter={() => setIsNavHovered(true)}
         onMouseLeave={() => { if (!isNavPinned) setIsNavHovered(false); }}
-        className={`fixed top-0 left-0 right-0 h-14 border-b border-emerald-900/60 bg-[#03120b]/95 backdrop-blur-md px-2 sm:px-3 flex items-center justify-between gap-1.5 z-50 shadow-[0_6px_24px_rgba(3,17,11,0.85)] transition-all duration-300 ease-out transform overflow-x-auto no-scrollbar ${
+        className={`fixed top-0 left-0 right-0 h-14 border-b border-emerald-900/60 bg-[#03120b]/95 px-2 sm:px-3 flex items-center justify-between gap-1.5 z-50 shadow-[0_6px_24px_rgba(3,17,11,0.85)] transition-all duration-300 ease-out transform overflow-x-auto no-scrollbar ${
           showNavbar ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0 pointer-events-none'
         }`}
       >
@@ -2768,7 +2763,7 @@ export default function App() {
               {/* STATUS DO MAPA INTERMITENTE NO CANTO SUPERIOR ESQUERDO DO MAPA */}
               <div 
                 title="Batalha Intermitente & Status dos Zumbis"
-                className="absolute top-2.5 left-3 z-30 flex items-center gap-1.5 bg-slate-950/85 backdrop-blur-md px-2.5 py-1.5 rounded-xl border border-slate-700/80 shadow-2xl select-none"
+                className="absolute top-2.5 left-3 z-30 flex items-center gap-1.5 bg-slate-950/92 px-2.5 py-1.5 rounded-xl border border-slate-700/80 shadow-2xl select-none"
               >
                 <span className="flex items-center gap-1 text-xs bg-lime-950/80 text-lime-300 px-2 py-0.5 rounded-md border border-lime-500/50 font-bold shadow-sm" title="Status dos Zumbis">
                   🧟 <b className="text-white">{mapData?.deposits?.filter(d => d.type === 'zombie' && !d.isCompleted).length ?? 20}</b>/20 Zumbis
@@ -2787,7 +2782,7 @@ export default function App() {
 
               {/* TAXA DE MINERAÇÃO ATUAL NO CANTO INFERIOR DIREITO DO MAPA */}
               <div 
-                className="absolute bottom-3 right-3 z-30 flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-950/85 backdrop-blur-md border border-amber-500/30 text-[11px] font-mono shadow-2xl select-none cursor-help"
+                className="absolute bottom-3 right-3 z-30 flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-950/92 border border-amber-500/30 text-[11px] font-mono shadow-2xl select-none cursor-help"
                 title={`Taxa atual de mineração: ${currentMncPerMinute.toFixed(4)} Coins/min (${currentMncPerHour.toFixed(2)} Coins/h) • ${activeWorkingMiners.length} herói(s) minerando`}
               >
                 <Pickaxe size={12} className="text-amber-400" />

@@ -4869,31 +4869,31 @@ export function drawRosterHero(ctx, hero, weapon, now, swingAngle, legAngle, swi
     const muzzleLocalX = gw - wGripX;
     const muzzleLocalY = -1;
 
-    // 1. FLASH DE DISPARO DA BOCA DO CANO (0.32 a 0.42)
+    // 1. FLASH DE DISPARO DA BOCA DO CANO (0.32 a 0.42) — sem shadowBlur para 60fps liso
     if (swingProgress >= 0.32 && swingProgress <= 0.42) {
       const flashP = (swingProgress - 0.32) / 0.10;
       const flashSize = 8 + (1 - flashP) * 5;
       const category = weapon?.category || 'rifle';
 
-      ctx.save();
+      let outerColor = 'rgba(245, 158, 11, 0.38)';
+      let innerColor = '#fef08a';
       if (category === 'energia') {
-        ctx.shadowColor = '#38bdf8';
-        ctx.shadowBlur = 14;
-        ctx.fillStyle = '#38bdf8';
+        outerColor = 'rgba(56, 189, 248, 0.42)';
+        innerColor = '#e0f2fe';
       } else if (category === 'especial') {
-        ctx.shadowColor = '#f97316';
-        ctx.shadowBlur = 14;
-        ctx.fillStyle = '#ea580c';
+        outerColor = 'rgba(249, 115, 22, 0.42)';
+        innerColor = '#fdba74';
       } else if (category === 'suporte') {
-        ctx.shadowColor = '#34d399';
-        ctx.shadowBlur = 12;
-        ctx.fillStyle = '#10b981';
-      } else {
-        ctx.shadowColor = '#f59e0b';
-        ctx.shadowBlur = 14;
-        ctx.fillStyle = '#fef08a';
+        outerColor = 'rgba(52, 211, 153, 0.38)';
+        innerColor = '#a7f3d0';
       }
 
+      ctx.fillStyle = outerColor;
+      ctx.beginPath();
+      ctx.arc(muzzleLocalX + flashSize * 0.7, muzzleLocalY, flashSize * 0.9, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = innerColor;
       ctx.beginPath();
       ctx.moveTo(muzzleLocalX, muzzleLocalY - 2.5);
       ctx.lineTo(muzzleLocalX + flashSize * 1.5, muzzleLocalY - 5);
@@ -4902,7 +4902,6 @@ export function drawRosterHero(ctx, hero, weapon, now, swingAngle, legAngle, swi
       ctx.lineTo(muzzleLocalX, muzzleLocalY + 2.5);
       ctx.closePath();
       ctx.fill();
-      ctx.restore();
     }
 
     ctx.restore(); // Fecha arma
@@ -4971,11 +4970,13 @@ export function drawRosterHero(ctx, hero, weapon, now, swingAngle, legAngle, swi
       ctx.lineTo(bx, by);
       ctx.stroke();
 
-      ctx.fillStyle = '#e0f2fe';
-      ctx.shadowColor = '#38bdf8';
-      ctx.shadowBlur = 8;
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
       ctx.beginPath();
-      ctx.arc(bx, by, 3.5, 0, Math.PI * 2);
+      ctx.arc(bx, by, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#e0f2fe';
+      ctx.beginPath();
+      ctx.arc(bx, by, 3.2, 0, Math.PI * 2);
       ctx.fill();
     } else {
       // Traçante balístico convencional
@@ -5030,14 +5031,13 @@ export function drawRosterHero(ctx, hero, weapon, now, swingAngle, legAngle, swi
       ctx.arc(impactX, impactY, expRadius * 1.2, 0, Math.PI * 2);
       ctx.stroke();
 
-      const grad = ctx.createRadialGradient(impactX, impactY, 0, impactX, impactY, expRadius);
-      grad.addColorStop(0, '#ffffff');
-      grad.addColorStop(0.3, '#fef08a');
-      grad.addColorStop(0.7, '#f97316');
-      grad.addColorStop(1, 'rgba(220, 38, 38, 0)');
-      ctx.fillStyle = grad;
+      ctx.fillStyle = 'rgba(249, 115, 22, 0.72)';
       ctx.beginPath();
       ctx.arc(impactX, impactY, expRadius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.arc(impactX, impactY, expRadius * 0.55, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     } else if (category === 'molotov' || category === 'especial') {
@@ -5058,17 +5058,15 @@ export function drawRosterHero(ctx, hero, weapon, now, swingAngle, legAngle, swi
       }
       ctx.restore();
     } else {
-      // Clarão sutil e faíscas de impacto balístico no alvo (sem linhas pretas de rachadura)
-      ctx.save();
-      const hitGrad = ctx.createRadialGradient(impactX, impactY, 0, impactX, impactY, 6);
-      hitGrad.addColorStop(0, '#ffffff');
-      hitGrad.addColorStop(0.5, '#fef08a');
-      hitGrad.addColorStop(1, 'rgba(239, 68, 68, 0)');
-      ctx.fillStyle = hitGrad;
+      // Clarão sutil de impacto balístico (sem createRadialGradient por frame)
+      ctx.fillStyle = 'rgba(254, 240, 138, 0.65)';
       ctx.beginPath();
       ctx.arc(impactX, impactY, 5, 0, Math.PI * 2);
       ctx.fill();
-      ctx.restore();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(impactX, impactY, 2.2, 0, Math.PI * 2);
+      ctx.fill();
     }
   }
 

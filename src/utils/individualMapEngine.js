@@ -90,22 +90,52 @@ export const DEFAULT_PLAYER_ID = 'player_default';
 const MAP_STORAGE_PREFIX = 'cripto_myners_player_map_';
 const STATS_STORAGE_PREFIX = 'cripto_myners_player_stats_';
 
-// Armazenamento em memória para ambiente de testes Node/Backend
+// Armazenamento em memória + escrita assíncrona/debounced no localStorage (evita travamentos a cada zumbi abatido)
 const memoryStore = new Map();
+const dirtyStorageKeys = new Set();
+let flushStorageTimer = null;
+
+function flushDirtyStorage() {
+  if (typeof localStorage === 'undefined' || dirtyStorageKeys.size === 0) return;
+  for (const key of dirtyStorageKeys) {
+    const val = memoryStore.get(key);
+    if (val !== undefined) {
+      try {
+        localStorage.setItem(key, val);
+      } catch (e) {}
+    }
+  }
+  dirtyStorageKeys.clear();
+  flushStorageTimer = null;
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('beforeunload', flushDirtyStorage);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') flushDirtyStorage();
+  });
+}
 
 function getStorageItem(key) {
-  if (typeof localStorage !== 'undefined') {
-    return localStorage.getItem(key);
+  if (memoryStore.has(key)) {
+    return memoryStore.get(key);
   }
-  return memoryStore.get(key) || null;
+  if (typeof localStorage !== 'undefined') {
+    const val = localStorage.getItem(key);
+    if (val !== null) memoryStore.set(key, val);
+    return val;
+  }
+  return null;
 }
 
 function setStorageItem(key, value) {
-  if (typeof localStorage !== 'undefined') {
-    localStorage.setItem(key, value);
-    return;
-  }
   memoryStore.set(key, value);
+  if (typeof localStorage !== 'undefined') {
+    dirtyStorageKeys.add(key);
+    if (!flushStorageTimer) {
+      flushStorageTimer = setTimeout(flushDirtyStorage, 2000);
+    }
+  }
 }
 
 /**

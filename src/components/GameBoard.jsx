@@ -860,7 +860,7 @@ function GameBoard({
       setBossRemainingSeconds(Math.max(0, Math.ceil((BOSS_BATTLE_DURATION_MS - (Date.now() - startedAt)) / 1000)));
     };
     updateBossTimer();
-    const timer = setInterval(updateBossTimer, 250);
+    const timer = setInterval(updateBossTimer, 1000);
     return () => clearInterval(timer);
   }, [mapData, playerId]);
 
@@ -1066,18 +1066,12 @@ function GameBoard({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: false });
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    // Resolução nativa 1444x1064 (dpr=1) reduz em até 2.25x os pixels rasterizados por frame sem perda perceptível
+    const dpr = 1;
     const logicalWidth = CITY_GRID_COLS * CITY_TILE_SIZE; // 19 * 76 = 1444 (cobre 100% do mapa)
     const logicalHeight = CITY_GRID_ROWS * CITY_TILE_SIZE; // 14 * 76 = 1064 (cobre 100% do mapa)
-
-    const cachedVignette = ctx.createRadialGradient(
-      logicalWidth / 2, logicalHeight / 2, logicalWidth * 0.40,
-      logicalWidth / 2, logicalHeight / 2, logicalWidth * 0.75
-    );
-    cachedVignette.addColorStop(0, 'rgba(0, 0, 0, 0)');
-    cachedVignette.addColorStop(1, 'rgba(15, 23, 42, 0.22)');
 
     canvas.width = logicalWidth * dpr;
     canvas.height = logicalHeight * dpr;
@@ -1100,19 +1094,24 @@ function GameBoard({
       // Atualiza movimentação de caminhada e combate dos Zumbis e Boss
       const currentMapData = mapDataRef.current;
       if (currentMapData) {
-        state.enemies = syncEnemiesWithMap(state.enemies || [], currentMapData, state.grid, state.hpMap);
-        // Regra Oficial do Usuário: Zumbis NUNCA podem invadir ou permanecer na área da base militar
-        state.enemies = state.enemies.filter(e => {
-          if (isBaseCompound(Math.round(e.gx), Math.round(e.gy))) {
-            const k = `${Math.round(e.gx)},${Math.round(e.gy)}`;
-            delete state.hpMap[k];
-            if (state.grid[Math.round(e.gy)]) {
-              state.grid[Math.round(e.gy)][Math.round(e.gx)] = BLOCK_EMPTY;
+        // Só ressincroniza a lista de inimigos quando o mapa mudar ou a cada 2.5s (evita alocar Map/Set/Array 60x por segundo)
+        if (!state.enemies || state.enemies.length === 0 || state._lastSyncedMapRef !== currentMapData || (now - (state._lastEnemySyncTime || 0)) > 2500) {
+          state._lastSyncedMapRef = currentMapData;
+          state._lastEnemySyncTime = now;
+          state.enemies = syncEnemiesWithMap(state.enemies || [], currentMapData, state.grid, state.hpMap);
+          // Regra Oficial do Usuário: Zumbis NUNCA podem invadir ou permanecer na área da base militar
+          state.enemies = state.enemies.filter(e => {
+            if (isBaseCompound(Math.round(e.gx), Math.round(e.gy))) {
+              const k = `${Math.round(e.gx)},${Math.round(e.gy)}`;
+              delete state.hpMap[k];
+              if (state.grid[Math.round(e.gy)]) {
+                state.grid[Math.round(e.gy)][Math.round(e.gx)] = BLOCK_EMPTY;
+              }
+              return false;
             }
-            return false;
-          }
-          return true;
-        });
+            return true;
+          });
+        }
         updateEnemies(state.enemies, state, dt, now, isCanyon);
 
         // ====================================================================
@@ -1344,7 +1343,18 @@ function GameBoard({
         }));
         const mapDamageResult = recordDepositDamage(pId, bx, by, 999999, heroTiles);
         if (mapDamageResult?.deposit) {
-          callbacksRef.current.onDepositBroken?.(mapDamageResult);
+          // Atualiza mapDataRef localmente para o canvas sem forçar re-render do App inteiro a cada zumbi comum
+          if (mapDamageResult.currentMap) {
+            mapDataRef.current = mapDamageResult.currentMap;
+            state._lastSyncedMapRef = mapDamageResult.currentMap;
+          }
+          const isBossEvent = mapDamageResult.deposit.type === 'boss' ||
+            mapDamageResult.deposit.blockId === BLOCK_BOSS ||
+            mapDamageResult.respawnedDeposit?.type === 'boss' ||
+            mapDamageResult.respawnedDeposit?.blockId === BLOCK_BOSS;
+          if (isBossEvent || mapDamageResult.mapCleared) {
+            callbacksRef.current.onDepositBroken?.(mapDamageResult);
+          }
           // Remove imediatamente a entidade abatida da memória de inimigos ativos
           state.enemies = (state.enemies || []).filter(e => e.id !== mapDamageResult.deposit.id && !(e.gx === bx && e.gy === by));
           if (mapDamageResult.currentMap) {
@@ -2466,10 +2476,6 @@ function GameBoard({
 
         drawMinerCharacter(ctx, mx, my, miner, classInfo, now, swingProgress, faceDir, minerIndex);
       });
-
-      // Vinheta suave atmosférica para exaltar o visual da cidade (gradiente pré-alocado)
-      ctx.fillStyle = cachedVignette;
-      ctx.fillRect(0, 0, logicalWidth, logicalHeight);
 
       // Gestão suave da névoa verde atmosférica enquanto o Boss estiver vivo no mapa
       const targetFogAlpha = isBossAlive ? 1.0 : 0.0;
