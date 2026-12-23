@@ -354,14 +354,14 @@ export const isCanyonTrackOrTunnel = isCityObstacle;
  * Noroeste, Oeste, Sudoeste, Sul, Sudeste, Leste e Nordeste (todas em células 100% livres de obstáculos).
  */
 export const TACTICAL_ZONES = [
-  // 1. Noroeste - Gramado Aberto Oeste (Ao lado da ruína e torre)
-  { id: 'nw_grass_open', name: 'Noroeste Gramado Aberto', center: { x: 1, y: 3 } },
+  // 1. Sul-Centro - Gramado Aberto Principal (Respawn Fixo definido pelo usuário)
+  { id: 's_grass_main_respawn', name: 'Sul Gramado Respawn Fixo', center: { x: 9, y: 11 } },
   // 2. Noroeste - Gramado Atrás da Ruína (Canto superior esquerdo)
   { id: 'nw_grass_high', name: 'Noroeste Gramado Alto', center: { x: 6, y: 1 } },
   // 3. Norte - Estrada Aberta Norte
   { id: 'n_road_open', name: 'Norte Estrada', center: { x: 6, y: 2 } },
-  // 4. Oeste - Estrada de Asfalto Livre
-  { id: 'w_road_side', name: 'Oeste Estrada Livre', center: { x: 2, y: 5 } },
+  // 4. Sul-Centro Leste - Gramado Aberto Sul
+  { id: 's_grass_main_east', name: 'Sul Gramado Leste', center: { x: 11, y: 11 } },
   // 5. Sudoeste - Gramado Sul da Avenida
   { id: 'sw_grass_open', name: 'Sudoeste Gramado', center: { x: 1, y: 7 } },
   // 6. Sudoeste - Trilha do Canto Inferior Esquerdo
@@ -369,11 +369,11 @@ export const TACTICAL_ZONES = [
   // 7. Sul-Oeste - Gramado Frontal da Base
   { id: 's_grass_front', name: 'Sul Gramado Frontal', center: { x: 3, y: 9 } },
   // 8. Sul - Gramado Central do Portão
-  { id: 's_grass_center', name: 'Sul Gramado Central', center: { x: 6, y: 9 } },
+  { id: 's_grass_center', name: 'Sul Gramado Central', center: { x: 8, y: 10 } },
   // 9. Sul-Leste - Gramado Dianteiro da Ruína Sudeste
-  { id: 'se_grass_ruin', name: 'Sudeste Gramado Ruína', center: { x: 9, y: 9 } },
+  { id: 'se_grass_ruin', name: 'Sudeste Gramado Ruína', center: { x: 10, y: 10 } },
   // 10. Sul-Leste - Encruzilhada da Ruína Sudeste
-  { id: 'se_crossroad', name: 'Sudeste Encruzilhada', center: { x: 10, y: 9 } },
+  { id: 'se_crossroad', name: 'Sudeste Encruzilhada', center: { x: 11, y: 10 } },
   // 11. Sudeste - Gramado Extremo Leste
   { id: 'se_grass_corner', name: 'Sudeste Canto Leste', center: { x: 13, y: 7 } },
   // 12. Leste - Avenida de Asfalto Leste
@@ -386,15 +386,15 @@ export const TACTICAL_ZONES = [
 
 /**
  * PONTOS DE SPAWN NOS CANTOS E BORDAS DO MAPA ("os zumbis nascem nos cantos do mapa")
- * Zumbis surgem nas bordas e cantos extremos e caminham para as áreas livres definidas.
+ * Removido o gargalo da torre de sirene (c=1..3, r=2..5) e adicionado respawn fixo no gramado sul-centro (c=8..11, r=10..12).
  */
 export const CORNER_SPAWN_POINTS = [
-  { x: 1, y: 3, c: 1, r: 3 }, { x: 6, y: 2, c: 6, r: 2 }, { x: 10, y: 1, c: 10, r: 1 },
-  { x: 3, y: 3, c: 3, r: 3 }, { x: 12, y: 1, c: 12, r: 1 }, { x: 13, y: 1, c: 13, r: 1 },
-  { x: 1, y: 7, c: 1, r: 7 }, { x: 1, y: 9, c: 1, r: 9 }, { x: 2, y: 9, c: 2, r: 9 },
-  { x: 3, y: 9, c: 3, r: 9 }, { x: 6, y: 9, c: 6, r: 9 }, { x: 7, y: 9, c: 7, r: 9 },
-  { x: 9, y: 9, c: 9, r: 9 }, { x: 2, y: 5, c: 2, r: 5 }, { x: 2, y: 6, c: 2, r: 6 },
-  { x: 12, y: 5, c: 12, r: 5 }, { x: 12, y: 6, c: 12, r: 6 }, { x: 13, y: 7, c: 13, r: 7 }
+  { x: 8, y: 11, c: 8, r: 11 }, { x: 9, y: 11, c: 9, r: 11 }, { x: 10, y: 11, c: 10, r: 11 },
+  { x: 11, y: 11, c: 11, r: 11 }, { x: 9, y: 12, c: 9, r: 12 }, { x: 10, y: 12, c: 10, r: 12 },
+  { x: 6, y: 2, c: 6, r: 2 }, { x: 10, y: 1, c: 10, r: 1 }, { x: 12, y: 1, c: 12, r: 1 },
+  { x: 13, y: 1, c: 13, r: 1 }, { x: 1, y: 7, c: 1, r: 7 }, { x: 1, y: 9, c: 1, r: 9 },
+  { x: 2, y: 9, c: 2, r: 9 }, { x: 3, y: 9, c: 3, r: 9 }, { x: 8, y: 10, c: 8, r: 10 },
+  { x: 10, y: 10, c: 10, r: 10 }, { x: 12, y: 5, c: 12, r: 5 }, { x: 13, y: 7, c: 13, r: 7 }
 ];
 
 export function getCornerSpawnPoint(index = 0) {
@@ -415,9 +415,11 @@ export const CUSTOM_HERO_SPAWNS_KEY = 'cryptozombies_custom_hero_spawns_v1';
 
 export function isDefaultZombieSpawnCell(c, r) {
   if (c <= 0 || c >= GRID_COLS - 1 || r <= 0 || r >= GRID_ROWS - 1) return false;
-  const inNorthSpawn = r >= 1 && r <= 2 && c >= 1 && c <= 13;
-  const inSouthSpawn = r >= 9 && r <= 10 && c >= 1 && c <= 13;
-  const inWestSpawn = c >= 1 && c <= 3 && r >= 1 && r <= 9;
+  // Evita spawn colado na torre de sirene (c=1..3, r=2..5) onde personagens ficavam indo e voltando
+  if (c >= 1 && c <= 3 && r >= 2 && r <= 5) return false;
+  const inNorthSpawn = r >= 1 && r <= 2 && c >= 5 && c <= 13;
+  const inSouthSpawn = r >= 9 && r <= 12 && c >= 1 && c <= 13;
+  const inWestSpawn = c >= 1 && c <= 3 && r >= 6 && r <= 9;
   const inEastSpawn = c >= 11 && c <= 14 && r >= 1 && r <= 8;
   return (inNorthSpawn || inSouthSpawn || inWestSpawn || inEastSpawn) && !isCityBuilding(c, r) && !isBaseCompound(c, r);
 }
@@ -470,11 +472,11 @@ export function getSpawnZoneCells(cols = GRID_COLS, rows = GRID_ROWS) {
 
 export const MAX_HERO_SPAWN_POINTS = 15;
 
-// Heróis nascem em estradas e gramados 100% livres e desimpedidos (fora da base central) — máximo 15 pontos
+// Heróis nascem em estradas e gramados 100% livres (priorizando o respawn fixo no gramado sul-centro marcado pelo usuário, longe da torre de sirene)
 export const SAFE_HERO_SPAWN_POINTS = [
-  { x: 1, y: 3 }, { x: 6, y: 2 }, { x: 10, y: 1 }, { x: 12, y: 1 }, { x: 13, y: 1 },
-  { x: 3, y: 3 }, { x: 10, y: 2 }, { x: 12, y: 2 }, { x: 4, y: 3 }, { x: 1, y: 4 },
-  { x: 2, y: 5 }, { x: 12, y: 5 }, { x: 1, y: 6 }, { x: 2, y: 6 }, { x: 12, y: 6 }
+  { x: 8, y: 11 }, { x: 9, y: 11 }, { x: 10, y: 11 }, { x: 11, y: 11 }, { x: 9, y: 12 },
+  { x: 10, y: 12 }, { x: 8, y: 10 }, { x: 9, y: 10 }, { x: 10, y: 10 }, { x: 11, y: 10 },
+  { x: 6, y: 2 }, { x: 10, y: 1 }, { x: 12, y: 1 }, { x: 12, y: 5 }, { x: 12, y: 6 }
 ];
 
 export function getEffectiveHeroSpawnPoints() {
