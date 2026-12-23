@@ -290,9 +290,9 @@ export function initCityMap(onLoaded) {
   initSirenTower();
 
   const mapSources = {
-    1: `/city_map_lvl1.webp?v=7`,
-    2: `/city_map_lvl2.webp?v=7`,
-    3: `/city_map_lvl3.webp?v=7`
+    1: `/city_map_lvl1.webp?v=8`,
+    2: `/city_map_lvl2.webp?v=8`,
+    3: `/city_map_lvl3.webp?v=8`
   };
 
   [1, 2, 3].forEach((lvl) => {

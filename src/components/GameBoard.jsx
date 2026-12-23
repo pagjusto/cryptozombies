@@ -151,42 +151,43 @@ function returnHeroesFromBossEvent(state, bossId, onMinersChange = null) {
 }
 
 // Configuração oficial dos leitos hospitalares da base médica por Nível do Abrigo (1: 5 leitos, 2: 10 leitos, 3: 15 leitos)
+// Calibrado pixel a pixel sobre os novos mapas com leitos compactos (~60% do tamanho anterior)
 export const BASE_HOSPITAL_BEDS_TIERS = {
   1: [
-    { id: 1, x: 391, y: 377, angle: 0.86 },
-    { id: 2, x: 436, y: 349, angle: 0.86 },
-    { id: 3, x: 480, y: 324, angle: 0.86 },
-    { id: 4, x: 519, y: 300, angle: 0.86 },
-    { id: 5, x: 557, y: 277, angle: 0.86 }
+    { id: 1, x: 390, y: 379, angle: 0.86 },
+    { id: 2, x: 435, y: 352, angle: 0.86 },
+    { id: 3, x: 477, y: 327, angle: 0.86 },
+    { id: 4, x: 515, y: 300, angle: 0.86 },
+    { id: 5, x: 553, y: 277, angle: 0.86 }
   ],
   2: [
-    { id: 1, x: 391, y: 377, angle: 0.86 },
-    { id: 2, x: 436, y: 349, angle: 0.86 },
-    { id: 3, x: 480, y: 324, angle: 0.86 },
-    { id: 4, x: 519, y: 300, angle: 0.86 },
-    { id: 5, x: 557, y: 277, angle: 0.86 },
-    { id: 6, x: 482, y: 434, angle: 0.86 },
-    { id: 7, x: 526, y: 407, angle: 0.86 },
-    { id: 8, x: 570, y: 381, angle: 0.86 },
-    { id: 9, x: 612, y: 356, angle: 0.86 },
-    { id: 10, x: 652, y: 332, angle: 0.86 }
+    { id: 1, x: 386, y: 379, angle: 0.86 },
+    { id: 2, x: 431, y: 355, angle: 0.86 },
+    { id: 3, x: 473, y: 330, angle: 0.86 },
+    { id: 4, x: 516, y: 306, angle: 0.86 },
+    { id: 5, x: 556, y: 283, angle: 0.86 },
+    { id: 6, x: 478, y: 428, angle: 0.86 },
+    { id: 7, x: 521, y: 406, angle: 0.86 },
+    { id: 8, x: 562, y: 383, angle: 0.86 },
+    { id: 9, x: 603, y: 361, angle: 0.86 },
+    { id: 10, x: 645, y: 339, angle: 0.86 }
   ],
   3: [
-    { id: 1, x: 388, y: 377, angle: 0.86 },
-    { id: 2, x: 430, y: 352, angle: 0.86 },
-    { id: 3, x: 472, y: 327, angle: 0.86 },
-    { id: 4, x: 512, y: 303, angle: 0.86 },
-    { id: 5, x: 550, y: 280, angle: 0.86 },
-    { id: 6, x: 440, y: 428, angle: 0.86 },
-    { id: 7, x: 482, y: 403, angle: 0.86 },
-    { id: 8, x: 524, y: 378, angle: 0.86 },
-    { id: 9, x: 564, y: 354, angle: 0.86 },
-    { id: 10, x: 604, y: 330, angle: 0.86 },
-    { id: 11, x: 554, y: 435, angle: 0.86 },
-    { id: 12, x: 596, y: 410, angle: 0.86 },
-    { id: 13, x: 636, y: 386, angle: 0.86 },
-    { id: 14, x: 676, y: 362, angle: 0.86 },
-    { id: 15, x: 512, y: 460, angle: 0.86 }
+    { id: 1, x: 393, y: 384, angle: 0.86 },
+    { id: 2, x: 434, y: 360, angle: 0.86 },
+    { id: 3, x: 475, y: 335, angle: 0.86 },
+    { id: 4, x: 515, y: 310, angle: 0.86 },
+    { id: 5, x: 555, y: 286, angle: 0.86 },
+    { id: 6, x: 457, y: 424, angle: 0.86 },
+    { id: 7, x: 501, y: 399, angle: 0.86 },
+    { id: 8, x: 542, y: 374, angle: 0.86 },
+    { id: 9, x: 582, y: 351, angle: 0.86 },
+    { id: 10, x: 621, y: 327, angle: 0.86 },
+    { id: 11, x: 532, y: 463, angle: 0.86 },
+    { id: 12, x: 573, y: 439, angle: 0.86 },
+    { id: 13, x: 612, y: 414, angle: 0.86 },
+    { id: 14, x: 651, y: 390, angle: 0.86 },
+    { id: 15, x: 689, y: 366, angle: 0.86 }
   ]
 };
 
