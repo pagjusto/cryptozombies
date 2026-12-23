@@ -1094,10 +1094,9 @@ function GameBoard({
       // Atualiza movimentação de caminhada e combate dos Zumbis e Boss
       const currentMapData = mapDataRef.current;
       if (currentMapData) {
-        // Só ressincroniza a lista de inimigos quando o mapa mudar ou a cada 2.5s (evita alocar Map/Set/Array 60x por segundo)
-        if (!state.enemies || state.enemies.length === 0 || state._lastSyncedMapRef !== currentMapData || (now - (state._lastEnemySyncTime || 0)) > 2500) {
+        // Só ressincroniza a lista de inimigos quando o mapa mudar (nunca periodicamente no meio do combate)
+        if (!state.enemies || state.enemies.length === 0 || state._lastSyncedMapRef !== currentMapData) {
           state._lastSyncedMapRef = currentMapData;
-          state._lastEnemySyncTime = now;
           state.enemies = syncEnemiesWithMap(state.enemies || [], currentMapData, state.grid, state.hpMap);
           // Regra Oficial do Usuário: Zumbis NUNCA podem invadir ou permanecer na área da base militar
           state.enemies = state.enemies.filter(e => {
@@ -1343,22 +1342,20 @@ function GameBoard({
         }));
         const mapDamageResult = recordDepositDamage(pId, bx, by, 999999, heroTiles);
         if (mapDamageResult?.deposit) {
-          // Atualiza mapDataRef, state.grid e state.hpMap localmente para o canvas sem forçar re-render do App inteiro a cada zumbi comum
+          // Atualiza mapDataRef localmente e injeta APENAS o zumbi recém-nascido no grid/hpMap
+          // (não reinjeta deposits antigos cujos zumbis já caminharam para outra célula, evitando zumbis fantasma/piscando)
           if (mapDamageResult.currentMap) {
             mapDataRef.current = mapDamageResult.currentMap;
             state._lastSyncedMapRef = mapDamageResult.currentMap;
-            const deposits = mapDamageResult.currentMap.deposits || [];
-            for (let i = 0; i < deposits.length; i++) {
-              const dep = deposits[i];
-              if (!dep.isCompleted && dep.r >= 0 && dep.r < GRID_ROWS && dep.c >= 0 && dep.c < GRID_COLS) {
-                const cellKey = `${dep.c},${dep.r}`;
-                if (state.grid && state.grid[dep.r][dep.c] === BLOCK_EMPTY) {
-                  state.grid[dep.r][dep.c] = dep.blockId || BLOCK_ZOMBIE;
-                }
-                if (state.hpMap && state.hpMap[cellKey] === undefined) {
-                  state.hpMap[cellKey] = dep.currentHp || (dep.type === 'boss' ? 30 : 2);
-                }
-              }
+          }
+          const spawned = mapDamageResult.respawnedDeposit;
+          if (spawned && !spawned.isCompleted && spawned.r >= 0 && spawned.r < GRID_ROWS && spawned.c >= 0 && spawned.c < GRID_COLS) {
+            const cellKey = `${spawned.c},${spawned.r}`;
+            if (state.grid && state.grid[spawned.r][spawned.c] === BLOCK_EMPTY) {
+              state.grid[spawned.r][spawned.c] = spawned.blockId || BLOCK_ZOMBIE;
+            }
+            if (state.hpMap) {
+              state.hpMap[cellKey] = spawned.currentHp || (spawned.type === 'boss' ? 30 : 2);
             }
           }
           const isBossEvent = mapDamageResult.deposit.type === 'boss' ||

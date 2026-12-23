@@ -323,6 +323,13 @@ export function updateEnemies(enemies, state, dt, now, isCanyon = true) {
       }
     }
 
+    // Sincroniza HP atual do zumbi diretamente do hpMap (O(1), sem alocações)
+    const curHpKey = `${enemy.gx},${enemy.gy}`;
+    if (state.hpMap && state.hpMap[curHpKey] !== undefined) {
+      const cap = enemy.type === 'boss' ? 30 : 2;
+      enemy.hp = Math.min(cap, state.hpMap[curHpKey]);
+    }
+
     // Reduz flash de dano
     if (enemy.hitFlash > 0) {
       enemy.hitFlash = Math.max(0, enemy.hitFlash - dt * 2.5);
@@ -794,23 +801,9 @@ export function drawEnemyCharacter(ctx, enemy, now) {
     ctx.rotate(torsoSway);
     ctx.drawImage(upperSrc, dx, dy, drawW, drawH);
     ctx.restore();
-
-    // Flash leve de dano sem ctx.filter (zero stall de GPU/blur)
-    if (enemy.hitFlash > 0) {
-      ctx.fillStyle = 'rgba(239, 68, 68, 0.32)';
-      ctx.beginPath();
-      ctx.ellipse(0, -4, 14, 18, 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
   } else if (img && img.complete && img.naturalWidth > 0) {
     const srcImg = isBoss ? (enemySpriteManager.bossSmall || img) : img;
     ctx.drawImage(srcImg, dx, dy, drawW, drawH);
-    if (enemy.hitFlash > 0) {
-      ctx.fillStyle = 'rgba(239, 68, 68, 0.28)';
-      ctx.beginPath();
-      ctx.ellipse(0, isBoss ? -38 : -4, isBoss ? 48 : 14, isBoss ? 58 : 18, 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
   } else {
     // Fallback vetorial retrô caso a imagem esteja carregando
     ctx.fillStyle = isBoss ? '#991b1b' : '#3f6212';
