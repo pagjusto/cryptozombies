@@ -1253,8 +1253,9 @@ function GameBoard({
         delete state.hpMap[cKey];
         state.grid[by][bx] = BLOCK_EMPTY;
 
-        // Procura se havia um inimigo (Zumbi ou Boss) correspondente nesta célula
-        const defeatedEnemy = state.enemies?.find(e => e.gx === bx && e.gy === by);
+        // Procura se havia um inimigo (Zumbi ou Boss) correspondente nesta célula (prioriza o alvo travado do herói)
+        const defeatedEnemy = (hitter?.lockedEnemyId && state.enemies?.find(e => e.id === hitter.lockedEnemyId))
+          || state.enemies?.find(e => Math.round(e.gx) === bx && Math.round(e.gy) === by);
 
         // Notifica todos os mineradores que estavam atacando este zumbi para liberarem o alvo e a trava
         state.miners.forEach(m => {
@@ -1340,30 +1341,14 @@ function GameBoard({
           c: Math.round(m.x),
           r: Math.round(m.y)
         }));
-        let killedEnemy = hitter?.lockedEnemyId
-          ? (state.enemies || []).find(e => e.id === hitter.lockedEnemyId)
-          : null;
-        if (!killedEnemy) {
-          killedEnemy = (state.enemies || []).find(e => Math.round(e.gx) === bx && Math.round(e.gy) === by);
+        // Usa diretamente o defeatedEnemy capturado ANTES do splice (linha 1257) para abater o deposit EXATO,
+        // sem jamais atingir ou apagar outro zumbi inocente do mapa
+        const killedEnemyId = defeatedEnemy?.id || null;
+        const mapDamageResult = recordDepositDamage(pId, bx, by, 999999, heroTiles, killedEnemyId);
+        const targetRemoveId = killedEnemyId || mapDamageResult?.deposit?.id || null;
+        if (targetRemoveId) {
+          state.enemies = (state.enemies || []).filter(e => e.id !== targetRemoveId);
         }
-        if (!killedEnemy && state.enemies?.length > 0) {
-          let bestDist = 1.6;
-          for (let i = 0; i < state.enemies.length; i++) {
-            const e = state.enemies[i];
-            const d = Math.hypot((e.gx ?? 0) - bx, (e.gy ?? 0) - by);
-            if (d < bestDist) {
-              bestDist = d;
-              killedEnemy = e;
-            }
-          }
-        }
-        const mapDamageResult = recordDepositDamage(pId, bx, by, 999999, heroTiles, killedEnemy?.id || null);
-        // Remove apenas o zumbi realmente abatido (evita sumir/piscar zumbis inocentes em outras partes do mapa)
-        const targetRemoveId = killedEnemy?.id || mapDamageResult?.deposit?.id || null;
-        state.enemies = (state.enemies || []).filter(e =>
-          (!targetRemoveId || e.id !== targetRemoveId) &&
-          !(Math.round(e.gx) === bx && Math.round(e.gy) === by)
-        );
         if (mapDamageResult?.deposit) {
           // Atualiza mapDataRef localmente e injeta APENAS o zumbi recém-nascido no grid/hpMap
           // (não reinjeta deposits antigos cujos zumbis já caminharam para outra célula, evitando zumbis fantasma/piscando)
