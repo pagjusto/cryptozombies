@@ -4717,8 +4717,8 @@ export function drawRosterHero(ctx, hero, weapon, now, swingAngle, legAngle, swi
     ctx.save();
     ctx.translate(0, 14); // Pivot exatamente na base dos pés
 
-    // Frequência dinâmica dos passos (ritmo de passada ao caminhar)
-    const stepPhase = now * 0.016;
+    // Frequência dinâmica dos passos sincronizada com a velocidade natural de caminhada
+    const stepPhase = now * 0.012;
     const isWalking = (legAngle !== 0);
     const heroLegSwing = isWalking ? Math.sin(stepPhase) * 0.42 : 0; // Pernas firmes se estiver parado/stationed
     const stepBob = isWalking ? Math.abs(Math.sin(stepPhase)) * 1.6 : Math.sin(now * 0.003) * 0.8; // Respiração suave

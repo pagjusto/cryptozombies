@@ -1340,12 +1340,28 @@ function GameBoard({
           c: Math.round(m.x),
           r: Math.round(m.y)
         }));
-        const killedEnemy = (state.enemies || []).find(e => Math.round(e.gx) === bx && Math.round(e.gy) === by);
+        let killedEnemy = hitter?.lockedEnemyId
+          ? (state.enemies || []).find(e => e.id === hitter.lockedEnemyId)
+          : null;
+        if (!killedEnemy) {
+          killedEnemy = (state.enemies || []).find(e => Math.round(e.gx) === bx && Math.round(e.gy) === by);
+        }
+        if (!killedEnemy && state.enemies?.length > 0) {
+          let bestDist = 1.6;
+          for (let i = 0; i < state.enemies.length; i++) {
+            const e = state.enemies[i];
+            const d = Math.hypot((e.gx ?? 0) - bx, (e.gy ?? 0) - by);
+            if (d < bestDist) {
+              bestDist = d;
+              killedEnemy = e;
+            }
+          }
+        }
         const mapDamageResult = recordDepositDamage(pId, bx, by, 999999, heroTiles, killedEnemy?.id || null);
-        // Remove imediatamente a entidade abatida da memória de inimigos ativos (mesmo se o zumbi tiver caminhado)
+        // Remove apenas o zumbi realmente abatido (evita sumir/piscar zumbis inocentes em outras partes do mapa)
+        const targetRemoveId = killedEnemy?.id || mapDamageResult?.deposit?.id || null;
         state.enemies = (state.enemies || []).filter(e =>
-          (!killedEnemy || e.id !== killedEnemy.id) &&
-          (!mapDamageResult?.deposit || e.id !== mapDamageResult.deposit.id) &&
+          (!targetRemoveId || e.id !== targetRemoveId) &&
           !(Math.round(e.gx) === bx && Math.round(e.gy) === by)
         );
         if (mapDamageResult?.deposit) {
@@ -2090,8 +2106,15 @@ function GameBoard({
           });
         }
 
-        if (miner.moveCooldown <= 0) {
-          miner.moveCooldown = 0.35; // Passo dinâmico calibrado pela velocidade
+        const visualDistPending = Math.hypot(
+          miner.x - (miner.visualX !== undefined ? miner.visualX : miner.x),
+          miner.y - (miner.visualY !== undefined ? miner.visualY : miner.y)
+        );
+
+        // Só decide o próximo passo ou começa a atirar depois de chegar fisicamente na célula atual
+        // (elimina o efeito amador de "deslizar/patinar" rápido entre tiles)
+        if (miner.moveCooldown <= 0 && visualDistPending <= 0.08) {
+          miner.moveCooldown = 0.05;
 
           const decision = findNextHeroAction(miner, state.grid, state.miners, isCanyon, state.enemies);
 
@@ -2166,62 +2189,46 @@ function GameBoard({
 
             miner.activeMoveTarget = { x: nextX, y: nextY };
 
-            // Movimentação livre: heróis atravessam outros heróis e zumbis sem bloquear ou pausar
+            // Movimentação livre: heróis caminham continuamente passo a passo até a próxima célula
             miner.x = decision.nextStep.x;
             miner.y = decision.nextStep.y;
-            miner.activeMoveTarget = null; // Limpa imediatamente após dar o passo para não reter trava residual
+            miner.isMining = false;
+            miner.activeMoveTarget = null;
             if (decision.nextStep.dir) {
               miner.targetDir = decision.nextStep.dir;
-            }
-
-            // Ao dar o passo, checa se entrou em alcance de tiro sem parar no mesmo local
-            const immediateCheck = findNextHeroAction(miner, state.grid, state.miners, isCanyon, state.enemies);
-            if (immediateCheck.action === 'mine' && immediateCheck.targetBlock) {
-              const curX = Math.round(miner.x);
-              const curY = Math.round(miner.y);
-              const isOverlappingHero = state.miners.some(o => 
-                o.id !== miner.id && 
-                o.status === 'work' && 
-                o.isMining && 
-                Math.round(o.x) === curX && 
-                Math.round(o.y) === curY
-              );
-              const isOverlappingZombie = state.enemies?.some(e => 
-                (e.hp === undefined || e.hp > 0) && 
-                Math.round(e.gx) === curX && 
-                Math.round(e.gy) === curY
-              );
-
-              // Só fixa em combate se não estiver parado exatamente em cima de outro herói ou zumbi
-              if (!isOverlappingHero && !isOverlappingZombie) {
-                miner.targetBlock = immediateCheck.targetBlock;
-                miner.targetDir = immediateCheck.targetDir;
-                miner.isMining = true;
-                miner.swingTimer = 0.4;
-                const matchedEnemy = state.enemies?.find(e => e.gx === immediateCheck.targetBlock.x && e.gy === immediateCheck.targetBlock.y);
-                if (matchedEnemy) {
-                  miner.lockedEnemyId = matchedEnemy.id;
-                  matchedEnemy.isUnderAttack = true;
-                  matchedEnemy.attackedTimer = 2.0;
-                  matchedEnemy.isWalking = false;
-                  matchedEnemy.moveCooldown = 2.0;
-                  matchedEnemy.underAttackByHeroId = miner.id;
-                }
-              }
             }
           }
         }
       });
 
-      // Passo 3: Atualização visual contínua (lerp suave entre células)
-      // REGRA OFICIAL DO USUÁRIO: "podendo passar um pelo outro mas nao pararem no mesmo local"
-      // Os heróis cruzam suavemente pela mesma célula sem forças de empurrão conflitantes
+      // Passo 3: Caminhada contínua em velocidade linear constante (substitui lerp exponencial que dava efeito de "deslize")
       state.miners.forEach(m => {
         if (m.visualX === undefined || isNaN(m.visualX)) m.visualX = m.x;
         if (m.visualY === undefined || isNaN(m.visualY)) m.visualY = m.y;
-        const lerpSpeed = Math.min(1.0, dt * ((m.speed || 1) * 7.5 + 4.0));
-        m.visualX += (m.x - m.visualX) * lerpSpeed;
-        m.visualY += (m.y - m.visualY) * lerpSpeed;
+        const dx = m.x - m.visualX;
+        const dy = m.y - m.visualY;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 0.015) {
+          // Velocidade natural de caminhada (~1.55 a 2.35 tiles/s)
+          const walkSpeed = Math.min(2.35, 1.45 + (m.speed || 1) * 0.14);
+          const maxStep = walkSpeed * dt;
+          if (dist <= maxStep) {
+            m.visualX = m.x;
+            m.visualY = m.y;
+            m.isPhysicallyMoving = false;
+          } else {
+            m.visualX += (dx / dist) * maxStep;
+            m.visualY += (dy / dist) * maxStep;
+            m.isPhysicallyMoving = true;
+            if (Math.abs(dx) > 0.01) {
+              m.targetDir = dx > 0 ? 1 : -1;
+            }
+          }
+        } else {
+          m.visualX = m.x;
+          m.visualY = m.y;
+          m.isPhysicallyMoving = false;
+        }
       });
 
       // 1.5. ATUALIZAÇÃO DOS PROJÉTEIS DE GOSMA VERDE (ZUMBIS & BOSS)
