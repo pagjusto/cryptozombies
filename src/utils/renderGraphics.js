@@ -730,7 +730,7 @@ export function drawMinerCharacter(ctx, mx, my, miner, classInfo, now, swingProg
   const rosterWeapon = (miner.weaponId && getWeaponById(miner.weaponId))
     || (rosterHero && getWeaponById(rosterHero.weaponId))
     || WEAPON_CATALOG[rosterHero?.spriteIndex % WEAPON_CATALOG.length];
-  const rarityConfig = getRarityConfig(rosterHero?.rarity || miner.rarity);
+  const rarityConfig = getRarityConfig(miner.rarity || rosterHero?.rarity);
 
   // 1. Sombra Suave e Realista de Contato no Piso + Aura de Raridade
   ctx.save();
@@ -758,52 +758,60 @@ export function drawMinerCharacter(ctx, mx, my, miner, classInfo, now, swingProg
 
   // Aura Radiante Oficial da Raridade no Solo e no Tronco (cacheada em offscreen canvas para 60fps liso)
   if (rarityConfig.hasBorderColor !== false && rarityConfig.auraColor && rarityConfig.auraColor !== 'transparent') {
-    const pulse = 0.88 + Math.sin(now * 0.005 + minerIndex * 1.3) * 0.12;
+    const pulse = 0.92 + Math.sin(now * 0.005 + minerIndex * 1.3) * 0.08;
     const auraColor = rarityConfig.color;
     const auraCache = (drawMinerCharacter._auraCache = drawMinerCharacter._auraCache || new Map());
     let auraPair = auraCache.get(auraColor);
     if (!auraPair && typeof document !== 'undefined') {
       const gCanvas = document.createElement('canvas');
-      gCanvas.width = 48; gCanvas.height = 48;
+      gCanvas.width = 64; gCanvas.height = 64;
       const gCtx = gCanvas.getContext('2d');
       if (gCtx) {
-        const gg = gCtx.createRadialGradient(24, 24, 2, 24, 24, 22);
-        gg.addColorStop(0, rarityConfig.auraColor || `${auraColor}88`);
-        gg.addColorStop(0.5, `${auraColor}40`);
+        const gg = gCtx.createRadialGradient(32, 32, 3, 32, 32, 30);
+        gg.addColorStop(0, `${auraColor}d9`);
+        gg.addColorStop(0.55, `${auraColor}80`);
         gg.addColorStop(1, 'rgba(0, 0, 0, 0)');
         gCtx.fillStyle = gg;
-        gCtx.fillRect(0, 0, 48, 48);
+        gCtx.fillRect(0, 0, 64, 64);
       }
       const bCanvas = document.createElement('canvas');
-      bCanvas.width = 48; bCanvas.height = 48;
+      bCanvas.width = 64; bCanvas.height = 64;
       const bCtx = bCanvas.getContext('2d');
       if (bCtx) {
-        const bg = bCtx.createRadialGradient(24, 24, 3, 24, 24, 22);
-        bg.addColorStop(0, `${auraColor}38`);
-        bg.addColorStop(0.6, `${auraColor}15`);
+        const bg = bCtx.createRadialGradient(32, 32, 4, 32, 32, 30);
+        bg.addColorStop(0, `${auraColor}66`);
+        bg.addColorStop(0.55, `${auraColor}28`);
         bg.addColorStop(1, 'rgba(0, 0, 0, 0)');
         bCtx.fillStyle = bg;
-        bCtx.fillRect(0, 0, 48, 48);
+        bCtx.fillRect(0, 0, 64, 64);
       }
       auraPair = { gCanvas, bCanvas };
       auraCache.set(auraColor, auraPair);
     }
 
     if (auraPair) {
-      // Halo no piso sob os pés do herói
-      ctx.drawImage(auraPair.gCanvas, -19 * pulse, 13 - 7.5 * pulse, 38 * pulse, 15 * pulse);
+      // Halo bem visível no piso sob os pés do herói
+      ctx.drawImage(auraPair.gCanvas, -24 * pulse, 13 - 9.5 * pulse, 48 * pulse, 19 * pulse);
 
-      // Anel sutil de energia cintilante no chão
-      ctx.strokeStyle = auraColor;
-      ctx.lineWidth = 1.2;
-      ctx.globalAlpha = 0.45 * pulse;
+      // Contorno escuro fino sob o anel para destacar a cor da raridade na grama e na estrada
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.45)';
+      ctx.lineWidth = 3.2;
+      ctx.globalAlpha = 0.75 * pulse;
       ctx.beginPath();
-      ctx.ellipse(0, 13, 15 * pulse, 5.8 * pulse, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 13, 17.5 * pulse, 6.8 * pulse, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Anel vibrante de energia da raridade no chão
+      ctx.strokeStyle = auraColor;
+      ctx.lineWidth = 2.0;
+      ctx.globalAlpha = 0.90 * pulse;
+      ctx.beginPath();
+      ctx.ellipse(0, 13, 17.5 * pulse, 6.8 * pulse, 0, 0, Math.PI * 2);
       ctx.stroke();
 
       // Halo esférico ambiente ao redor do corpo
       ctx.globalAlpha = 1.0;
-      ctx.drawImage(auraPair.bCanvas, -22 * pulse, -2 - 22 * pulse, 44 * pulse, 44 * pulse);
+      ctx.drawImage(auraPair.bCanvas, -26 * pulse, -4 - 26 * pulse, 52 * pulse, 52 * pulse);
     }
   }
 
