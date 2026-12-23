@@ -20,7 +20,8 @@ import { recordDepositDamage, getValidDepositCells } from '../utils/individualMa
 import { syncEnemiesWithMap, updateEnemies, drawEnemyCharacter, drawDyingEnemy } from '../utils/enemySystem';
 import { CRYPTO_ZOMBIES_REWARDS } from '../data/cryptoZombiesEconomy';
 import { 
-  drawContinuousCaveFloor, 
+  drawContinuousCaveFloor,
+  drawSirenTower,
   drawVectorCartoonRock, 
   drawMinerCharacter,
   drawArmorerCharacter,
@@ -2390,7 +2391,7 @@ function GameBoard({
       }
 
       const railY = 5 * TILE_SIZE + 24;
-      drawContinuousCaveFloor(ctx, logicalWidth, logicalHeight, mine, now, isBossAlive, houseVisualRef.current);
+      drawContinuousCaveFloor(ctx, logicalWidth, logicalHeight, mine, now, isBossAlive, houseVisualRef.current, true);
       if (mine?.id !== 'canyon') {
         drawTunnelPortals(ctx, logicalWidth, railY);
       }
@@ -2463,11 +2464,55 @@ function GameBoard({
         }
       }
 
-      // 2. RENDERIZAÇÃO DOS ZUMBIS E DO BOSS COM CAMINHADA E ATAQUE
+      // 2. RENDERIZAÇÃO COM PROFUNDIDADE 2.5D NA TORRE DE SIRENE:
+      // Quem estiver atrás da base da torre (py <= towerBaseY) é desenhado ANTES dela (passa por trás, nunca por cima!)
+      const towerBaseY = (typeof window !== 'undefined' && window.sirenTowerCoordinates?.baseY)
+        ? window.sirenTowerCoordinates.baseY
+        : (4.55 * TILE_SIZE);
+
+      const drawMinerItem = (miner, minerIndex) => {
+        const classInfo = MINER_CLASSES[miner.classId] || MINER_CLASSES.miner;
+        const rx = miner.visualX !== undefined ? miner.visualX : miner.x;
+        const ry = miner.visualY !== undefined ? miner.visualY : miner.y;
+        const mx = rx * TILE_SIZE + TILE_SIZE / 2;
+        const my = ry * TILE_SIZE + TILE_SIZE / 2;
+        const swingProgress = miner.swingTimer ? Math.max(0, Math.min(1, 1 - (miner.swingTimer / 0.85))) : 0;
+
+        let faceDir = miner.targetDir || 1;
+        if (miner.targetBlock) {
+          if (miner.targetBlock.x < rx) faceDir = -1;
+          else if (miner.targetBlock.x > rx) faceDir = 1;
+        }
+
+        drawMinerCharacter(ctx, mx, my, miner, classInfo, now, swingProgress, faceDir, minerIndex);
+      };
+
+      // 2A. Zumbis e heróis ATRÁS da torre de sirene
       if (state.enemies && state.enemies.length > 0) {
-        state.enemies.forEach(enemy => {
-          drawEnemyCharacter(ctx, enemy, now);
-        });
+        for (let i = 0; i < state.enemies.length; i++) {
+          const enemy = state.enemies[i];
+          const py = (enemy.visualY ?? enemy.gy) * TILE_SIZE + TILE_SIZE / 2;
+          if (py <= towerBaseY) drawEnemyCharacter(ctx, enemy, now);
+        }
+      }
+      for (let i = 0; i < state.miners.length; i++) {
+        const miner = state.miners[i];
+        if (miner.status === 'house' || miner.status === 'reserve' || miner.status === 'sleep') continue;
+        const ry = miner.visualY !== undefined ? miner.visualY : miner.y;
+        const my = ry * TILE_SIZE + TILE_SIZE / 2;
+        if (my <= towerBaseY) drawMinerItem(miner, i);
+      }
+
+      // 2B. TORRE DE SIRENE (desenhada SOBRE quem passa atrás dela e ATRÁS de quem passa na frente da base)
+      drawSirenTower(ctx, now, isBossAlive);
+
+      // 2C. Zumbis e heróis NA FRENTE da base da torre
+      if (state.enemies && state.enemies.length > 0) {
+        for (let i = 0; i < state.enemies.length; i++) {
+          const enemy = state.enemies[i];
+          const py = (enemy.visualY ?? enemy.gy) * TILE_SIZE + TILE_SIZE / 2;
+          if (py > towerBaseY) drawEnemyCharacter(ctx, enemy, now);
+        }
       }
 
       state.sparks.forEach(s => {
@@ -2507,24 +2552,13 @@ function GameBoard({
       // REGRA OFICIAL DO USUÁRIO: "nao estou vendo a dra na base, jogadores em recuperação devem aparecer deitados no leito, um em cada leito"
       drawBaseInfirmaryAndPatients(ctx, state, now);
 
-      state.miners.forEach((miner, minerIndex) => {
-        if (miner.status === 'house' || miner.status === 'reserve' || miner.status === 'sleep') return;
-        const classInfo = MINER_CLASSES[miner.classId] || MINER_CLASSES.miner;
-        const rx = miner.visualX !== undefined ? miner.visualX : miner.x;
+      for (let i = 0; i < state.miners.length; i++) {
+        const miner = state.miners[i];
+        if (miner.status === 'house' || miner.status === 'reserve' || miner.status === 'sleep') continue;
         const ry = miner.visualY !== undefined ? miner.visualY : miner.y;
-        const mx = rx * TILE_SIZE + TILE_SIZE / 2;
         const my = ry * TILE_SIZE + TILE_SIZE / 2;
-        const swingProgress = miner.swingTimer ? Math.max(0, Math.min(1, 1 - (miner.swingTimer / 0.85))) : 0;
-
-        // Garante que o herói SEMPRE esteja virado diretamente para o bloco alvo que está atacando
-        let faceDir = miner.targetDir || 1;
-        if (miner.targetBlock) {
-          if (miner.targetBlock.x < rx) faceDir = -1;
-          else if (miner.targetBlock.x > rx) faceDir = 1;
-        }
-
-        drawMinerCharacter(ctx, mx, my, miner, classInfo, now, swingProgress, faceDir, minerIndex);
-      });
+        if (my > towerBaseY) drawMinerItem(miner, i);
+      }
 
       // Gestão suave da névoa verde atmosférica enquanto o Boss estiver vivo no mapa
       const targetFogAlpha = isBossAlive ? 1.0 : 0.0;

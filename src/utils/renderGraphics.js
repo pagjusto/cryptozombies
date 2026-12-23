@@ -352,7 +352,7 @@ export function initCanyonMap(onLoaded) {
 }
 
 // 1. Chão do Mapa: Cidade de Sobrevivência Zumbi em Alta Definição (Evolui com o Nível do Abrigo)
-export function drawContinuousCaveFloor(ctx, width, height, mine, now, isBossAlive = false, houseVisualTier = null) {
+export function drawContinuousCaveFloor(ctx, width, height, mine, now, isBossAlive = false, houseVisualTier = null, skipSirenTower = false) {
   if ((!cityBgImg || !cityMapsLoaded[1]) && typeof window !== 'undefined') {
     initCityMap();
   }
@@ -420,8 +420,10 @@ export function drawContinuousCaveFloor(ctx, width, height, mine, now, isBossAli
     // 1.1 OUTDOOR / BILLBOARD VETORIZADO "CRYPTOZOMBIES" & SOMBRA RETANGULAR PROJETADA
     drawBillboard(ctx, now);
 
-    // 1.2 TORRE DE VIGIA E ALARME DE SIRENE ("exatamente nesse local coloque essa torre , sem que ela fique sobre o muro")
-    drawSirenTower(ctx, now, isBossAlive);
+    // 1.2 TORRE DE VIGIA E ALARME DE SIRENE (quando não estiver em modo depth-sort 2.5D no GameBoard)
+    if (!skipSirenTower) {
+      drawSirenTower(ctx, now, isBossAlive);
+    }
     return;
   }
 
