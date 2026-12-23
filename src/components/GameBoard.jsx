@@ -1343,10 +1343,23 @@ function GameBoard({
         }));
         const mapDamageResult = recordDepositDamage(pId, bx, by, 999999, heroTiles);
         if (mapDamageResult?.deposit) {
-          // Atualiza mapDataRef localmente para o canvas sem forçar re-render do App inteiro a cada zumbi comum
+          // Atualiza mapDataRef, state.grid e state.hpMap localmente para o canvas sem forçar re-render do App inteiro a cada zumbi comum
           if (mapDamageResult.currentMap) {
             mapDataRef.current = mapDamageResult.currentMap;
             state._lastSyncedMapRef = mapDamageResult.currentMap;
+            const deposits = mapDamageResult.currentMap.deposits || [];
+            for (let i = 0; i < deposits.length; i++) {
+              const dep = deposits[i];
+              if (!dep.isCompleted && dep.r >= 0 && dep.r < GRID_ROWS && dep.c >= 0 && dep.c < GRID_COLS) {
+                const cellKey = `${dep.c},${dep.r}`;
+                if (state.grid && state.grid[dep.r][dep.c] === BLOCK_EMPTY) {
+                  state.grid[dep.r][dep.c] = dep.blockId || BLOCK_ZOMBIE;
+                }
+                if (state.hpMap && state.hpMap[cellKey] === undefined) {
+                  state.hpMap[cellKey] = dep.currentHp || (dep.type === 'boss' ? 30 : 2);
+                }
+              }
+            }
           }
           const isBossEvent = mapDamageResult.deposit.type === 'boss' ||
             mapDamageResult.deposit.blockId === BLOCK_BOSS ||
