@@ -324,10 +324,17 @@ export function updateEnemies(enemies, state, dt, now, isCanyon = true) {
     }
 
     // Sincroniza HP atual do zumbi diretamente do hpMap (O(1), sem alocações)
+    // e garante que todo zumbi vivo na tela esteja presente no state.grid como alvo válido dos heróis
     const curHpKey = `${enemy.gx},${enemy.gy}`;
     if (state.hpMap && state.hpMap[curHpKey] !== undefined) {
       const cap = enemy.type === 'boss' ? 30 : 2;
       enemy.hp = Math.min(cap, state.hpMap[curHpKey]);
+    }
+    if (enemy.hp > 0 && state.grid[enemy.gy] && state.grid[enemy.gy][enemy.gx] === BLOCK_EMPTY) {
+      state.grid[enemy.gy][enemy.gx] = enemy.blockId || BLOCK_ZOMBIE;
+      if (state.hpMap && state.hpMap[curHpKey] === undefined) {
+        state.hpMap[curHpKey] = enemy.hp;
+      }
     }
 
     // Reduz flash de dano

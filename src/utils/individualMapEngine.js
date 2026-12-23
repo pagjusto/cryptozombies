@@ -451,14 +451,24 @@ export function resetPlayerMap(playerId = DEFAULT_PLAYER_ID) {
  * Registra dano ou eliminação de inimigo/jazida no mapa individual do jogador.
  * Ao eliminar todas as entidades restantes, finaliza o ciclo e renova o mapa automaticamente.
  */
-export function recordDepositDamage(playerId = DEFAULT_PLAYER_ID, c, r, damage = 0, heroTiles = []) {
+export function recordDepositDamage(playerId = DEFAULT_PLAYER_ID, c, r, damage = 0, heroTiles = [], depositId = null) {
   const mapState = getPlayerMap(playerId);
   if (!mapState || !mapState.deposits) return null;
 
-  const deposit = mapState.deposits.find(d => d.c === c && d.r === r && !d.isCompleted);
+  let deposit = depositId
+    ? mapState.deposits.find(d => d.id === depositId && !d.isCompleted)
+    : null;
+  if (!deposit) {
+    deposit = mapState.deposits.find(d => d.c === c && d.r === r && !d.isCompleted);
+  }
+  if (!deposit) {
+    // Zumbis caminham para fora da coordenada original (d.c, d.r); fallback garante respawn contínuo
+    deposit = mapState.deposits.find(d => !d.isCompleted && d.type !== 'boss' && d.blockId !== BLOCK_BOSS);
+  }
   if (!deposit) return null;
 
   const cellKey = `${c},${r}`;
+  const origKey = `${deposit.c},${deposit.r}`;
   const newHp = Math.max(0, deposit.currentHp - damage);
   deposit.currentHp = newHp;
   mapState.hpMap[cellKey] = newHp;
@@ -466,13 +476,16 @@ export function recordDepositDamage(playerId = DEFAULT_PLAYER_ID, c, r, damage =
   let isNowBroken = false;
   let cycleCompleted = false;
   let newMapState = null;
+  let respawnedDeposit = null;
 
   if (newHp <= 0 && !deposit.isCompleted) {
     deposit.isCompleted = true;
     deposit.completedAt = new Date().toISOString();
     deposit.currentHp = 0;
     delete mapState.hpMap[cellKey];
-    mapState.grid[r][c] = BLOCK_EMPTY;
+    delete mapState.hpMap[origKey];
+    if (mapState.grid[r]) mapState.grid[r][c] = BLOCK_EMPTY;
+    if (mapState.grid[deposit.r]) mapState.grid[deposit.r][deposit.c] = BLOCK_EMPTY;
     isNowBroken = true;
 
     if (deposit.type === 'boss') {
@@ -549,7 +562,6 @@ export function recordDepositDamage(playerId = DEFAULT_PLAYER_ID, c, r, damage =
     zoneCounts.sort((a, b) => a.count - b.count);
     const assignedZone = zoneCounts[0]?.center || TACTICAL_ZONES[0].center;
 
-    let respawnedDeposit = null;
     if (newPos) {
       const spawnC = newPos.c !== undefined ? newPos.c : newPos.x;
       const spawnR = newPos.r !== undefined ? newPos.r : newPos.y;
@@ -616,6 +628,7 @@ export function recordDepositDamage(playerId = DEFAULT_PLAYER_ID, c, r, damage =
 
   return {
     deposit,
+    respawnedDeposit,
     isNowBroken,
     cycleCompleted: false,
     remainingDeposits: mapState.remainingDeposits,

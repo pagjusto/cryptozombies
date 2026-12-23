@@ -1340,7 +1340,14 @@ function GameBoard({
           c: Math.round(m.x),
           r: Math.round(m.y)
         }));
-        const mapDamageResult = recordDepositDamage(pId, bx, by, 999999, heroTiles);
+        const killedEnemy = (state.enemies || []).find(e => Math.round(e.gx) === bx && Math.round(e.gy) === by);
+        const mapDamageResult = recordDepositDamage(pId, bx, by, 999999, heroTiles, killedEnemy?.id || null);
+        // Remove imediatamente a entidade abatida da memória de inimigos ativos (mesmo se o zumbi tiver caminhado)
+        state.enemies = (state.enemies || []).filter(e =>
+          (!killedEnemy || e.id !== killedEnemy.id) &&
+          (!mapDamageResult?.deposit || e.id !== mapDamageResult.deposit.id) &&
+          !(Math.round(e.gx) === bx && Math.round(e.gy) === by)
+        );
         if (mapDamageResult?.deposit) {
           // Atualiza mapDataRef localmente e injeta APENAS o zumbi recém-nascido no grid/hpMap
           // (não reinjeta deposits antigos cujos zumbis já caminharam para outra célula, evitando zumbis fantasma/piscando)
@@ -1365,8 +1372,6 @@ function GameBoard({
           if (isBossEvent || mapDamageResult.mapCleared) {
             callbacksRef.current.onDepositBroken?.(mapDamageResult);
           }
-          // Remove imediatamente a entidade abatida da memória de inimigos ativos
-          state.enemies = (state.enemies || []).filter(e => e.id !== mapDamageResult.deposit.id && !(e.gx === bx && e.gy === by));
           if (mapDamageResult.currentMap) {
             state.enemies = syncEnemiesWithMap(state.enemies, mapDamageResult.currentMap, state.grid, state.hpMap);
           }
