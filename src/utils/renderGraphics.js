@@ -756,62 +756,31 @@ export function drawMinerCharacter(ctx, mx, my, miner, classInfo, now, swingProg
     ctx.stroke();
   }
 
-  // Aura Radiante Oficial da Raridade no Solo e no Tronco (cacheada em offscreen canvas para 60fps liso)
+  // Aura Radiante Oficial da Raridade AO REDOR do corpo do herói (cacheada em offscreen canvas para 60fps liso)
   if (rarityConfig.hasBorderColor !== false && rarityConfig.auraColor && rarityConfig.auraColor !== 'transparent') {
-    const pulse = 0.92 + Math.sin(now * 0.005 + minerIndex * 1.3) * 0.08;
+    const pulse = 0.94 + Math.sin(now * 0.005 + minerIndex * 1.3) * 0.06;
     const auraColor = rarityConfig.color;
-    const auraCache = (drawMinerCharacter._auraCache = drawMinerCharacter._auraCache || new Map());
-    let auraPair = auraCache.get(auraColor);
-    if (!auraPair && typeof document !== 'undefined') {
-      const gCanvas = document.createElement('canvas');
-      gCanvas.width = 64; gCanvas.height = 64;
-      const gCtx = gCanvas.getContext('2d');
-      if (gCtx) {
-        const gg = gCtx.createRadialGradient(32, 32, 3, 32, 32, 30);
-        gg.addColorStop(0, `${auraColor}d9`);
-        gg.addColorStop(0.55, `${auraColor}80`);
-        gg.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        gCtx.fillStyle = gg;
-        gCtx.fillRect(0, 0, 64, 64);
-      }
-      const bCanvas = document.createElement('canvas');
-      bCanvas.width = 64; bCanvas.height = 64;
+    const auraCache = (drawMinerCharacter._bodyAuraCache = drawMinerCharacter._bodyAuraCache || new Map());
+    let bCanvas = auraCache.get(auraColor);
+    if (!bCanvas && typeof document !== 'undefined') {
+      bCanvas = document.createElement('canvas');
+      bCanvas.width = 72; bCanvas.height = 72;
       const bCtx = bCanvas.getContext('2d');
       if (bCtx) {
-        const bg = bCtx.createRadialGradient(32, 32, 4, 32, 32, 30);
-        bg.addColorStop(0, `${auraColor}66`);
-        bg.addColorStop(0.55, `${auraColor}28`);
+        const bg = bCtx.createRadialGradient(36, 36, 4, 36, 36, 34);
+        bg.addColorStop(0, `${auraColor}a6`);
+        bg.addColorStop(0.42, `${auraColor}66`);
+        bg.addColorStop(0.72, `${auraColor}26`);
         bg.addColorStop(1, 'rgba(0, 0, 0, 0)');
         bCtx.fillStyle = bg;
-        bCtx.fillRect(0, 0, 64, 64);
+        bCtx.fillRect(0, 0, 72, 72);
       }
-      auraPair = { gCanvas, bCanvas };
-      auraCache.set(auraColor, auraPair);
+      auraCache.set(auraColor, bCanvas);
     }
 
-    if (auraPair) {
-      // Halo bem visível no piso sob os pés do herói
-      ctx.drawImage(auraPair.gCanvas, -24 * pulse, 13 - 9.5 * pulse, 48 * pulse, 19 * pulse);
-
-      // Contorno escuro fino sob o anel para destacar a cor da raridade na grama e na estrada
-      ctx.strokeStyle = 'rgba(0, 0, 0, 0.45)';
-      ctx.lineWidth = 3.2;
-      ctx.globalAlpha = 0.75 * pulse;
-      ctx.beginPath();
-      ctx.ellipse(0, 13, 17.5 * pulse, 6.8 * pulse, 0, 0, Math.PI * 2);
-      ctx.stroke();
-
-      // Anel vibrante de energia da raridade no chão
-      ctx.strokeStyle = auraColor;
-      ctx.lineWidth = 2.0;
-      ctx.globalAlpha = 0.90 * pulse;
-      ctx.beginPath();
-      ctx.ellipse(0, 13, 17.5 * pulse, 6.8 * pulse, 0, 0, Math.PI * 2);
-      ctx.stroke();
-
-      // Halo esférico ambiente ao redor do corpo
-      ctx.globalAlpha = 1.0;
-      ctx.drawImage(auraPair.bCanvas, -26 * pulse, -4 - 26 * pulse, 52 * pulse, 52 * pulse);
+    if (bCanvas) {
+      // Aura luminosa envolvendo o corpo inteiro do herói (sem círculo/anel no chão)
+      ctx.drawImage(bCanvas, -28 * pulse, -8 - 32 * pulse, 56 * pulse, 64 * pulse);
     }
   }
 
