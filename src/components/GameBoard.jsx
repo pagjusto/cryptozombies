@@ -1321,17 +1321,7 @@ function GameBoard({
               });
 
             } else {
-              // Abate do zumbi concluído: recompensa e texto flutuante
-              state.floatTexts.push({
-                text: '🧟 +ZUMBI (+0.025 MNC)',
-                x: bx * TILE_SIZE + TILE_SIZE / 2,
-                y: by * TILE_SIZE - 8,
-                color: '#a3e635',
-                opacity: 0.95,
-                vy: -22
-              });
-
-              // Concede recompensa econômica direta de MNC pelo abate do zumbi
+              // Abate do zumbi concluído: concede recompensa econômica direta de MNC sem poluir a tela com texto
               callbacksRef.current.onCollectBcoin?.(0.025);
             }
           }
@@ -1849,81 +1839,20 @@ function GameBoard({
               const hitDamageApplied = (isZombie || isBoss) ? (isCrit ? 2 : 1) : hitDamage;
               const newHp = Math.max(0, effectiveCurHp - hitDamageApplied);
 
-              // Textos flutuantes otimizados para manter 60 FPS
-              if (isZombie) {
-                if (newHp === 1) {
-                  state.floatTexts.push({
-                    text: '🎯 TIRO 1/2',
-                    x: tx * TILE_SIZE + TILE_SIZE / 2,
-                    y: ty * TILE_SIZE + 10,
-                    color: '#eab308',
-                    opacity: 1,
-                    vy: -35
-                  });
-                } else if (newHp <= 0) {
-                  state.floatTexts.push({
-                    text: isCrit ? '💥 CRÍTICO! (2/2)' : '💀 ABATIDO! (2/2)',
-                    x: tx * TILE_SIZE + TILE_SIZE / 2,
-                    y: ty * TILE_SIZE + 10,
-                    color: isCrit ? '#ef4444' : '#84cc16',
-                    opacity: 1,
-                    vy: -40
-                  });
-                }
-              } else if (isBoss) {
-                const shotCount = 30 - newHp;
-                if (newHp <= 0) {
-                  state.floatTexts.push({
-                    text: '💥 BOSS DERROTADO! (30/30)',
-                    x: tx * TILE_SIZE + TILE_SIZE / 2,
-                    y: ty * TILE_SIZE + 10,
-                    color: '#ef4444',
-                    opacity: 1,
-                    vy: -45
-                  });
-                } else {
-                  state.floatTexts.push({
-                    text: isCrit ? `💥 CRÍTICO! (${shotCount}/30)` : `🎯 TIRO (${shotCount}/30)`,
-                    x: tx * TILE_SIZE + TILE_SIZE / 2,
-                    y: ty * TILE_SIZE + 10,
-                    color: isCrit ? '#f97316' : '#eab308',
-                    opacity: 1,
-                    vy: -35
-                  });
-                }
-              } else {
-                const showFloat = isCrit || Math.random() < 0.25;
-                if (showFloat && state.floatTexts.length < 24) {
-                  if (isCrit) {
-                    sfx.playCritHit?.();
-                    state.floatTexts.push({
-                      text: `💥 CRÍTICO! -${hitDamage}`,
-                      x: tx * TILE_SIZE + TILE_SIZE / 2,
-                      y: ty * TILE_SIZE + 10,
-                      color: '#f97316',
-                      opacity: 1,
-                      vy: -45
-                    });
-                  } else if (cid === 'mage') {
-                    state.floatTexts.push({
-                      text: isCrit ? `🩸 DRENO! -${hitDamage}` : `-${hitDamage}`,
-                      x: tx * TILE_SIZE + TILE_SIZE / 2,
-                      y: ty * TILE_SIZE + 10,
-                      color: isCrit ? '#ef4444' : '#f87171',
-                      opacity: 1,
-                      vy: isCrit ? -45 : -35
-                    });
-                  } else {
-                    state.floatTexts.push({
-                      text: isWeaponDull ? `⚠️ -${hitDamage}` : `-${hitDamage}`,
-                      x: tx * TILE_SIZE + TILE_SIZE / 2,
-                      y: ty * TILE_SIZE + 10,
-                      color: isWeaponDull ? '#f59e0b' : '#f87171',
-                      opacity: 1,
-                      vy: -35
-                    });
-                  }
-                }
+              // Regra do usuário: sem textos flutuantes de ataque/dano/tiro poluindo a tela
+              if (isZombie && newHp <= 0) {
+                // Sem texto ao abater zumbi comum
+              } else if (isBoss && newHp <= 0) {
+                state.floatTexts.push({
+                  text: '💥 BOSS DERROTADO!',
+                  x: tx * TILE_SIZE + TILE_SIZE / 2,
+                  y: ty * TILE_SIZE + 10,
+                  color: '#ef4444',
+                  opacity: 1,
+                  vy: -45
+                });
+              } else if (!isZombie && !isBoss && isCrit) {
+                sfx.playCritHit?.();
               }
 
               // Rastreia dano total infligido pelo herói
@@ -2335,15 +2264,6 @@ function GameBoard({
                   opacity: 1.0,
                   vy: -28
                 });
-              } else {
-                state.floatTexts.push({
-                  text: `-${s.damage} PV`,
-                  x: s.targetX,
-                  y: s.targetY - 14,
-                  color: '#84cc16',
-                  opacity: 1.0,
-                  vy: -28
-                });
               }
             }
           }
@@ -2666,17 +2586,17 @@ function GameBoard({
           }
         }
 
-        // C. Sincronizar mineradores com a aplicação (apenas quando houver mudança de status ou a cada 4s)
+        // C. Sincronizar mineradores com a aplicação (apenas quando houver mudança de status ou a cada 10s)
         const statusSig = state.miners.map(m => `${m.id}:${m.status}:${Math.round(m.durability ?? 100)}`).join('|');
-        if (statusSig !== state.lastMinersStatusSig || !state.lastMinersUiEmit || now - state.lastMinersUiEmit > 4000) {
+        if (statusSig !== state.lastMinersStatusSig || !state.lastMinersUiEmit || now - state.lastMinersUiEmit > 10000) {
           state.lastMinersStatusSig = statusSig;
           state.lastMinersUiEmit = now;
           callbacksRef.current.onMinersChange?.(state.miners.map(m => ({ ...m })));
         }
       }
 
-      // Emissão periódica de estatísticas da rodada e previsão dinâmica do mapa
-      if (!state.lastStatsEmit || now - state.lastStatsEmit > 750) {
+      // Emissão periódica de estatísticas da rodada e previsão dinâmica do mapa (a cada 2.5s)
+      if (!state.lastStatsEmit || now - state.lastStatsEmit > 2500) {
         state.lastStatsEmit = now;
         let remHp = 0;
         for (let k in state.hpMap) remHp += state.hpMap[k];
