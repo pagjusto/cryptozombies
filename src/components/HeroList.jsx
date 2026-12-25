@@ -256,12 +256,32 @@ export default function HeroList({
         </div>
       </div>
 
-      {/* 4. LISTA DE SOBREVIVENTES */}
+      {/* 4. LISTA DE SOBREVIVENTES (ordenada por raridade: mais raros primeiro) */}
       <div className="space-y-2.5 pr-1">
-        {miners.map((miner, index) => {
+        {[...miners]
+          .sort((a, b) => {
+            const RARITY_ORDER = {
+              super_legend: 6,
+              super_legendary: 6,
+              legendary: 5,
+              legend: 5,
+              epic: 4,
+              super_rare: 3,
+              rare: 2,
+              common: 1
+            };
+            const ra = RARITY_ORDER[String(a.rarity || HERO_ROSTER.find(h => h.id === a.heroId)?.rarity || 'common').toLowerCase()] || 1;
+            const rb = RARITY_ORDER[String(b.rarity || HERO_ROSTER.find(h => h.id === b.heroId)?.rarity || 'common').toLowerCase()] || 1;
+            if (rb !== ra) return rb - ra;
+            const sa = Number(a.stars || 0);
+            const sb = Number(b.stars || 0);
+            if (sb !== sa) return sb - sa;
+            return Number(b.coinsPerHour || 0) - Number(a.coinsPerHour || 0);
+          })
+          .map((miner, index) => {
           const rosterHero = HERO_ROSTER.find(hero => hero.id === miner.heroId) || HERO_ROSTER[index % HERO_ROSTER.length];
           const rosterWeapon = getWeaponById(rosterHero.weaponId);
-          const rarityConfig = getRarityConfig(rosterHero.rarity);
+          const rarityConfig = getRarityConfig(miner.rarity || rosterHero.rarity);
           const classInfo = MINER_CLASSES[miner.classId] || MINER_CLASSES.miner;
           const isWorking = miner.status === 'work';
           const healthPct = Math.round(((miner.currentHealth ?? miner.maxHealth ?? 100) / (miner.maxHealth || 100)) * 100);
