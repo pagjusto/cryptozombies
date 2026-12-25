@@ -65,7 +65,7 @@ export default function HeroList({
     : 0;
 
   return (
-    <div className="flex flex-col h-full bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-5 shadow-2xl overflow-hidden font-tech text-white">
+    <div className="flex flex-col h-full min-h-0 bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-5 shadow-2xl overflow-y-auto custom-scrollbar font-tech text-white">
       
       {/* 1. TOPO DA EQUIPE DE SOBREVIVENTES */}
       <div className="pb-3 mb-3 border-b border-slate-800 shrink-0">
@@ -257,7 +257,7 @@ export default function HeroList({
       </div>
 
       {/* 4. LISTA DE SOBREVIVENTES */}
-      <div className="flex-1 overflow-y-auto overflow-x-hidden space-y-2.5 pr-1.5 no-scrollbar">
+      <div className="space-y-2.5 pr-1">
         {miners.map((miner, index) => {
           const rosterHero = HERO_ROSTER.find(hero => hero.id === miner.heroId) || HERO_ROSTER[index % HERO_ROSTER.length];
           const rosterWeapon = getWeaponById(rosterHero.weaponId);

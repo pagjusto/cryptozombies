@@ -2736,7 +2736,7 @@ export default function App() {
       </header>
 
       {/* ÁREA DO JOGO (MAPA À ESQUERDA + EQUIPE AO LADO À DIREITA OU PÁGINA TODA) */}
-      <main className={`flex-1 w-full h-screen flex flex-row items-start justify-start pt-0 ${isFullPageMap ? 'p-0 gap-0' : 'px-2 pb-1 gap-3'} overflow-hidden relative select-none`}>
+      <main className={`flex-1 w-full h-screen flex flex-row items-start justify-start ${isNavPinned ? 'pt-14' : 'pt-0'} ${isFullPageMap ? 'p-0 gap-0' : 'px-2 pb-1 gap-3'} overflow-hidden relative select-none transition-[padding] duration-300`}>
         
         {/* ÁREA DO TABULEIRO: JOGADO TODO PARA A ESQUERDA OU PÁGINA TODA */}
         <div className={`${isFullPageMap ? 'w-full h-full flex-1' : 'shrink-0'} flex flex-col items-center justify-center h-full`}>
@@ -2869,7 +2869,7 @@ export default function App() {
 
         {/* PAINEL DA EQUIPE DE SOBREVIVENTES DE VOLTA AO LADO DO MAPA */}
         {!isFullPageMap && (
-          <aside className="flex-1 h-[calc(100vh-16px)] flex flex-col shrink min-w-[340px] max-w-[620px] overflow-hidden pt-0.5">
+          <aside className="flex-1 h-full flex flex-col shrink min-w-[340px] max-w-[620px] min-h-0 overflow-hidden pt-1 pb-1">
             <HeroList
               miners={miners}
               gold={bcoin}
@@ -3232,7 +3232,7 @@ export default function App() {
 
       {/* JANELA FLUTUANTE LATERAL DA EQUIPE DE HERÓIS */}
       {isTeamDrawerOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end">
+        <div className="fixed inset-0 z-[80] flex justify-end">
           {/* Backdrop escurecido com blur que fecha ao clicar */}
           <div 
             className="absolute inset-0 bg-black/70 backdrop-blur-sm transition-opacity cursor-pointer"
