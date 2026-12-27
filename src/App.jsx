@@ -2835,24 +2835,17 @@ export default function App() {
             </div>
           ) : (
             <div className="flex flex-col items-start justify-start relative h-full pt-0.5">
-              {/* STATUS DO MAPA INTERMITENTE NO CANTO SUPERIOR ESQUERDO DO MAPA */}
-              <div 
-                className="absolute top-2.5 left-3 z-30 flex items-center gap-1.5 bg-slate-950/92 px-2.5 py-1.5 rounded-xl border border-slate-700/80 shadow-2xl select-none"
-              >
-                <span className="flex items-center gap-1 text-xs bg-lime-950/80 text-lime-300 px-2 py-0.5 rounded-md border border-lime-500/50 font-bold shadow-sm">
-                  🧟 <b className="text-white">{mapData?.deposits?.filter(d => d.type === 'zombie' && !d.isCompleted).length ?? 20}</b>/20 Zumbis
-                </span>
-
-                {/* STATUS DO BOSS */}
-                {bossScheduleState.isBossActiveNow && (
-                  <span 
+              {/* STATUS DO BOSS NO CANTO SUPERIOR ESQUERDO DO MAPA (exibido apenas durante invasão) */}
+              {bossScheduleState.isBossActiveNow && (
+                <div className="absolute top-2.5 left-3 z-30 flex items-center gap-1.5 bg-slate-950/92 px-2.5 py-1.5 rounded-xl border border-red-500/60 shadow-2xl select-none">
+                  <span
                     className="flex items-center gap-1 text-xs bg-red-950/90 text-red-200 border border-red-500/80 px-2 py-0.5 rounded-md font-bold shadow-lg animate-pulse"
                     title="Invasão do Boss ativa agora! Derrote-o com sua equipe."
                   >
                     💀 Boss: <b className="text-amber-300">ATIVO</b>
                   </span>
-                )}
-              </div>
+                </div>
+              )}
 
               {/* TAXA DE MINERAÇÃO ATUAL NO CANTO INFERIOR DIREITO DO MAPA */}
               <div 
