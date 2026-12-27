@@ -1443,7 +1443,7 @@ export function drawDayNightOverlay(ctx, width, height, now, mode = 'auto') {
     const sx = width / 1444;
     const sy = height / 1064;
 
-    // Pontos de luz reais no mapa (hospital, armaria, portão, outdoor, torres, faróis)
+    // Pontos de luz reais no mapa (apenas base militar/hospital/armaria/portão e outdoor)
     const lightPools = [
       { x: 540 * sx, y: 415 * sy, r: 215 * sx, warm: 0.24 }, // Enfermaria esquerda
       { x: 685 * sx, y: 345 * sy, r: 215 * sx, warm: 0.24 }, // Enfermaria topo
@@ -1451,11 +1451,7 @@ export function drawDayNightOverlay(ctx, width, height, now, mode = 'auto') {
       { x: 935 * sx, y: 465 * sy, r: 215 * sx, warm: 0.26 }, // Parede de armas / John Armeiro
       { x: 855 * sx, y: 555 * sy, r: 175 * sx, warm: 0.20 }, // Pátio interno
       { x: 935 * sx, y: 650 * sy, r: 120 * sx, warm: 0.18 }, // Portão da base
-      { x: 760 * sx, y: 80 * sy, r: 160 * sx, warm: 0.20 },  // Outdoor CryptoZombies iluminado
-      { x: 195 * sx, y: 295 * sy, r: 135 * sx, warm: 0.18 }, // Torre de sirene oeste
-      { x: 1150 * sx, y: 325 * sy, r: 110 * sx, warm: 0.16 }, // Guarita leste
-      { x: 95 * sx, y: 495 * sy, r: 85 * sx, warm: 0.14 },   // Farol carro oeste
-      { x: 1390 * sx, y: 495 * sy, r: 80 * sx, warm: 0.14 }  // Farol carro leste
+      { x: 760 * sx, y: 80 * sy, r: 160 * sx, warm: 0.20 }   // Outdoor CryptoZombies iluminado
     ];
 
     // 1. Camada de escuridão azul enluarada com recortes suaves de luz
