@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion';
 import {
   Skull,
   LogIn,
@@ -163,6 +164,68 @@ export default function LandingPage({
     { id: 'referral', label: t.tabs.referral, icon: Gift },
     { id: 'roi', label: t.tabs.roi }
   ];
+
+  // Direção cinematográfica de transição entre páginas/abas + barra de progresso de leitura
+  const [tabDirection, setTabDirection] = useState(1);
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 220, damping: 32, restDelta: 0.001 });
+
+  const handleSelectTab = (nextId) => {
+    if (nextId === activeTab) return;
+    const curIdx = tabs.findIndex(item => item.id === activeTab);
+    const nextIdx = tabs.findIndex(item => item.id === nextId);
+    setTabDirection(nextIdx >= curIdx ? 1 : -1);
+    setActiveTab(nextId);
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const pageTransitionVariants = {
+    initial: (dir) => ({
+      opacity: 0,
+      x: dir * 28,
+      y: 10,
+      filter: 'blur(4px)'
+    }),
+    animate: {
+      opacity: 1,
+      x: 0,
+      y: 0,
+      filter: 'blur(0px)',
+      transition: {
+        duration: 0.36,
+        ease: [0.16, 1, 0.3, 1]
+      }
+    },
+    exit: (dir) => ({
+      opacity: 0,
+      x: dir * -22,
+      y: -6,
+      filter: 'blur(3px)',
+      transition: {
+        duration: 0.2,
+        ease: [0.4, 0, 1, 1]
+      }
+    })
+  };
+
+  const heroContainerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: { staggerChildren: 0.08, delayChildren: 0.05 }
+    }
+  };
+
+  const heroItemVariants = {
+    hidden: { opacity: 0, y: 18 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] }
+    }
+  };
   const chests = Object.values(config?.chests || DEFAULT_CRYPTO_ZOMBIES_CONFIG.chests);
   const houses = Object.values(config?.houses || DEFAULT_CRYPTO_ZOMBIES_CONFIG.houses).filter(
     (h) => h.id !== 'none' && h.id !== 'legendary'
@@ -215,23 +278,33 @@ export default function LandingPage({
             </div>
           </div>
 
-          {/* Abas de navegação (Desktop) */}
+          {/* Abas de navegação (Desktop) com indicador spring deslizante */}
           <nav className="hidden lg:flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide overflow-x-auto no-scrollbar">
             {tabs.map((tab) => {
               const TabIcon = tab.icon;
+              const isActive = activeTab === tab.id;
               return (
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`px-2.5 py-1.5 rounded-xl border transition cursor-pointer inline-flex items-center gap-1 whitespace-nowrap shrink-0 ${
-                    activeTab === tab.id
-                      ? 'bg-amber-500/20 border-amber-400/60 text-amber-300 shadow-sm'
-                      : 'border-transparent text-slate-300 hover:text-amber-300 hover:bg-slate-900/70'
+                  onClick={() => handleSelectTab(tab.id)}
+                  className={`relative px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer inline-flex items-center gap-1 whitespace-nowrap shrink-0 ${
+                    isActive
+                      ? 'text-amber-300'
+                      : 'text-slate-300 hover:text-amber-200'
                   }`}
                 >
-                  {TabIcon && <TabIcon size={13} className="text-amber-400 shrink-0" />}
-                  <span>{tab.label}</span>
+                  {isActive && (
+                    <motion.span
+                      layoutId="landingNavActivePill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 rounded-xl bg-amber-500/20 border border-amber-400/60 shadow-[0_0_16px_rgba(245,158,11,0.22)]"
+                    />
+                  )}
+                  <span className="relative z-10 inline-flex items-center gap-1">
+                    {TabIcon && <TabIcon size={13} className="text-amber-400 shrink-0" />}
+                    <span>{tab.label}</span>
+                  </span>
                 </button>
               );
             })}
@@ -311,103 +384,157 @@ export default function LandingPage({
           </div>
         </div>
 
-        {/* Barra de abas mobile/tablet */}
+        {/* Barra de abas mobile/tablet com indicador spring */}
         <div className="lg:hidden border-t border-slate-800/80 px-4 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           {tabs.map((tab) => {
             const TabIcon = tab.icon;
+            const isActive = activeTab === tab.id;
             return (
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`px-3 py-1.5 rounded-lg border text-[11px] font-bold uppercase tracking-wider shrink-0 transition cursor-pointer inline-flex items-center gap-1.5 ${
-                  activeTab === tab.id
-                    ? 'bg-amber-500/20 border-amber-400/60 text-amber-300'
-                    : 'border-slate-800 bg-slate-900/60 text-slate-300'
+                onClick={() => handleSelectTab(tab.id)}
+                className={`relative px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider shrink-0 transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
+                  isActive ? 'text-amber-300' : 'text-slate-300'
                 }`}
               >
-                {TabIcon && <TabIcon size={13} className="text-amber-400 shrink-0" />}
-                <span>{tab.label}</span>
+                {isActive && (
+                  <motion.span
+                    layoutId="landingMobileTabPill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 rounded-lg bg-amber-500/20 border border-amber-400/60"
+                  />
+                )}
+                <span className="relative z-10 inline-flex items-center gap-1.5">
+                  {TabIcon && <TabIcon size={13} className="text-amber-400 shrink-0" />}
+                  <span>{tab.label}</span>
+                </span>
               </button>
             );
           })}
         </div>
+
+        {/* Barra de progresso de leitura premium no rodapé da navbar */}
+        <motion.div
+          style={{ scaleX }}
+          className="h-[2px] w-full origin-left bg-gradient-to-r from-emerald-400 via-amber-400 to-orange-500 shadow-[0_0_10px_rgba(251,191,36,0.75)]"
+        />
       </header>
 
       <main className="flex-1">
+      <AnimatePresence mode="wait" custom={tabDirection}>
+      <motion.div
+        key={activeTab}
+        custom={tabDirection}
+        variants={pageTransitionVariants}
+        initial="initial"
+        animate="animate"
+        exit="exit"
+        className="w-full"
+      >
       {/* HERO BANNER (ABA INÍCIO) */}
       {activeTab === 'home' && (
       <section className="relative overflow-hidden border-b border-emerald-900/50 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-emerald-900/35 via-[#04180f]/55 to-[#03110b]/80">
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#03110b]/85 via-emerald-950/25 to-transparent blur-md" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-24 grid lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-7 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-bold uppercase tracking-wider">
+          <motion.div
+            variants={heroContainerVariants}
+            initial="hidden"
+            animate="visible"
+            className="lg:col-span-7 space-y-6"
+          >
+            <motion.div
+              variants={heroItemVariants}
+              className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-bold uppercase tracking-wider shadow-[0_0_20px_rgba(245,158,11,0.15)]"
+            >
               <Sparkles size={14} />
               <span>{t.home.badge}</span>
-            </div>
+            </motion.div>
 
-            <h1 className="font-arcade text-3xl sm:text-5xl leading-tight text-white">
+            <motion.h1
+              variants={heroItemVariants}
+              className="font-arcade text-3xl sm:text-5xl leading-tight text-white"
+            >
               {t.home.titleLine1}{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-orange-500">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-yellow-300 to-orange-500">
                 {t.home.titleLine2}
               </span>
-            </h1>
+            </motion.h1>
 
-            <p className="text-slate-300 text-base sm:text-lg max-w-2xl leading-relaxed">
+            <motion.p
+              variants={heroItemVariants}
+              className="text-slate-300 text-base sm:text-lg max-w-2xl leading-relaxed"
+            >
               {t.home.descriptionPrefix}{' '}
               <span className="text-amber-300 font-bold">{t.home.descriptionHighlight}</span>{' '}
               {t.home.descriptionSuffix}
-            </p>
+            </motion.p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-2">
+            <motion.div variants={heroItemVariants} className="flex flex-wrap items-center gap-3 pt-2">
               {authUser ? (
-                <button
+                <motion.button
+                  whileHover={{ scale: 1.03, y: -2 }}
+                  whileTap={{ scale: 0.97 }}
                   type="button"
                   onClick={onEnterGame}
-                  className="flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-arcade text-xs sm:text-sm font-bold uppercase tracking-wider shadow-xl shadow-emerald-500/25 transition cursor-pointer"
+                  className="flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-arcade text-xs sm:text-sm font-bold uppercase tracking-wider shadow-xl shadow-emerald-500/25 transition-colors cursor-pointer"
                 >
                   <Play size={18} />
                   <span>{t.home.ctaPlay}</span>
-                </button>
+                </motion.button>
               ) : (
                 <>
-                  <button
+                  <motion.button
+                    whileHover={{ scale: 1.03, y: -2 }}
+                    whileTap={{ scale: 0.97 }}
                     type="button"
                     onClick={() => onOpenAuth('register')}
-                    className="flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-arcade text-xs sm:text-sm font-bold uppercase tracking-wider shadow-xl shadow-amber-500/25 transition cursor-pointer"
+                    className="flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-arcade text-xs sm:text-sm font-bold uppercase tracking-wider shadow-xl shadow-amber-500/25 transition-colors cursor-pointer"
                   >
                     <UserPlus size={18} />
                     <span>{t.home.ctaCreate}</span>
-                  </button>
-                  <button
+                  </motion.button>
+                  <motion.button
+                    whileHover={{ scale: 1.03, y: -2 }}
+                    whileTap={{ scale: 0.97 }}
                     type="button"
                     onClick={() => onOpenAuth('login')}
-                    className="flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-white text-sm font-bold transition cursor-pointer"
+                    className="flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-white text-sm font-bold transition-colors cursor-pointer"
                   >
                     <LogIn size={17} className="text-amber-400" />
                     <span>{t.home.ctaLogin}</span>
-                  </button>
+                  </motion.button>
                 </>
               )}
-              <button
+              <motion.button
+                whileHover={{ x: 4 }}
+                whileTap={{ scale: 0.97 }}
                 type="button"
-                onClick={() => setActiveTab('rates')}
-                className="flex items-center gap-1.5 px-4 py-3.5 rounded-2xl text-slate-300 hover:text-amber-300 text-sm font-bold transition cursor-pointer"
+                onClick={() => handleSelectTab('rates')}
+                className="flex items-center gap-1.5 px-4 py-3.5 rounded-2xl text-slate-300 hover:text-amber-300 text-sm font-bold transition-colors cursor-pointer"
               >
                 <span>{t.home.ctaRates}</span>
                 <ChevronRight size={16} />
-              </button>
-            </div>
-          </div>
+              </motion.button>
+            </motion.div>
+          </motion.div>
 
-          {/* Logo oficial sem fundo */}
-          <div className="lg:col-span-5 flex items-center justify-center">
-            <img
+          {/* Logo oficial com flutuação cinematográfica e halo dourado */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.12 }}
+            className="lg:col-span-5 relative flex items-center justify-center"
+          >
+            <div className="pointer-events-none absolute w-72 h-72 rounded-full bg-amber-500/15 blur-[80px] animate-pulse" />
+            <motion.img
+              animate={{ y: [0, -10, 0] }}
+              transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
               src="/assets/cryptozombies_logo.png?v=2"
               alt="CryptoZombies Logo Oficial"
-              className="w-full max-w-[440px] h-auto object-contain drop-shadow-[0_14px_30px_rgba(245,158,11,0.28)]"
+              className="relative z-10 w-full max-w-[440px] h-auto object-contain drop-shadow-[0_18px_36px_rgba(245,158,11,0.34)]"
             />
-          </div>
+          </motion.div>
         </div>
       </section>
       )}
@@ -1765,6 +1892,8 @@ export default function LandingPage({
 
       {/* SEÇÃO 5: SIMULADOR DE ROI */}
       {activeTab === 'roi' && <RoiSimulatorTab config={config} lang={lang} />}
+      </motion.div>
+      </AnimatePresence>
       </main>
 
       {/* FOOTER */}

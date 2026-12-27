@@ -134,3 +134,70 @@ canvas.pixelated {
 ::-webkit-scrollbar-corner {
   background: transparent;
 }
+
+/* ============================================================================
+   SISTEMA PREMIUM DE TRANSIÇÕES & MICRO-INTERAÇÕES (PORTAL + MODAIS + JOGO)
+   ============================================================================ */
+html {
+  scroll-behavior: smooth;
+}
+
+@keyframes scaleUp {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-scaleUp {
+  animation: scaleUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes pageEnter {
+  0% {
+    opacity: 0;
+    transform: scale(0.992);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-page-enter {
+  animation: pageEnter 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Micro-interação suave nos cards do portal (elevação + brilho sutil na borda) */
+.landing-rusty-theme section [class*="rounded-2xl"][class*="border"],
+.landing-rusty-theme section [class*="rounded-3xl"][class*="border"] {
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.28s ease,
+              box-shadow 0.28s ease;
+}
+
+.landing-rusty-theme section [class*="rounded-2xl"][class*="border"]:hover,
+.landing-rusty-theme section [class*="rounded-3xl"][class*="border"]:hover {
+  transform: translateY(-2px);
+  border-color: rgba(245, 158, 11, 0.55) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(251, 191, 36, 0.28),
+    0 14px 32px rgba(0, 0, 0, 0.6),
+    0 0 22px rgba(245, 158, 11, 0.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-scaleUp,
+  .animate-page-enter,
+  .animate-slide-in-right {
+    animation: none !important;
+  }
+  .landing-rusty-theme section [class*="rounded-2xl"][class*="border"]:hover,
+  .landing-rusty-theme section [class*="rounded-3xl"][class*="border"]:hover {
+    transform: none !important;
+  }
+}
