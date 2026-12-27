@@ -1387,43 +1387,49 @@ export function drawSirenTower(ctx, now, isBossAlive = false) {
 }
 
 // ============================================================================
-// SISTEMA DE CICLO DIA / NOITE AUTOMÁTICO (60FPS COM CACHE EM OFFSCREEN CANVAS)
+// SISTEMA DE CICLO DIA / NOITE PELO HORÁRIO REAL DE BRASÍLIA (UTC-3)
 // ============================================================================
-// Ciclo automático completo de 4 minutos (240s):
-// 0.00 - 0.38: Dia pleno (~91s)
-// 0.38 - 0.50: Pôr do sol dourado -> anoitecer (~29s)
-// 0.50 - 0.88: Noite enluarada com luzes quentes acesas na base (~91s)
-// 0.88 - 1.00: Amanhecer dourado -> dia (~29s)
-export const DAY_NIGHT_CYCLE_MS = 240000;
+// - 06:00 às 06:45 (Brasília): Amanhecer suave (noite -> dourado -> dia pleno)
+// - 06:45 às 18:00 (Brasília): Dia pleno
+// - 18:00 às 18:45 (Brasília): Anoitecer suave (dia -> pôr do sol dourado -> noite)
+// - 18:45 às 06:00 (Brasília): Noite enluarada com luzes quentes acesas na base
+const BRASILIA_OFFSET_MS = -3 * 60 * 60 * 1000; // UTC-3 fixo (Horário Oficial de Brasília)
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 export function getDayNightState(nowMs, mode = 'auto') {
   if (mode === 'day') return { nightFactor: 0, duskFactor: 0, phase: 'day' };
   if (mode === 'night') return { nightFactor: 1, duskFactor: 0, phase: 'night' };
 
-  const t = ((nowMs || Date.now()) % DAY_NIGHT_CYCLE_MS) / DAY_NIGHT_CYCLE_MS;
+  const ts = Number.isFinite(nowMs) ? nowMs : Date.now();
+  const brMsInDay = (((ts + BRASILIA_OFFSET_MS) % MS_PER_DAY) + MS_PER_DAY) % MS_PER_DAY;
+  const hour = brMsInDay / 3600000; // 0.000 a 24.000 em Horário de Brasília
+
   let nightFactor = 0;
   let duskFactor = 0;
   let phase = 'day';
 
-  if (t < 0.38) {
-    nightFactor = 0;
-    duskFactor = 0;
-    phase = 'day';
-  } else if (t < 0.50) {
-    const p = (t - 0.38) / 0.12; // 0 -> 1
-    // Smoothstep suave
-    nightFactor = p * p * (3 - 2 * p);
-    duskFactor = Math.sin(p * Math.PI);
-    phase = p < 0.5 ? 'dusk' : 'night';
-  } else if (t < 0.88) {
-    nightFactor = 1;
-    duskFactor = 0;
-    phase = 'night';
-  } else {
-    const p = (t - 0.88) / 0.12; // 0 -> 1
+  if (hour >= 6.0 && hour < 6.75) {
+    // 06:00 -> 06:45: começa a amanhecer às 06h00
+    const p = (hour - 6.0) / 0.75; // 0 -> 1
     nightFactor = 1 - (p * p * (3 - 2 * p));
     duskFactor = Math.sin(p * Math.PI);
     phase = p < 0.5 ? 'night' : 'dawn';
+  } else if (hour >= 6.75 && hour < 18.0) {
+    // 06:45 -> 18:00: dia pleno
+    nightFactor = 0;
+    duskFactor = 0;
+    phase = 'day';
+  } else if (hour >= 18.0 && hour < 18.75) {
+    // 18:00 -> 18:45: começa a anoitecer às 18h00
+    const p = (hour - 18.0) / 0.75; // 0 -> 1
+    nightFactor = p * p * (3 - 2 * p);
+    duskFactor = Math.sin(p * Math.PI);
+    phase = p < 0.5 ? 'dusk' : 'night';
+  } else {
+    // 18:45 -> 06:00: noite plena
+    nightFactor = 1;
+    duskFactor = 0;
+    phase = 'night';
   }
 
   return { nightFactor, duskFactor, phase };
