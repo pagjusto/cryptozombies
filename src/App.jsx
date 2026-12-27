@@ -371,6 +371,22 @@ export default function App() {
             return m;
           });
           const workHeroes = normalizedStatuses.filter(m => m.status === 'work' && !isWounded(m));
+          if (workHeroes.length > 15) {
+            // Garante limite rígido de no máximo 15 heróis em campo (move excedentes para a reserva)
+            let kept = 0;
+            const trimmed = normalizedStatuses.map(m => {
+              if (m.status === 'work' && !isWounded(m)) {
+                if (kept < 15) {
+                  kept++;
+                  return m;
+                }
+                return { ...m, status: 'reserve' };
+              }
+              return m;
+            });
+            localStorage.setItem('crypto_miners_team', JSON.stringify(trimmed));
+            return trimmed;
+          }
           if (workHeroes.length < 15) {
             let activeCount = 0;
             const restored = normalizedStatuses.map(m => {
@@ -1881,17 +1897,20 @@ export default function App() {
     // Remove do mercado
     setMarketplaceListings(prev => prev.filter(item => item.id !== listing.id));
 
-    // Adiciona o minerador à equipe com coordenadas seguras no mapa
-    setMiners(prev => [
-      ...prev, 
-      { 
-        ...listing.miner, 
-        status: 'work', 
-        durability: 100,
-        x: (typeof listing.miner.x === 'number' && !isNaN(listing.miner.x)) ? listing.miner.x : Math.floor(Math.random() * 3 + 1),
-        y: (typeof listing.miner.y === 'number' && !isNaN(listing.miner.y)) ? listing.miner.y : Math.floor(Math.random() * 3 + 1)
-      }
-    ]);
+    // Adiciona o minerador à equipe com coordenadas seguras no mapa (respeitando o limite máximo de 15 em campo)
+    setMiners(prev => {
+      const canWork = prev.filter(m => m.status === 'work').length < 15;
+      return [
+        ...prev,
+        {
+          ...listing.miner,
+          status: canWork ? 'work' : 'reserve',
+          durability: 100,
+          x: (typeof listing.miner.x === 'number' && !isNaN(listing.miner.x)) ? listing.miner.x : Math.floor(Math.random() * 3 + 1),
+          y: (typeof listing.miner.y === 'number' && !isNaN(listing.miner.y)) ? listing.miner.y : Math.floor(Math.random() * 3 + 1)
+        }
+      ];
+    });
   };
 
   // 2. ANUNCIAR HERÓI NO MARKETPLACE P2P GLOBAL
@@ -1931,15 +1950,18 @@ export default function App() {
     }
 
     setMarketplaceListings(prev => prev.filter(l => l.id !== listingId));
-    setMiners(prev => [
-      ...prev, 
-      { 
-        ...listing.miner, 
-        status: 'work',
-        x: (typeof listing.miner.x === 'number' && !isNaN(listing.miner.x)) ? listing.miner.x : 1,
-        y: (typeof listing.miner.y === 'number' && !isNaN(listing.miner.y)) ? listing.miner.y : 1
-      }
-    ]);
+    setMiners(prev => {
+      const canWork = prev.filter(m => m.status === 'work').length < 15;
+      return [
+        ...prev,
+        {
+          ...listing.miner,
+          status: canWork ? 'work' : 'reserve',
+          x: (typeof listing.miner.x === 'number' && !isNaN(listing.miner.x)) ? listing.miner.x : 1,
+          y: (typeof listing.miner.y === 'number' && !isNaN(listing.miner.y)) ? listing.miner.y : 1
+        }
+      ];
+    });
   };
 
   // 1. COMPRAR E ABRIR IMEDIATAMENTE (OPÇÃO A OU B NO MODAL)
@@ -2196,7 +2218,10 @@ export default function App() {
       color: cInfo.color
     };
 
-    setMiners(prev => [...prev, newMiner]);
+    setMiners(prev => {
+      const canWork = prev.filter(m => m.status === 'work').length < 15;
+      return [...prev, { ...newMiner, status: canWork ? 'work' : 'reserve' }];
+    });
   };
 
   const handleUpgradeMiner = (minerId, cost) => {
@@ -2242,27 +2267,38 @@ export default function App() {
   };
 
   const handleToggleStatus = (minerId) => {
-    setMiners(prev => prev.map((m, idx) => {
-      if (m.id !== minerId) return m;
-      const maxHealth = Number(m.maxHealth) > 0 ? Number(m.maxHealth) : 100;
-      const currentHealth = Number.isFinite(Number(m.currentHealth)) ? Number(m.currentHealth) : maxHealth;
-      const healthPct = (currentHealth / maxHealth) * 100;
-      if (m.status !== 'work' && healthPct <= 5) return m;
+    setMiners(prev => {
+      const target = prev.find(m => m.id === minerId);
+      if (!target) return prev;
+      const currentWorkingCount = prev.filter(m => m.status === 'work').length;
+      if (target.status !== 'work' && currentWorkingCount >= 15) {
+        if (typeof window !== 'undefined') {
+          window.alert('Limite máximo de 15 heróis em campo atingido! Coloque 1 herói na reserva antes de ativar outro.');
+        }
+        return prev;
+      }
+      return prev.map((m, idx) => {
+        if (m.id !== minerId) return m;
+        const maxHealth = Number(m.maxHealth) > 0 ? Number(m.maxHealth) : 100;
+        const currentHealth = Number.isFinite(Number(m.currentHealth)) ? Number(m.currentHealth) : maxHealth;
+        const healthPct = (currentHealth / maxHealth) * 100;
+        if (m.status !== 'work' && healthPct <= 5) return m;
 
-      const nextStatus = m.status === 'work' ? 'reserve' : 'work';
-      const returningFromInfirmary = nextStatus === 'work' && (m.status === 'house' || m.status === 'waiting_house');
-      const needsSafeSpawn = returningFromInfirmary || isBaseCompound(Math.round(m.x || 0), Math.round(m.y || 0)) || isCityBuilding(Math.round(m.x || 0), Math.round(m.y || 0));
-      const safePt = (nextStatus === 'work' && needsSafeSpawn) ? getSafeHeroSpawn(idx) : null;
+        const nextStatus = m.status === 'work' ? 'reserve' : 'work';
+        const returningFromInfirmary = nextStatus === 'work' && (m.status === 'house' || m.status === 'waiting_house');
+        const needsSafeSpawn = returningFromInfirmary || isBaseCompound(Math.round(m.x || 0), Math.round(m.y || 0)) || isCityBuilding(Math.round(m.x || 0), Math.round(m.y || 0));
+        const safePt = (nextStatus === 'work' && needsSafeSpawn) ? getSafeHeroSpawn(idx) : null;
 
-      return {
-        ...m,
-        status: nextStatus,
-        firstCombatAt: nextStatus === 'work' ? (m.firstCombatAt || Date.now()) : m.firstCombatAt,
-        injuredAwaitingRescue: nextStatus === 'work' ? false : m.injuredAwaitingRescue,
-        injuryQueueSequence: nextStatus === 'work' ? null : m.injuryQueueSequence,
-        ...(safePt ? { x: safePt.x, y: safePt.y, visualX: safePt.x, visualY: safePt.y, relocatedAt: Date.now() } : {})
-      };
-    }));
+        return {
+          ...m,
+          status: nextStatus,
+          firstCombatAt: nextStatus === 'work' ? (m.firstCombatAt || Date.now()) : m.firstCombatAt,
+          injuredAwaitingRescue: nextStatus === 'work' ? false : m.injuredAwaitingRescue,
+          injuryQueueSequence: nextStatus === 'work' ? null : m.injuryQueueSequence,
+          ...(safePt ? { x: safePt.x, y: safePt.y, visualX: safePt.x, visualY: safePt.y, relocatedAt: Date.now() } : {})
+        };
+      });
+    });
   };
 
   const handleAllWork = () => {
