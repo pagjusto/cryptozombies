@@ -635,6 +635,23 @@ export default function App() {
   const [authUser, setAuthUser] = useState(null);
   const isAdminUser = (authUser?.email || '').trim().toLowerCase() === 'renanzanferrari@live.com';
   const [showGameView, setShowGameView] = useState(false);
+  const [dayNightMode, setDayNightMode] = useState(() => {
+    try {
+      const saved = localStorage.getItem('cryptozombies_day_night_mode');
+      return saved === 'day' || saved === 'night' || saved === 'auto' ? saved : 'auto';
+    } catch {
+      return 'auto';
+    }
+  });
+  const handleCycleDayNightMode = () => {
+    setDayNightMode(prev => {
+      const next = prev === 'auto' ? 'night' : (prev === 'night' ? 'day' : 'auto');
+      try {
+        localStorage.setItem('cryptozombies_day_night_mode', next);
+      } catch {}
+      return next;
+    });
+  };
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState('login');
   const [authRedirectNotice, setAuthRedirectNotice] = useState(null);
@@ -2727,6 +2744,28 @@ export default function App() {
             </button>
           )}
 
+          {/* Ciclo Dia / Noite (Auto → Noite → Dia) */}
+          <button
+            onClick={handleCycleDayNightMode}
+            title={
+              dayNightMode === 'auto'
+                ? 'Ciclo Dia/Noite Automático (clique para travar na Noite)'
+                : dayNightMode === 'night'
+                  ? 'Modo Noturno Travado (clique para travar no Dia)'
+                  : 'Modo Dia Travado (clique para Ciclo Automático)'
+            }
+            className={`px-2 py-1.5 rounded-lg font-tech text-[11px] font-bold transition border cursor-pointer flex items-center gap-1 whitespace-nowrap ${
+              dayNightMode === 'night'
+                ? 'bg-indigo-950/90 hover:bg-indigo-900 text-indigo-200 border-indigo-500/60 shadow-[0_0_12px_rgba(99,102,241,0.3)]'
+                : dayNightMode === 'day'
+                  ? 'bg-amber-950/70 hover:bg-amber-900/80 text-amber-200 border-amber-500/50'
+                  : 'bg-slate-800 hover:bg-slate-700 text-emerald-300 border-emerald-500/40'
+            }`}
+          >
+            <span>{dayNightMode === 'night' ? '🌙' : dayNightMode === 'day' ? '☀️' : '🌓'}</span>
+            <span className="hidden xl:inline">{dayNightMode === 'night' ? 'NOITE' : dayNightMode === 'day' ? 'DIA' : 'AUTO'}</span>
+          </button>
+
           {/* Som */}
           <button
             onClick={toggleSound}
@@ -2830,6 +2869,7 @@ export default function App() {
                 mapData={mapData}
                 miners={miners}
                 playerId={activePlayerId}
+                dayNightMode={dayNightMode}
                 isFullPageMap={isFullPageMap}
                 onToggleFullPage={() => setIsFullPageMap(prev => !prev)}
                 onDepositBroken={(res) => {

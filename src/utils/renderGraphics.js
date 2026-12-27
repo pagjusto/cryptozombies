@@ -1385,3 +1385,140 @@ export function drawSirenTower(ctx, now, isBossAlive = false) {
     ctx.restore();
   }
 }
+
+// ============================================================================
+// SISTEMA DE CICLO DIA / NOITE AUTOMÁTICO (60FPS COM CACHE EM OFFSCREEN CANVAS)
+// ============================================================================
+// Ciclo automático completo de 4 minutos (240s):
+// 0.00 - 0.38: Dia pleno (~91s)
+// 0.38 - 0.50: Pôr do sol dourado -> anoitecer (~29s)
+// 0.50 - 0.88: Noite enluarada com luzes quentes acesas na base (~91s)
+// 0.88 - 1.00: Amanhecer dourado -> dia (~29s)
+export const DAY_NIGHT_CYCLE_MS = 240000;
+
+export function getDayNightState(nowMs, mode = 'auto') {
+  if (mode === 'day') return { nightFactor: 0, duskFactor: 0, phase: 'day' };
+  if (mode === 'night') return { nightFactor: 1, duskFactor: 0, phase: 'night' };
+
+  const t = ((nowMs || Date.now()) % DAY_NIGHT_CYCLE_MS) / DAY_NIGHT_CYCLE_MS;
+  let nightFactor = 0;
+  let duskFactor = 0;
+  let phase = 'day';
+
+  if (t < 0.38) {
+    nightFactor = 0;
+    duskFactor = 0;
+    phase = 'day';
+  } else if (t < 0.50) {
+    const p = (t - 0.38) / 0.12; // 0 -> 1
+    // Smoothstep suave
+    nightFactor = p * p * (3 - 2 * p);
+    duskFactor = Math.sin(p * Math.PI);
+    phase = p < 0.5 ? 'dusk' : 'night';
+  } else if (t < 0.88) {
+    nightFactor = 1;
+    duskFactor = 0;
+    phase = 'night';
+  } else {
+    const p = (t - 0.88) / 0.12; // 0 -> 1
+    nightFactor = 1 - (p * p * (3 - 2 * p));
+    duskFactor = Math.sin(p * Math.PI);
+    phase = p < 0.5 ? 'night' : 'dawn';
+  }
+
+  return { nightFactor, duskFactor, phase };
+}
+
+export function drawDayNightOverlay(ctx, width, height, now, mode = 'auto') {
+  const { nightFactor, duskFactor } = getDayNightState(Date.now(), mode);
+  if (nightFactor <= 0.005 && duskFactor <= 0.005) return;
+
+  // Pré-renderiza máscara noturna + pontos de luz quente da base 1 única vez (zero gradiente a 60fps!)
+  if (
+    typeof document !== 'undefined' &&
+    (!drawDayNightOverlay._nightMask ||
+      drawDayNightOverlay._w !== width ||
+      drawDayNightOverlay._h !== height)
+  ) {
+    const sx = width / 1444;
+    const sy = height / 1064;
+
+    // Pontos de luz reais no mapa (hospital, armaria, portão, outdoor, torres, faróis)
+    const lightPools = [
+      { x: 540 * sx, y: 415 * sy, r: 215 * sx, warm: 0.24 }, // Enfermaria esquerda
+      { x: 685 * sx, y: 345 * sy, r: 215 * sx, warm: 0.24 }, // Enfermaria topo
+      { x: 675 * sx, y: 535 * sy, r: 195 * sx, warm: 0.22 }, // Balcão médico e leitos inferiores
+      { x: 935 * sx, y: 465 * sy, r: 215 * sx, warm: 0.26 }, // Parede de armas / John Armeiro
+      { x: 855 * sx, y: 555 * sy, r: 175 * sx, warm: 0.20 }, // Pátio interno
+      { x: 935 * sx, y: 650 * sy, r: 120 * sx, warm: 0.18 }, // Portão da base
+      { x: 760 * sx, y: 80 * sy, r: 160 * sx, warm: 0.20 },  // Outdoor CryptoZombies iluminado
+      { x: 195 * sx, y: 295 * sy, r: 135 * sx, warm: 0.18 }, // Torre de sirene oeste
+      { x: 1150 * sx, y: 325 * sy, r: 110 * sx, warm: 0.16 }, // Guarita leste
+      { x: 95 * sx, y: 495 * sy, r: 85 * sx, warm: 0.14 },   // Farol carro oeste
+      { x: 1390 * sx, y: 495 * sy, r: 80 * sx, warm: 0.14 }  // Farol carro leste
+    ];
+
+    // 1. Camada de escuridão azul enluarada com recortes suaves de luz
+    const maskCanvas = document.createElement('canvas');
+    maskCanvas.width = width;
+    maskCanvas.height = height;
+    const mCtx = maskCanvas.getContext('2d');
+    if (mCtx) {
+      mCtx.fillStyle = 'rgba(6, 14, 38, 0.62)';
+      mCtx.fillRect(0, 0, width, height);
+
+      mCtx.globalCompositeOperation = 'destination-out';
+      for (const lp of lightPools) {
+        const g = mCtx.createRadialGradient(lp.x, lp.y, lp.r * 0.1, lp.x, lp.y, lp.r);
+        g.addColorStop(0, 'rgba(0, 0, 0, 0.78)');
+        g.addColorStop(0.55, 'rgba(0, 0, 0, 0.35)');
+        g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        mCtx.fillStyle = g;
+        mCtx.beginPath();
+        mCtx.arc(lp.x, lp.y, lp.r, 0, Math.PI * 2);
+        mCtx.fill();
+      }
+      mCtx.globalCompositeOperation = 'source-over';
+    }
+
+    // 2. Camada de brilho quente âmbar das lanternas e luminárias acesas à noite
+    const warmCanvas = document.createElement('canvas');
+    warmCanvas.width = width;
+    warmCanvas.height = height;
+    const wCtx = warmCanvas.getContext('2d');
+    if (wCtx) {
+      for (const lp of lightPools) {
+        const g = wCtx.createRadialGradient(lp.x, lp.y, 4, lp.x, lp.y, lp.r * 0.85);
+        g.addColorStop(0, `rgba(255, 198, 105, ${lp.warm})`);
+        g.addColorStop(0.5, `rgba(245, 158, 11, ${lp.warm * 0.42})`);
+        g.addColorStop(1, 'rgba(245, 158, 11, 0)');
+        wCtx.fillStyle = g;
+        wCtx.beginPath();
+        wCtx.arc(lp.x, lp.y, lp.r * 0.85, 0, Math.PI * 2);
+        wCtx.fill();
+      }
+    }
+
+    drawDayNightOverlay._nightMask = maskCanvas;
+    drawDayNightOverlay._nightWarm = warmCanvas;
+    drawDayNightOverlay._w = width;
+    drawDayNightOverlay._h = height;
+  }
+
+  ctx.save();
+  // Tonalidade dourada suave durante o pôr do sol / amanhecer
+  if (duskFactor > 0.005) {
+    ctx.fillStyle = `rgba(217, 98, 28, ${(duskFactor * 0.17).toFixed(3)})`;
+    ctx.fillRect(0, 0, width, height);
+  }
+
+  // Máscara noturna + iluminação quente da base (2 blits 1:1 super rápidos)
+  if (nightFactor > 0.005 && drawDayNightOverlay._nightMask) {
+    ctx.globalAlpha = nightFactor;
+    ctx.drawImage(drawDayNightOverlay._nightMask, 0, 0);
+    if (drawDayNightOverlay._nightWarm) {
+      ctx.drawImage(drawDayNightOverlay._nightWarm, 0, 0);
+    }
+  }
+  ctx.restore();
+}

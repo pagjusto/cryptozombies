@@ -22,6 +22,7 @@ import { CRYPTO_ZOMBIES_REWARDS } from '../data/cryptoZombiesEconomy';
 import { 
   drawContinuousCaveFloor,
   drawSirenTower,
+  drawDayNightOverlay,
   drawVectorCartoonRock, 
   drawMinerCharacter,
   drawArmorerCharacter,
@@ -782,9 +783,12 @@ function GameBoard({
   onToggleCollisionCoordinates = null,
   onCloseCollisionEditor = null,
   onResetCollision = null,
-  onCollisionUpdated = null
+  onCollisionUpdated = null,
+  dayNightMode = 'auto'
 }) {
   const canvasRef = useRef(null);
+  const dayNightModeRef = useRef(dayNightMode);
+  dayNightModeRef.current = dayNightMode;
   const mapDataRef = useRef(mapData);
   const lastPropMapDataRef = useRef(mapData);
   // Só sobrescreve mapDataRef quando a prop mapData realmente mudar (novo mapa/Boss),
@@ -2559,6 +2563,9 @@ function GameBoard({
         const my = ry * TILE_SIZE + TILE_SIZE / 2;
         if (my > towerBaseY) drawMinerItem(miner, i);
       }
+
+      // Ciclo Dia/Noite Automático (ou travado em Dia/Noite) com luzes quentes da base em cache 60fps
+      drawDayNightOverlay(ctx, logicalWidth, logicalHeight, now, dayNightModeRef.current);
 
       // Gestão suave da névoa verde atmosférica enquanto o Boss estiver vivo no mapa
       const targetFogAlpha = isBossAlive ? 1.0 : 0.0;
